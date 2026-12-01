@@ -44,7 +44,7 @@ Status key: ✅ verified · 🟡 verified on web preview only (needs a check on 
     ```bash
     npx @react-native-reusables/cli@latest add <name> --styling-library uniwind
     ```
-  - Local edits: `font-sans` was added to `Text`, `Input` and `Label`, and the `Input` placeholder color uses Uniwind's `placeholderTextColorClassName`.
+  - Local edits: `font-sans` was added to `Text`, `Input` and `Label`, and `Input` passes the theme's `muted-foreground` as `placeholderTextColor`, which works the same on iOS, Android and web. Tailwind's `placeholder:` class lost to react-native-web's own rule.
 - **Note:** React Native Reusables has **no Table** component. Logging uses our own compact **set grid** (prototype in the Design Lab). The PR history will use the same row pattern.
 - **Status:** 🟡 All added components render in light and dark mode on web.
 
@@ -59,7 +59,7 @@ Status key: ✅ verified · 🟡 verified on web preview only (needs a check on 
 
 ## tweakcn: color palette
 - **Used for:** designing the palette, radius and shadows. Export into `src/global.css` (see [design-tokens.md](design-tokens.md)).
-- **Status:** ⏳ Waiting for the exported theme. `src/global.css` currently uses a placeholder neutral palette.
+- **Status:** 🟡 Theme applied (oklch converted to hex). Checked in light and dark mode in the Design Lab on web.
 
 ## Glass: `expo-glass-effect` + `expo-blur`
 - **Used for:** the floating tab bar and any floating surface. One component: `src/components/glass/glass.tsx`.

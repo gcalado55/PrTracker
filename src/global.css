@@ -4,62 +4,78 @@
 /*
  * PrTracker design tokens.
  *
- * PLACEHOLDER palette (shadcn "neutral" in hex) until the tweakcn theme is
- * exported. To update: in tweakcn, export the theme with colors as HEX or HSL
- * (React Native can't read oklch) and replace the values below, keeping the
- * variable names. React Native Reusables components use these same names.
+ * Colors come from the tweakcn theme (violet primary over cool grays),
+ * converted from oklch to hex because React Native can't read oklch.
+ * To update: export from tweakcn, convert each color to hex, and replace the
+ * values below, keeping the names (tweakcn's --primary -> --color-primary).
+ * React Native Reusables components use these same names.
+ *
+ * App-specific tokens (not from tweakcn): pr, glass-tint, glass-edge.
  */
 @layer theme {
   :root {
     @variant light {
-      --color-background: #ffffff;
-      --color-foreground: #0a0a0a;
+      --color-background: #f8f9fa;
+      --color-foreground: #212529;
       --color-card: #ffffff;
-      --color-card-foreground: #0a0a0a;
+      --color-card-foreground: #212529;
       --color-popover: #ffffff;
-      --color-popover-foreground: #0a0a0a;
-      --color-primary: #171717;
-      --color-primary-foreground: #fafafa;
-      --color-secondary: #f5f5f5;
-      --color-secondary-foreground: #171717;
-      --color-muted: #f5f5f5;
-      --color-muted-foreground: #737373;
-      --color-accent: #f5f5f5;
-      --color-accent-foreground: #171717;
-      --color-destructive: #e7000b;
-      --color-border: #e5e5e5;
-      --color-input: #e5e5e5;
-      --color-ring: #a1a1a1;
+      --color-popover-foreground: #212529;
+      --color-primary: #6b46c1;
+      --color-primary-foreground: #ffffff;
+      --color-secondary: #adb5bd;
+      --color-secondary-foreground: #212529;
+      --color-muted: #e9ecef;
+      --color-muted-foreground: #495057;
+      --color-accent: #f3f0ff;
+      --color-accent-foreground: #553c9a;
+      --color-destructive: #e03131;
+      --color-destructive-foreground: #ffffff;
+      --color-border: #dee2e6;
+      --color-input: #dee2e6;
+      --color-ring: #6b46c1;
+      /* Progress charts (Phase 3) */
+      --color-chart-1: #6b46c1;
+      --color-chart-2: #805ad5;
+      --color-chart-3: #9f7aea;
+      --color-chart-4: #b794f4;
+      --color-chart-5: #d6bcfa;
       /* PR highlight (personal record badge) */
       --color-pr: #f59e0b;
       --color-pr-foreground: #ffffff;
       /* Glass fallback (Android / iOS < 26): tint over the blurred backdrop */
-      --color-glass-tint: #ffffff8c;
+      --color-glass-tint: #f8f9fa8c;
       --color-glass-edge: #ffffffb3;
     }
 
     @variant dark {
-      --color-background: #0a0a0a;
-      --color-foreground: #fafafa;
-      --color-card: #171717;
-      --color-card-foreground: #fafafa;
-      --color-popover: #262626;
-      --color-popover-foreground: #fafafa;
-      --color-primary: #e5e5e5;
-      --color-primary-foreground: #171717;
-      --color-secondary: #262626;
-      --color-secondary-foreground: #fafafa;
-      --color-muted: #262626;
-      --color-muted-foreground: #a1a1a1;
-      --color-accent: #404040;
-      --color-accent-foreground: #fafafa;
-      --color-destructive: #ff6467;
-      --color-border: #ffffff1a;
-      --color-input: #ffffff26;
-      --color-ring: #737373;
+      --color-background: #0b0c10;
+      --color-foreground: #e9ecef;
+      --color-card: #1a1b1e;
+      --color-card-foreground: #f8f9fa;
+      --color-popover: #1a1b1e;
+      --color-popover-foreground: #f8f9fa;
+      --color-primary: #7c3aed;
+      --color-primary-foreground: #ffffff;
+      --color-secondary: #495057;
+      --color-secondary-foreground: #ced4da;
+      --color-muted: #1f2128;
+      --color-muted-foreground: #adb5bd;
+      --color-accent: #2d1b4e;
+      --color-accent-foreground: #d8b4fe;
+      --color-destructive: #c92a2a;
+      --color-destructive-foreground: #ffffff;
+      --color-border: #343a40;
+      --color-input: #343a40;
+      --color-ring: #9061f9;
+      --color-chart-1: #7c3aed;
+      --color-chart-2: #c084fc;
+      --color-chart-3: #adb5bd;
+      --color-chart-4: #495057;
+      --color-chart-5: #553c9a;
       --color-pr: #fbbf24;
-      --color-pr-foreground: #0a0a0a;
-      --color-glass-tint: #1c1c1e99;
+      --color-pr-foreground: #0b0c10;
+      --color-glass-tint: #1a1b1e99;
       --color-glass-edge: #ffffff2e;
     }
   }
@@ -70,12 +86,13 @@
    * Switzer (Fontshare), registered as ONE family with weights 400/500/600/700
    * (see the expo-font plugin in app.json). So `font-sans` + `font-medium`,
    * `font-semibold`, `font-bold` pick the right file on iOS, Android and web.
+   * (The tweakcn export's Inter/Georgia/JetBrains Mono fonts are not used.)
    */
   --font-sans: 'Switzer';
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
-  --radius-2xl: 28px;
+  /* tweakcn --radius: 0.5rem (8px) */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
 }

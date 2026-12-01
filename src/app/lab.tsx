@@ -76,7 +76,7 @@ function PlatformInfo() {
 function ThemeSection() {
   const { theme } = useUniwind();
   return (
-    <Section id="theme" title="Theme tokens" note="Placeholder palette until the tweakcn export lands in src/global.css.">
+    <Section id="theme" title="Theme tokens" note="tweakcn theme (converted to hex) in src/global.css, plus app tokens: pr and glass.">
       <View className="flex-row gap-2">
         {(['light', 'dark'] as const).map((t) => (
           <Button key={t} size="sm" variant={theme === t ? 'default' : 'secondary'} onPress={() => Uniwind.setTheme(t)}>
@@ -260,7 +260,7 @@ function SetGridSection() {
           <View className="w-10" />
         </View>
         {rows.map((row, i) => (
-          <View key={row.set} className={cn('flex-row items-center px-4 py-1.5', row.done && 'bg-secondary')}>
+          <View key={row.set} className={cn('flex-row items-center px-4 py-1.5', row.done && 'bg-accent')}>
             <View className="w-10 flex-row items-center gap-1">
               <Text className="font-semibold">{row.set}</Text>
               {row.pr ? <Icon name="pr" size={14} weight="fill" color="pr" /> : null}

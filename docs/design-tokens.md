@@ -3,8 +3,14 @@
 All tokens live in [`src/global.css`](../src/global.css). Components use them through Tailwind classes, for example `bg-primary`, `text-muted-foreground` and `rounded-xl`.
 
 ## Colors
-- **Source:** tweakcn. Theme link: _TBD: paste the saved tweakcn theme URL here_.
-- **Current state:** placeholder shadcn "neutral" palette in hex.
+- **Source:** tweakcn (exported 2026-12-01). Theme link: _TBD: paste the saved tweakcn theme URL here_.
+- **Look:** violet primary (`#6b46c1` light, `#7c3aed` dark) over cool grays.
+- **Converted to hex:** the export was in oklch, so every color was converted to hex for React Native.
+- **Not used from the export:**
+  - its fonts (Inter / Georgia / JetBrains Mono), because Switzer is used instead
+  - its `sidebar-*` colors, because the app has no sidebar
+  - its shadows. Add these when a screen needs elevation.
+- **Kept:** `chart-1…5`, for the Phase 3 progress charts.
 
 **To update from tweakcn:**
 1. In tweakcn, export the theme for **Tailwind v4** with colors in **HEX** (or HSL). React Native can't read `oklch`.
@@ -17,7 +23,10 @@ All tokens live in [`src/global.css`](../src/global.css). Components use them th
 | `background` / `foreground` | Screen background and main text |
 | `card` / `card-foreground` | Cards |
 | `primary` / `primary-foreground` | Main actions (Start workout), completed sets |
-| `secondary`, `muted`, `accent` | Secondary buttons, completed-row background, subtle fills |
+| `secondary` | Secondary buttons |
+| `muted` | Subtle fills, idle "done" buttons |
+| `accent` / `accent-foreground` | Completed set rows (violet tint), highlights |
+| `chart-1` … `chart-5` | Progress charts (Phase 3) |
 | `muted-foreground` | Helper text, idle tab icons |
 | `border`, `input`, `ring` | Borders, input outlines, focus ring |
 | `destructive` | Delete actions |
@@ -38,7 +47,7 @@ All tokens live in [`src/global.css`](../src/global.css). Components use them th
 | Big number (weight) | `font-bold text-[56px]`. Switzer's digits are tabular by default |
 
 ## Radius
-`--radius-sm` 6 · `md` 10 · `lg` 14 · `xl` 20 · `2xl` 28 (px). Glass surfaces pass their own radius: the tab bar is a full pill.
+From tweakcn's `--radius: 0.5rem` (8px): `--radius-sm` 4 · `md` 6 · `lg` 8 · `xl` 12 (px). Larger sizes (`2xl`, `3xl`) use Tailwind's defaults. Glass surfaces pass their own radius: the tab bar is a full pill.
 
 ## Icons (Phosphor, via `<Icon>`)
 | Name | Phosphor icon | Meaning |
