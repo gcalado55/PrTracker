@@ -41,3 +41,9 @@ example
 # generated native folders
 /ios
 /android
+
+# Licensed fonts: fetched by scripts/fetch-fonts.sh, never committed
+assets/fonts/
+
+# Uniwind generated types
+src/uniwind-types.d.ts

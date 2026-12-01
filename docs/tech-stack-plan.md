@@ -20,7 +20,7 @@ There's no existing code. This is a greenfield project.
 - React Native draws real native views. It doesn't use a web view.
 - Expo supports Apple's real Liquid Glass material (`expo-glass-effect`).
 - To make both platforms look the same, we draw the **app chrome ourselves**: tab bar, headers, cards. We don't use the system tab bar, which looks different on each OS.
-- The glass *material* inside those components is Apple's real Liquid Glass on iOS 26. On Android, and on iOS versions before 26, it's a matched frosted-glass effect drawn with Skia.
+- The glass *material* inside those components is Apple's real Liquid Glass on iOS 26. On Android, and on iOS versions before 26, it's a matched frosted-glass effect (`expo-blur` + tint + edge highlight).
 - Shapes, spacing, icons, fonts and colors are identical on both. Only the light refraction of real Liquid Glass is iOS-exclusive, and the Android version is tuned to look as close as possible.
 
 ---
@@ -32,13 +32,13 @@ There's no existing code. This is a greenfield project.
 | Language | **TypeScript** (strict) everywhere: app, backend functions, shared types | One language, types shared end to end |
 | App framework | **React Native via Expo** (latest SDK, New Architecture) | One codebase for iOS and Android, managed builds |
 | Navigation | **Expo Router** (file-based), native stack for screens, **custom glass tab bar and headers** | Same look on both platforms, deep links for invites |
-| Glass | `<Glass>` wrapper: `expo-glass-effect` on iOS 26; **Skia** backdrop blur + tint + edge highlight on Android and older iOS | One component and one API, as close a look as possible |
-| Styling | **NativeWind** (Tailwind for React Native) with CSS-variable theme tokens, light and dark | Uses the same token names that tweakcn and shadcn use |
+| Glass | `<Glass>` wrapper: `expo-glass-effect` on iOS 26; **`expo-blur`** + tint + edge highlight on Android and older iOS (Skia can't blur React Native views behind it) | One component and one API, as close a look as possible |
+| Styling | **Uniwind** (Tailwind v4 for React Native; replaced NativeWind during the Phase 0 spike) with CSS-variable theme tokens, light and dark | Uses the same token names that tweakcn and shadcn use |
 | Components | **React Native Reusables** (shadcn/ui ported to React Native) | We draw every component ourselves, so it looks identical on both platforms. We own the code |
 | Icons | **Phosphor Icons** (`phosphor-react-native`) | The same icons on both platforms; six weights including fill and duotone; MIT license |
 | Fonts | **Fontshare** fonts for everything: one display face and one text face, or a single family | Identical typography on both platforms |
 | Animation / gestures / feel | `react-native-reanimated`, `react-native-gesture-handler`, `expo-haptics` | Smooth swipes such as swipe-to-complete a set, plus haptics when a set is done |
-| Charts | `victory-native` (Skia) | Fast weight and PR charts; already uses Skia, which we need for glass anyway |
+| Charts | `victory-native` (Skia) | Fast weight and PR charts (Skia gets added in Phase 3) |
 | Local database | **SQLite on device** through **PowerSync**, with **Drizzle ORM** for typed queries | Offline-first: the UI only reads and writes local SQLite |
 | Sync | **PowerSync** ↔ Supabase Postgres | A proven Postgres↔SQLite sync, with sync rules per user, trainer and client |
 | Backend | **Supabase**: Postgres, Auth, Row Level Security, Edge Functions (Deno/TS), Storage | Relational data fits trainer↔client↔plan, and security is enforced in the DB |
@@ -77,14 +77,15 @@ prtracker/
 ---
 
 ## UI resources and how each is used
-**Rule:** one design system on both platforms. We draw all the chrome ourselves. The only platform difference is inside `<Glass>`: real Liquid Glass on iOS 26, Skia frosted glass everywhere else.
+Current details, licenses and test status: [ui-resources.md](ui-resources.md).
+**Rule:** one design system on both platforms. We draw all the chrome ourselves. The only platform difference is inside `<Glass>`: real Liquid Glass on iOS 26, `expo-blur` frosted glass everywhere else.
 
 | Resource | How we use it |
 |---|---|
 | **tweakcn** | Design the palette, radius and shadows here, in light and dark. Export the colors as **HSL or hex**, not oklch, because React Native can't read oklch. Paste them into `global.css`. React Native Reusables uses the same variable names (`--background`, `--primary`…). |
 | **Fontshare** | Used for all text. Pick a family with good tabular figures so weight and rep numbers don't jump around. Embed it at build time with the `expo-font` config plugin. Record each font's license in the docs. |
 | **Phosphor Icons** | Same icons on iOS and Android, MIT license. It has fitness icons such as `Barbell`, `Timer`, `Scales` and `Trophy`, which works for PRs. Regular weight for idle tabs, Fill for the active tab. Always imported through our `<Icon>` wrapper. |
-| **React Native Reusables** | The component library: the shadcn/ui component set and API, ported to React Native and NativeWind. Copy-paste ownership, and it looks identical on both platforms. Logging uses a **compact set grid** (`Set · kg · reps · ✓`), and the Table component is used for PR history. |
+| **React Native Reusables** | The component library: the shadcn/ui component set and API, ported to React Native and Uniwind. Copy-paste ownership, and it looks identical on both platforms. Logging uses a **compact set grid** (`Set · kg · reps · ✓`), and the PR history uses the same row pattern (React Native Reusables has no Table). |
 
 **Documenting the resources:** write `docs/ui-resources.md` with one entry per resource:
 - what it's for and where it's used in the app
@@ -99,7 +100,7 @@ Also write `docs/design-tokens.md` with the tweakcn export, a link to the saved 
 - the font type scale, including tabular-number checks with changing weights and reps
 - every Phosphor icon we use, in Regular and Fill
 - the token swatches in light and dark mode
-- `<Glass>` over a photo and over a scrolling list, to compare iOS real glass with the Android Skia glass
+- `<Glass>` over a photo and over a scrolling list, to compare iOS real glass with the fallback glass
 - each React Native Reusables component we adopt
 - the custom tab bar and header
 - a prototype of the set grid
@@ -154,8 +155,8 @@ We check it on the iOS 26 simulator, iOS 18 (fallback path), and an Android emul
 
 ## Build phases
 0. **UI resource spike (about 3–4 days):**
-   - Set up the Expo project (done: Expo SDK 58, React Native 0.88), NativeWind, React Native Reusables, the tweakcn tokens, the Fontshare font, Phosphor and the `<Icon>` wrapper.
-   - Build `<Glass>` (iOS real glass plus the Skia fallback), the custom tab bar and header, and the Design Lab.
+   - Set up the Expo project (done: Expo SDK 58, React Native 0.88), Uniwind, React Native Reusables, the tweakcn tokens, the Fontshare font, Phosphor and the `<Icon>` wrapper.
+   - Build `<Glass>` (iOS real glass plus the `expo-blur` fallback), the custom tab bar and header, and the Design Lab.
    - Write `docs/ui-resources.md`.
    - Decide go / no-go on each resource before building features.
 1. **Foundation:**

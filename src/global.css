@@ -1,9 +1,81 @@
-:root {
-  --font-display:
-    Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji,
-    Segoe UI Symbol, Noto Color Emoji;
-  --font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
-  --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
-  --font-serif: Georgia, 'Times New Roman', serif;
+@import 'tailwindcss';
+@import 'uniwind';
+
+/*
+ * PrTracker design tokens.
+ *
+ * PLACEHOLDER palette (shadcn "neutral" in hex) until the tweakcn theme is
+ * exported. To update: in tweakcn, export the theme with colors as HEX or HSL
+ * (React Native can't read oklch) and replace the values below, keeping the
+ * variable names. React Native Reusables components use these same names.
+ */
+@layer theme {
+  :root {
+    @variant light {
+      --color-background: #ffffff;
+      --color-foreground: #0a0a0a;
+      --color-card: #ffffff;
+      --color-card-foreground: #0a0a0a;
+      --color-popover: #ffffff;
+      --color-popover-foreground: #0a0a0a;
+      --color-primary: #171717;
+      --color-primary-foreground: #fafafa;
+      --color-secondary: #f5f5f5;
+      --color-secondary-foreground: #171717;
+      --color-muted: #f5f5f5;
+      --color-muted-foreground: #737373;
+      --color-accent: #f5f5f5;
+      --color-accent-foreground: #171717;
+      --color-destructive: #e7000b;
+      --color-border: #e5e5e5;
+      --color-input: #e5e5e5;
+      --color-ring: #a1a1a1;
+      /* PR highlight (personal record badge) */
+      --color-pr: #f59e0b;
+      --color-pr-foreground: #ffffff;
+      /* Glass fallback (Android / iOS < 26): tint over the blurred backdrop */
+      --color-glass-tint: #ffffff8c;
+      --color-glass-edge: #ffffffb3;
+    }
+
+    @variant dark {
+      --color-background: #0a0a0a;
+      --color-foreground: #fafafa;
+      --color-card: #171717;
+      --color-card-foreground: #fafafa;
+      --color-popover: #262626;
+      --color-popover-foreground: #fafafa;
+      --color-primary: #e5e5e5;
+      --color-primary-foreground: #171717;
+      --color-secondary: #262626;
+      --color-secondary-foreground: #fafafa;
+      --color-muted: #262626;
+      --color-muted-foreground: #a1a1a1;
+      --color-accent: #404040;
+      --color-accent-foreground: #fafafa;
+      --color-destructive: #ff6467;
+      --color-border: #ffffff1a;
+      --color-input: #ffffff26;
+      --color-ring: #737373;
+      --color-pr: #fbbf24;
+      --color-pr-foreground: #0a0a0a;
+      --color-glass-tint: #1c1c1e99;
+      --color-glass-edge: #ffffff2e;
+    }
+  }
+}
+
+@theme {
+  /*
+   * Switzer (Fontshare), registered as ONE family with weights 400/500/600/700
+   * (see the expo-font plugin in app.json). So `font-sans` + `font-medium`,
+   * `font-semibold`, `font-bold` pick the right file on iOS, Android and web.
+   */
+  --font-sans: 'Switzer';
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
 }
