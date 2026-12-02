@@ -3,6 +3,7 @@ import '../global.css';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import * as React from 'react';
 import { Platform } from 'react-native';
 import { useUniwind } from 'uniwind';
@@ -44,6 +45,8 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={theme === 'dark' ? DarkTheme : DefaultTheme}>
       <GlassBackdropProvider>
+        {/* Follow the app theme (not the OS), so icons stay readable when the user forces light/dark. */}
+        <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="lab" options={{ presentation: 'modal' }} />

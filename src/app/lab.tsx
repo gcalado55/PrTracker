@@ -1,11 +1,12 @@
 import { Redirect, router } from 'expo-router';
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import * as React from 'react';
-import { Platform, Pressable, ScrollView, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Uniwind, useCSSVariable, useUniwind } from 'uniwind';
 
 import { Glass } from '@/components/glass/glass';
+import { GlassTarget, type GlassTargetElement, type GlassTargetRef } from '@/components/glass/glass-backdrop';
 import { Icon, ICONS, type IconName } from '@/components/icon';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -158,20 +159,28 @@ function IconSection() {
 
 const STRIPES = ['#f97316', '#0ea5e9', '#22c55e', '#a855f7', '#ef4444', '#eab308', '#14b8a6', '#ec4899'];
 
-function BusyBackdrop({ children }: { children: React.ReactNode }) {
+/**
+ * Colorful backdrop for the glass samples. On Android the stripes sit in their
+ * own <GlassTarget>, and the glass is a SIBLING of it (never inside it, or the
+ * blur would draw itself recursively and crash the renderer).
+ */
+function BusyBackdrop({ children }: { children: (target: GlassTargetRef) => React.ReactNode }) {
+  const target = React.useRef<GlassTargetElement>(null);
   return (
     <View className="h-56 overflow-hidden rounded-3xl">
-      <View className="absolute inset-0 flex-row">
-        {STRIPES.map((c) => (
-          <View key={c} className="flex-1" style={{ backgroundColor: c }} />
-        ))}
-      </View>
-      <View className="absolute inset-0 justify-around px-3">
-        {['BENCH 100 KG', 'SQUAT 140 KG', 'DEADLIFT 180 KG'].map((t) => (
-          <Text key={t} className="font-bold text-3xl text-white">{t}</Text>
-        ))}
-      </View>
-      <View className="flex-1 flex-row items-center justify-center gap-3 p-4">{children}</View>
+      <GlassTarget ref={target} style={StyleSheet.absoluteFill}>
+        <View className="absolute inset-0 flex-row">
+          {STRIPES.map((c) => (
+            <View key={c} className="flex-1" style={{ backgroundColor: c }} />
+          ))}
+        </View>
+        <View className="absolute inset-0 justify-around px-3">
+          {['BENCH 100 KG', 'SQUAT 140 KG', 'DEADLIFT 180 KG'].map((t) => (
+            <Text key={t} className="font-bold text-3xl text-white">{t}</Text>
+          ))}
+        </View>
+      </GlassTarget>
+      <View className="flex-1 flex-row items-center justify-center gap-3 p-4">{children(target)}</View>
     </View>
   );
 }
@@ -183,12 +192,16 @@ function GlassSection() {
       title="Glass"
       note="Left: what this device renders (native Liquid Glass on iOS 26+). Right: the fallback used on Android and older iOS. On Android both sides are the fallback.">
       <BusyBackdrop>
-        <Glass radius={28} interactive style={{ flex: 1, height: 120, alignItems: 'center', justifyContent: 'center' }}>
-          <Text className="font-semibold">Device glass</Text>
-        </Glass>
-        <Glass radius={28} forceFallback style={{ flex: 1, height: 120, alignItems: 'center', justifyContent: 'center' }}>
-          <Text className="font-semibold">Fallback</Text>
-        </Glass>
+        {(target) => (
+          <>
+            <Glass radius={28} interactive blurTarget={target} style={{ flex: 1, height: 120, alignItems: 'center', justifyContent: 'center' }}>
+              <Text className="font-semibold">Device glass</Text>
+            </Glass>
+            <Glass radius={28} forceFallback blurTarget={target} style={{ flex: 1, height: 120, alignItems: 'center', justifyContent: 'center' }}>
+              <Text className="font-semibold">Fallback</Text>
+            </Glass>
+          </>
+        )}
       </BusyBackdrop>
     </Section>
   );

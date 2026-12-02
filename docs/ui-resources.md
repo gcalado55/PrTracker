@@ -6,7 +6,7 @@ All of them can be seen in one place in the **Design Lab** (`src/app/lab.tsx`, o
 **Rule:** one design system on both platforms. We draw all chrome ourselves (tab bar, headers, cards).
 The only platform difference is the glass material inside `<Glass>`.
 
-Status key: ✅ verified on iOS (iPhone 18 Pro simulator, iOS 27.2) and web · ⏳ Android not tested yet
+Status key: ✅ verified on iOS (iPhone 18 Pro simulator, iOS 27.2), Android (Pixel-size emulator, Android 17) and web
 
 ---
 
@@ -22,7 +22,7 @@ Status key: ✅ verified on iOS (iPhone 18 Pro simulator, iOS 27.2) and web · �
   - On web they're loaded at runtime with `useFonts` in `src/app/_layout.tsx`.
   - In CSS, `--font-sans: 'Switzer'` is set in `src/global.css`. The `Text`, `Input` and `Label` components include `font-sans`, and `font-medium`, `font-semibold` and `font-bold` pick the right file.
 - **Numbers:** Switzer's digits are tabular by default: every digit is 58 units wide, so weights and reps never shift sideways. The Design Lab has an animated number to check this.
-- **Status:** ✅ All 4 weights render on iOS (embedded, no fallback flash) and web; the tabular number doesn't shift. ⏳ Android.
+- **Status:** ✅ All 4 weights render on iOS, Android (both embedded at build time, no fallback flash) and web. The tabular number doesn't shift.
 
 ## Phosphor Icons: all icons
 - **Package:** `phosphor-react-native` (uses `react-native-svg`).
@@ -33,7 +33,7 @@ Status key: ✅ verified on iOS (iPhone 18 Pro simulator, iOS 27.2) and web · �
   - Always use `<Icon name="…" />`, never Phosphor directly.
   - Icons are imported one by one (`phosphor-react-native/src/icons/X`) so the whole set isn't bundled.
   - Colors come from theme tokens (`color="pr"`, `"muted-foreground"`…).
-- **Status:** ✅ Every mapped icon renders in Regular and Fill on iOS and web. ⏳ Android.
+- **Status:** ✅ Every mapped icon renders in Regular and Fill on iOS, Android and web. The glyphs are identical.
 
 ## React Native Reusables: components
 - **What it is:** the shadcn/ui component set ported to React Native. Copy-paste: the code lives in `src/components/ui/` and we own it.
@@ -46,7 +46,7 @@ Status key: ✅ verified on iOS (iPhone 18 Pro simulator, iOS 27.2) and web · �
     ```
   - Local edits: `font-sans` was added to `Text`, `Input` and `Label`, and `Input` passes the theme's `muted-foreground` as `placeholderTextColor`, which works the same on iOS, Android and web. Tailwind's `placeholder:` class lost to react-native-web's own rule.
 - **Note:** React Native Reusables has **no Table** component. Logging uses our own compact **set grid** (prototype in the Design Lab). The PR history will use the same row pattern.
-- **Status:** ✅ All added components render in light and dark mode on iOS and web. ⏳ Android.
+- **Status:** ✅ All added components render in light and dark mode on iOS, Android and web.
 - **iOS fixes:**
   - `Progress` used `bg-foreground` on native but `bg-primary` on web. Both now use `bg-primary`.
   - Its animation passed a dependency array that Reanimated warns about on native. Removed.
@@ -58,7 +58,7 @@ Status key: ✅ verified on iOS (iPhone 18 Pro simulator, iOS 27.2) and web · �
   - `metro.config.js` (`withUniwindConfig`, which must stay the outermost wrapper).
   - `src/global.css` holds the tokens.
   - Metro generates `src/uniwind-types.d.ts`, which is git-ignored. Run the app once before `tsc` so className types exist.
-- **Status:** ✅ Light and dark switching works on iOS and web. On iOS it also follows the phone's appearance setting. ⏳ Android.
+- **Status:** ✅ Light and dark switching works on iOS, Android and web, and follows the phone's appearance setting. The status bar follows the app theme (`expo-status-bar` in the root layout).
 
 ## tweakcn: color palette
 - **Used for:** designing the palette, radius and shadows. Export into `src/global.css` (see [design-tokens.md](design-tokens.md)).
@@ -75,7 +75,11 @@ Status key: ✅ verified on iOS (iPhone 18 Pro simulator, iOS 27.2) and web · �
   - ✅ Native Liquid Glass renders on iOS 27.2: the Design Lab says "native", and the glass visibly bends the colors behind it.
   - ✅ The fallback renders on iOS and web, and looks close to the native glass.
   - ✅ The tab bar glass works in light and dark mode on iOS.
-  - ⏳ The Android blur (`BlurTargetView`) still needs an Android build.
+  - ✅ The Android blur works: the Design Lab's fallback glass blurs the stripes behind it, and the tab bar renders in light and dark mode.
+- **Android rules learned while testing:**
+  - **A `<Glass>` must never be inside the view it blurs.** That made Android's renderer draw the blur into itself and crash (stack overflow). Floating glass, like the tab bar, blurs the focused `<GlassScreen>`. Glass inside a screen needs its own `<GlassTarget>` beside it, passed in with `blurTarget`. The Design Lab's glass samples show the pattern.
+  - `BlurTargetView` ignores `className`, so `GlassTarget` converts the Tailwind classes to a style itself. Without that, `bg-background` was lost and screens showed the system color.
+  - On the first render there's no blur target yet, so `Glass` uses its plain tint until one exists. Otherwise Android silently turns the real blur off and warns.
 
 ---
 
@@ -89,9 +93,24 @@ Status key: ✅ verified on iOS (iPhone 18 Pro simulator, iOS 27.2) and web · �
 
 The generated `ios/` folder is git-ignored. Expo recreates it with `npx expo prebuild`.
 
+**Android:** ✅ done on 2026-12-02 (Medium Phone emulator, Android 17).
+
+**To build Android:**
+1. Install Android Studio (`brew install --cask android-studio`) and run its Standard setup. That gives you the SDK and an emulator.
+2. Build with:
+   ```bash
+   ANDROID_HOME=~/Library/Android/sdk JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" npx expo run:android
+   ```
+3. On networks that block the public Maven repositories, point Gradle at a mirror in a user-level init script (`~/.gradle/init.d/`). Keep it outside this repo.
+4. **Debug builds on Android 17+** need the *local network* permission (shown as "nearby devices") to reach the dev server. Allow it on the device, or run:
+   ```bash
+   adb shell pm grant com.anonymous.PrTracker android.permission.ACCESS_LOCAL_NETWORK
+   ```
+   Release builds only use the internet and don't need it.
+
+The generated `android/` folder is git-ignored, like `ios/`.
+
 **Still open:**
-1. **Android:** install Android Studio (SDK and emulator), then run `npx expo run:android`. Open the Design Lab and compare it with iOS:
-   - the fallback glass and the blur behind the tab bar
-   - fonts, icons, and light and dark mode
-2. Add a Maestro flow that screenshots each `lab-*` section. The `testID`s are already in place.
-3. Replace the placeholder bundle ID `com.anonymous.PrTracker` in `app.json` with a real one before the first TestFlight build.
+1. Add a Maestro flow that screenshots each `lab-*` section on both platforms. The `testID`s are already in place.
+2. Replace the placeholder app ID `com.anonymous.PrTracker` (iOS `bundleIdentifier` and Android `package` in `app.json`) with a real one before the first store build.
+3. The splash screen still uses the Expo template's blue (`#208AEF`). Change it to the theme background when the app icon is designed.

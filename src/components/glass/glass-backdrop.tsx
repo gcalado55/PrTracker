@@ -2,6 +2,7 @@ import { BlurTargetView } from 'expo-blur';
 import { useFocusEffect } from 'expo-router';
 import * as React from 'react';
 import { Platform, View, type ViewProps } from 'react-native';
+import { useResolveClassNames } from 'uniwind';
 
 /**
  * Android can only blur content that sits inside a <BlurTargetView>, and the
@@ -9,16 +10,23 @@ import { Platform, View, type ViewProps } from 'react-native';
  * <GlassScreen>, which registers itself as the current backdrop while focused.
  * Floating glass (tab bar, headers) then blurs whatever screen is visible.
  * iOS and web blur whatever is behind them, so this is a no-op there.
+ *
+ * RULE: a <Glass> must never be INSIDE the target it blurs. Android would draw
+ * the blur into itself recursively and crash the renderer (stack overflow).
+ * The tab bar is safe because it is a sibling of the screens, not a child.
+ * Glass that lives inside a screen needs its own <GlassTarget> sibling and
+ * passes it via the `blurTarget` prop (see the Design Lab's glass samples).
  */
-type TargetRef = React.RefObject<React.ComponentRef<typeof View> | null>;
+export type GlassTargetElement = React.ComponentRef<typeof View>;
+export type GlassTargetRef = React.RefObject<GlassTargetElement | null>;
 
 const GlassBackdropContext = React.createContext<{
-  target: TargetRef | null;
-  setTarget: (ref: TargetRef | null) => void;
+  target: GlassTargetRef | null;
+  setTarget: (ref: GlassTargetRef | null) => void;
 }>({ target: null, setTarget: () => {} });
 
 export function GlassBackdropProvider({ children }: { children: React.ReactNode }) {
-  const [target, setTarget] = React.useState<TargetRef | null>(null);
+  const [target, setTarget] = React.useState<GlassTargetRef | null>(null);
   const value = React.useMemo(() => ({ target, setTarget }), [target]);
   return <GlassBackdropContext.Provider value={value}>{children}</GlassBackdropContext.Provider>;
 }
@@ -27,9 +35,23 @@ export function useGlassBackdrop() {
   return React.useContext(GlassBackdropContext).target;
 }
 
-/** Wrap each screen's content so floating glass can blur it on Android. */
-export function GlassScreen({ children, ...props }: ViewProps) {
-  const ref = React.useRef<React.ComponentRef<typeof View>>(null);
+/** A view that glass can blur on Android (a plain View elsewhere). */
+export function GlassTarget({
+  ref,
+  className,
+  style,
+  ...props
+}: ViewProps & { ref?: React.Ref<GlassTargetElement>; className?: string }) {
+  // BlurTargetView is a native Expo view that ignores `className`, so resolve
+  // the Tailwind classes to a style here (otherwise e.g. bg-background is lost).
+  const classStyle = useResolveClassNames(className ?? '');
+  if (Platform.OS !== 'android') return <View ref={ref} className={className} style={style} {...props} />;
+  return <BlurTargetView ref={ref} style={[classStyle, style]} {...props} />;
+}
+
+/** Wrap each tab screen's content so the floating tab bar can blur it on Android. */
+export function GlassScreen({ children, style, ...props }: ViewProps) {
+  const ref = React.useRef<GlassTargetElement>(null);
   const { setTarget } = React.useContext(GlassBackdropContext);
 
   useFocusEffect(
@@ -38,16 +60,9 @@ export function GlassScreen({ children, ...props }: ViewProps) {
     }, [setTarget])
   );
 
-  if (Platform.OS !== 'android') {
-    return (
-      <View style={{ flex: 1 }} {...props}>
-        {children}
-      </View>
-    );
-  }
   return (
-    <BlurTargetView ref={ref} style={{ flex: 1 }} {...props}>
+    <GlassTarget ref={ref} style={[{ flex: 1 }, style]} {...props}>
       {children}
-    </BlurTargetView>
+    </GlassTarget>
   );
 }
