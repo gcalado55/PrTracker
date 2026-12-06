@@ -11,7 +11,7 @@ Supabase Postgres is the server copy of the data. Each phone keeps its own copy 
 | Table | What it holds | Owner column |
 |---|---|---|
 | `profiles` | One per user (anonymous users included): display name, kg/lb, trainer mode. Created automatically on sign-up. | `id` |
-| `exercises` | `owner_id` null = the global library; otherwise a user's custom exercise. Archived (`archived_at`), never deleted. | `owner_id` |
+| `exercises` | `owner_id` null = the global library; otherwise a user's custom exercise. `body_region` + optional `muscle`, equipment and kind. Archived (`archived_at`), never deleted. | `owner_id` |
 | `plans` | Training plans ("Monday Chest"). `weekdays` is a bitmask: Mon = 1, Tue = 2, … Sun = 64. `source_assignment_id` is set when the plan is a copy of one a trainer sent. | `owner_id` |
 | `plan_exercises` | The exercises in a plan, with target sets, rep range (`target_reps_min`–`target_reps_max`), weight and rest. | `owner_id` |
 | `workouts` | One gym session. Keeps the plan's `name`, so history still reads well if the plan is renamed or deleted. | `user_id` |
@@ -33,6 +33,58 @@ PRs (personal records) aren't stored. The app computes them from `workout_sets`.
 - **Exercises are archived, not deleted.** Old workouts keep pointing at a real exercise.
 - **Deleting an account deletes everything the user owns** (cascade from `auth.users`).
 
+## The exercise library
+
+106 global exercises (`owner_id` null), added by `supabase/migrations/20261206130000_exercise_library.sql`.
+
+Each exercise has two levels (`supabase/migrations/20261206125000_exercise_muscles.sql`):
+- **`body_region`**: the broad group the app shows first.
+- **`muscle`**: the specific muscle inside that region. It's null when the exercise trains the whole region (full body, cardio), or when a user's custom exercise only names its region.
+
+A check constraint keeps every muscle inside its own region. "chest / biceps" is rejected.
+
+| Region | Muscle | Count | Exercises |
+|---|---|---|---|
+| chest | upper_chest | 3 | Incline Bench Press, Incline Dumbbell Press, Low-to-High Cable Fly |
+| | mid_chest | 7 | Bench Press, Dumbbell Bench Press, Dumbbell Fly, Cable Crossover, Chest Press Machine, Pec Deck, Push-up |
+| | lower_chest | 3 | Decline Bench Press, Chest Dip, High-to-Low Cable Fly |
+| back | lats | 5 | Pull-up, Chin-up, Lat Pulldown, Dumbbell Row, Straight-Arm Pulldown |
+| | upper_back | 5 | Barbell Row, Pendlay Row, T-Bar Row, Seated Cable Row, Chest-Supported Row |
+| | traps | 3 | Barbell Shrug, Dumbbell Shrug, Rack Pull |
+| | lower_back | 2 | Deadlift, Back Extension |
+| shoulders | front_delts | 5 | Overhead Press, Seated Dumbbell Shoulder Press, Arnold Press, Shoulder Press Machine, Front Raise |
+| | side_delts | 3 | Lateral Raise, Cable Lateral Raise, Upright Row |
+| | rear_delts | 4 | Rear Delt Fly, Reverse Pec Deck, Face Pull, Band Pull-Apart |
+| arms | biceps | 7 | Barbell Curl, Dumbbell Curl, Hammer Curl, Incline Dumbbell Curl, Concentration Curl, Preacher Curl, Cable Curl |
+| | triceps | 7 | Close-Grip Bench Press, Skull Crusher, Triceps Pushdown, Overhead Cable Triceps Extension, Dumbbell Overhead Triceps Extension, Triceps Kickback, Triceps Dip |
+| | forearms | 3 | Wrist Curl, Reverse Curl, Farmer's Carry |
+| core | abs | 6 | Plank, Crunch, Hanging Leg Raise, Cable Crunch, Ab Wheel Rollout, Dead Bug |
+| | obliques | 3 | Side Plank, Russian Twist, Pallof Press |
+| legs | quads | 10 | Back Squat, Front Squat, Goblet Squat, Smith Machine Squat, Leg Press, Hack Squat, Leg Extension, Bulgarian Split Squat, Walking Lunge, Step-up |
+| | hamstrings | 6 | Romanian Deadlift, Dumbbell Romanian Deadlift, Good Morning, Lying Leg Curl, Seated Leg Curl, Nordic Curl |
+| | glutes | 4 | Hip Thrust, Sumo Deadlift, Glute Bridge, Cable Kickback |
+| | calves | 3 | Standing Calf Raise, Seated Calf Raise, Dumbbell Calf Raise |
+| | adductors | 1 | Hip Adduction Machine |
+| | abductors | 1 | Hip Abduction Machine |
+| full_body | – | 7 | Power Clean, Clean and Jerk, Snatch, Thruster, Kettlebell Swing, Turkish Get-up, Burpee |
+| cardio | – | 8 | Running, Walking, Cycling, Rowing Machine, Swimming, Elliptical, Stair Climber, Jump Rope |
+
+Each exercise lists only its **main** muscle. For example, Bench Press also works the triceps, but it's filed under mid chest.
+
+An exercise's **kind** decides which fields the logger shows:
+
+| Kind | Logged as | Examples |
+|---|---|---|
+| `weight_reps` | weight × reps | Bench Press, Lateral Raise |
+| `bodyweight` | reps, with optional added weight | Pull-up, Chest Dip, Crunch |
+| `time` | duration | Plank, Elliptical, Jump Rope |
+| `distance` | distance (and time) | Running, Rowing Machine, Farmer's Carry |
+
+- **It's a migration, not `seed.sql`.** `supabase db push` never applies `seed.sql` to the hosted project, so a seed file would leave Supabase without a library.
+- **IDs are fixed.** Each ID is `uuid5('6f1c3a52-6a3e-4c55-9d1e-7b0e5c2f9a10', slug(name))`, e.g. `bench-press`. An exercise has the same ID locally, on Supabase and on every phone, so workouts can point at it safely. A test checks every ID against this rule.
+- **Changing it later:** add a new migration. Never change an existing ID or delete a library exercise, because users' workouts point at them. Set `archived_at` instead.
+- Users can still create a custom exercise with the same name as a library one. Names are unique only within the library.
+
 ## Who can see and change what (RLS)
 
 Every table has Row Level Security. Signed-out requests (`anon`) can't read or write anything.
@@ -51,7 +103,7 @@ Anonymous sign-in users are normal signed-in users (`authenticated`).
 Things only the server can do (an Edge Function using the service role):
 - **Accept an invite.** It sets `client_id` and makes the link `active`. Through the API, nobody can attach themselves to someone else's invite.
 - **Delete an account.**
-- **Add to the global exercise library** (migrations and the seed).
+- **Add to the global exercise library** (migrations only).
 
 Two triggers limit what the API can change, even on rows a user can update:
 - A trainer link can only be **ended**. It can't be reopened or changed otherwise.

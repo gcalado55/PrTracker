@@ -13,9 +13,9 @@ select tests.create_user('aaaaaaaa-0000-0000-0000-000000000001', 'alice');
 select tests.create_user('bbbbbbbb-0000-0000-0000-000000000002', 'bob');
 
 -- Setup (as the database owner).
-insert into public.exercises (id, owner_id, name, muscle_group, equipment) values
-  ('e1000000-0000-0000-0000-000000000001', null, 'Test Bench Press', 'chest', 'barbell'),
-  ('e3000000-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000002', 'Bob Secret Lift', 'back', 'other');
+insert into public.exercises (id, owner_id, name, body_region, muscle, equipment) values
+  ('e1000000-0000-0000-0000-000000000001', null, 'Test Bench Press', 'chest', 'mid_chest', 'barbell'),
+  ('e3000000-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000002', 'Bob Secret Lift', 'back', null, 'other');
 insert into public.plans (id, owner_id, name) values
   ('b1000000-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000002', 'Bob Monday');
 insert into public.plan_exercises (plan_id, owner_id, exercise_id, position) values
@@ -36,15 +36,15 @@ select is((select count(*)::int from public.exercises where id = 'e3000000-0000-
   'alice cannot see bob''s custom exercise');
 
 select lives_ok(
-  $$ insert into public.exercises (id, owner_id, name, muscle_group, equipment)
-     values ('e2000000-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000001', 'Alice Curl', 'biceps', 'dumbbell') $$,
+  $$ insert into public.exercises (id, owner_id, name, body_region, muscle, equipment)
+     values ('e2000000-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000001', 'Alice Curl', 'arms', 'biceps', 'dumbbell') $$,
   'alice can create her own exercise');
 select throws_ok(
-  $$ insert into public.exercises (owner_id, name, muscle_group, equipment)
+  $$ insert into public.exercises (owner_id, name, body_region, equipment)
      values (null, 'Fake Global', 'chest', 'barbell') $$,
   '42501', null, 'alice cannot add to the global library');
 select throws_ok(
-  $$ insert into public.exercises (owner_id, name, muscle_group, equipment)
+  $$ insert into public.exercises (owner_id, name, body_region, equipment)
      values ('bbbbbbbb-0000-0000-0000-000000000002', 'Planted', 'chest', 'barbell') $$,
   '42501', null, 'alice cannot create an exercise for bob');
 select results_eq(
