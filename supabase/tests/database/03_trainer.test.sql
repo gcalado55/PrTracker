@@ -15,9 +15,9 @@ select tests.create_user('cccccccc-0000-0000-0000-000000000003', 'coach');
 
 -- Setup (as the database owner).
 update public.profiles set is_trainer = true where id = 'cccccccc-0000-0000-0000-000000000003';
-insert into public.exercises (id, owner_id, name, muscle_group, equipment) values
-  ('e1000000-0000-0000-0000-000000000001', null, 'Test Squat', 'quads', 'barbell'),
-  ('c1000000-0000-0000-0000-000000000001', 'cccccccc-0000-0000-0000-000000000003', 'Coach Special', 'glutes', 'cable');
+insert into public.exercises (id, owner_id, name, body_region, muscle, equipment) values
+  ('e1000000-0000-0000-0000-000000000001', null, 'Test Squat', 'legs', 'quads', 'barbell'),
+  ('c1000000-0000-0000-0000-000000000001', 'cccccccc-0000-0000-0000-000000000003', 'Coach Special', 'legs', 'glutes', 'cable');
 insert into public.plans (id, owner_id, name) values
   ('c2000000-0000-0000-0000-000000000001', 'cccccccc-0000-0000-0000-000000000003', 'Leg Day for Alice'),
   ('b1000000-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000002', 'Bob Plan');
