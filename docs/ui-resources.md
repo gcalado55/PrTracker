@@ -38,7 +38,9 @@ Status key: ✅ verified on iOS (iPhone 18 Pro simulator, iOS 27.2), Android (Pi
 ## React Native Reusables: components
 - **What it is:** the shadcn/ui component set ported to React Native. Copy-paste: the code lives in `src/components/ui/` and we own it.
 - **License:** MIT.
-- **Added so far:** button, text, card, input, badge, separator, switch, label, progress.
+- **Added so far:** button, text, card, input, badge, separator, switch, label, progress, alert-dialog.
+- Dialogs render into the `<PortalHost />` at the end of the root layout (`src/app/_layout.tsx`).
+- **Careful when adding components:** the CLI wants to overwrite shared files we've edited (e.g. `text.tsx`), and it has no "keep existing" option. Commit first, add the component, then restore the edited files with `git checkout -- src/components/ui`.
 - **How it's integrated:**
   - `components.json` + the CLI. Add more with:
     ```bash

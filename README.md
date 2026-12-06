@@ -19,6 +19,7 @@ npx expo start       # dev server; press w for web, i for iOS, a for Android
 - [UI resources](docs/ui-resources.md): fonts, icons, components, glass, licenses, test status
 - [Design tokens](docs/design-tokens.md): colors, type scale, icon list
 - [Database](docs/database.md): tables, security rules, running and testing Supabase locally
+- [Sign-in and accounts](docs/auth.md): guest sign-in, account deletion, running the app against local Supabase
 
 ## Design Lab
 Dev builds have a Design Lab (Profile → *Open Design Lab*) that shows every UI resource on one screen, for checking iOS and Android side by side.

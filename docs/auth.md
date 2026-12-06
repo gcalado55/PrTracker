@@ -1,0 +1,55 @@
+# Sign-in and accounts
+
+## How sign-in works
+
+- **First launch:** the app creates an **anonymous (guest) account** with `supabase.auth.signInAnonymously()`. There's no form, and the user can start logging right away. It's a real Supabase user (`is_anonymous = true`) with a profile, and the security rules treat it like any signed-in user.
+- **Later launches:** the saved session is reused (AsyncStorage on iOS and Android, localStorage on web), online or offline. Tokens refresh automatically while the app is in the foreground.
+- **The first launch needs signal**, because the server has to create the account. If it fails, the app shows a "Connect to get started" screen with **Try again** instead of the tabs. If guest sign-in is turned off on the server, the screen says so.
+- **Later (not built yet):** linking Apple, Google or email to the guest account. Linking keeps the same user ID, so no data has to move.
+
+Code:
+- `src/lib/supabase.ts`: the single Supabase client, with session storage and auto-refresh.
+- `src/lib/database.types.ts`: types generated from the database. Run `npm run db:types` after changing a migration.
+- `src/features/auth/auth-provider.tsx`: `AuthProvider`, `useAuth()` and `useSession()`.
+- `src/features/auth/startup-error.tsx`: the screen shown when the first sign-in fails.
+- `src/app/_layout.tsx`: the splash screen stays up until the session is known.
+
+## Deleting an account
+
+The App Store requires that people can delete their account inside the app. It's in **Profile → Account → Delete account**, with a confirmation dialog.
+
+The app can't delete users through the API: the security rules forbid it. So it calls the Edge Function `supabase/functions/delete-account`, which:
+1. Checks the caller's session with Supabase Auth (`GET /auth/v1/user`). Missing or forged tokens get `401`.
+2. Deletes that user with the server key (`DELETE /auth/v1/admin/users/:id`). The database then deletes everything the user owns: profile, exercises, plans, workouts, sets, body weights, trainer links and sent plans.
+
+The server key exists only inside Supabase; the app never has it. The function has no dependencies (plain `fetch`). Its `verify_jwt` setting is off because step 1 already verifies the caller.
+
+Afterwards the app clears its local session and starts a new guest account.
+
+## Running against the local Supabase
+
+`.env.local` points the app at the hosted project. To test against the local stack instead (no test accounts on the hosted project):
+
+```bash
+supabase start
+```
+
+```bash
+supabase functions serve
+```
+
+```bash
+./scripts/dev-local-supabase.sh --web
+```
+
+`--ios` works the same way. On Android, also run `adb reverse tcp:54321 tcp:54321`.
+
+The script writes a temporary `.env.development.local` with the local URL and key, and deletes it when it stops. In development, Expo applies `.env` files on top of shell variables, and that file is the one that wins.
+
+## Deploying the function
+
+```bash
+supabase functions deploy delete-account
+```
+
+Run it from the project folder. It uses the CLI login and the linked project.

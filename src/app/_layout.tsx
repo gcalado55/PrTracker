@@ -1,5 +1,6 @@
 import '../global.css';
 
+import { PortalHost } from '@rn-primitives/portal';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
@@ -9,6 +10,8 @@ import { Platform } from 'react-native';
 import { useUniwind } from 'uniwind';
 
 import { GlassBackdropProvider } from '@/components/glass/glass-backdrop';
+import { AuthProvider, useAuth } from '@/features/auth/auth-provider';
+import { StartupError } from '@/features/auth/startup-error';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -34,24 +37,37 @@ const WEB_FONTS =
 export default function RootLayout() {
   const { theme } = useUniwind();
   const [fontsLoaded, fontError] = useFonts(WEB_FONTS);
-  const ready = fontsLoaded || !!fontError;
+  const fontsReady = fontsLoaded || !!fontError;
+
+  return (
+    <ThemeProvider value={theme === 'dark' ? DarkTheme : DefaultTheme}>
+      {/* Follow the app theme (not the OS), so icons stay readable when the user forces light/dark. */}
+      <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+      <AuthProvider>{fontsReady ? <AppShell /> : null}</AuthProvider>
+    </ThemeProvider>
+  );
+}
+
+/** Keeps the splash screen up until we know who the user is. */
+function AppShell() {
+  const auth = useAuth();
+  const ready = auth.status !== 'loading';
 
   React.useEffect(() => {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
 
-  if (!ready) return null;
+  if (auth.status === 'loading') return null;
+  if (auth.status === 'error') return <StartupError problem={auth.problem} onRetry={auth.retry} />;
 
   return (
-    <ThemeProvider value={theme === 'dark' ? DarkTheme : DefaultTheme}>
-      <GlassBackdropProvider>
-        {/* Follow the app theme (not the OS), so icons stay readable when the user forces light/dark. */}
-        <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="lab" options={{ presentation: 'modal' }} />
-        </Stack>
-      </GlassBackdropProvider>
-    </ThemeProvider>
+    <GlassBackdropProvider>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="lab" options={{ presentation: 'modal' }} />
+      </Stack>
+      {/* Dialogs (React Native Reusables) render here, above every screen. */}
+      <PortalHost />
+    </GlassBackdropProvider>
   );
 }
