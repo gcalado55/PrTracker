@@ -10,9 +10,12 @@ import { PaperPlaneTiltIcon } from 'phosphor-react-native/src/icons/PaperPlaneTi
 import { PlusIcon } from 'phosphor-react-native/src/icons/Plus';
 import { ScalesIcon } from 'phosphor-react-native/src/icons/Scales';
 import { TimerIcon } from 'phosphor-react-native/src/icons/Timer';
+import { TrashIcon } from 'phosphor-react-native/src/icons/Trash';
 import { TrophyIcon } from 'phosphor-react-native/src/icons/Trophy';
 import { UserCircleIcon } from 'phosphor-react-native/src/icons/UserCircle';
+import { UserCircleDashedIcon } from 'phosphor-react-native/src/icons/UserCircleDashed';
 import { UsersIcon } from 'phosphor-react-native/src/icons/Users';
+import { WifiSlashIcon } from 'phosphor-react-native/src/icons/WifiSlash';
 import { XIcon } from 'phosphor-react-native/src/icons/X';
 import { useCSSVariable } from 'uniwind';
 
@@ -37,6 +40,9 @@ export const ICONS = {
   close: XIcon,
   send: PaperPlaneTiltIcon,
   clients: UsersIcon,
+  guest: UserCircleDashedIcon,
+  delete: TrashIcon,
+  offline: WifiSlashIcon,
 } as const;
 
 export type IconName = keyof typeof ICONS;

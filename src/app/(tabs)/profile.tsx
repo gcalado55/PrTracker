@@ -7,6 +7,7 @@ import { Screen } from '@/components/screen';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
+import { AccountCard } from '@/features/auth/account-card';
 
 const THEMES = ['system', 'light', 'dark'] as const;
 
@@ -16,6 +17,8 @@ export default function ProfileScreen() {
 
   return (
     <Screen title="Profile" subtitle="Settings and trainer mode.">
+      <AccountCard />
+
       <Card>
         <CardHeader>
           <CardTitle>Appearance</CardTitle>
