@@ -20,6 +20,7 @@ npx expo start       # dev server; press w for web, i for iOS, a for Android
 - [Design tokens](docs/design-tokens.md): colors, type scale, icon list
 - [Database](docs/database.md): tables, security rules, running and testing Supabase locally
 - [Sign-in and accounts](docs/auth.md): guest sign-in, account deletion, running the app against local Supabase
+- [Body weight](docs/body-weight.md): the Progress screen, units, how the averages are calculated
 - [Offline sync](docs/sync.md): the on-device database, PowerSync, who sees what, running sync locally, connecting the hosted project
 
 ## Design Lab

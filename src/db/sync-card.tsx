@@ -5,14 +5,12 @@ import * as React from 'react';
 import { View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/icon';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { useSession } from '@/features/auth/auth-provider';
 
 import { POWERSYNC_URL } from './connector';
 import { bodyWeights, db, exercises } from './index';
-import { newId } from './ids';
 
 /** Local changes not yet accepted by the server (PowerSync's upload queue). */
 function usePendingChanges() {
@@ -86,10 +84,7 @@ export function SyncCard() {
   );
 }
 
-/**
- * Dev builds only: shows what's in the on-device database and writes a test
- * weigh-in, to check sync end to end until the real screens exist.
- */
+/** Dev builds only: what's in the on-device database, to check sync at a glance. */
 function SyncDevTools() {
   const session = useSession();
   const userId = session.user.id;
@@ -101,24 +96,11 @@ function SyncDevTools() {
     toCompilableQuery(db.select({ n: count() }).from(bodyWeights).where(eq(bodyWeights.user_id, userId)))
   );
 
-  async function addTestWeighIn() {
-    await db.insert(bodyWeights).values({
-      id: newId(),
-      user_id: userId,
-      measured_at: new Date().toISOString(),
-      weight_kg: Math.round((70 + Math.random() * 20) * 10) / 10,
-    });
-  }
-
   return (
-    <CardContent className="gap-3">
+    <CardContent>
       <Text testID="sync-dev-counts" className="text-muted-foreground text-xs">
-        On this device: {plural(library[0]?.n ?? 0, 'library exercise')} · {plural(weights[0]?.n ?? 0, 'weigh-in')}
+        Dev · on this device: {plural(library[0]?.n ?? 0, 'library exercise')} · {plural(weights[0]?.n ?? 0, 'weigh-in')}
       </Text>
-      <Button testID="sync-dev-add-weight" size="sm" variant="secondary" onPress={addTestWeighIn}>
-        <Icon name="weight" size={16} />
-        <Text>Add test weigh-in (dev)</Text>
-      </Button>
     </CardContent>
   );
 }
