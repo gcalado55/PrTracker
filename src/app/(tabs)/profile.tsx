@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Text } from '@/components/ui/text';
 import { SyncCard } from '@/db/sync-card';
 import { AccountCard } from '@/features/auth/account-card';
+import { UnitsCard } from '@/features/weight/units-card';
 
 const THEMES = ['system', 'light', 'dark'] as const;
 
@@ -20,6 +21,7 @@ export default function ProfileScreen() {
     <Screen title="Profile" subtitle="Settings and trainer mode.">
       <AccountCard />
       <SyncCard />
+      <UnitsCard />
 
       <Card>
         <CardHeader>

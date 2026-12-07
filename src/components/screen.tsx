@@ -24,6 +24,10 @@ export function Screen({ title, subtitle, action, children }: ScreenProps) {
   return (
     <GlassScreen className="bg-background">
       <ScrollView
+        // Taps on buttons work while the keyboard is open (e.g. "Log" right after typing a weight);
+        // tapping empty space still closes the keyboard.
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         contentContainerStyle={{
           paddingTop: insets.top + 12,
           paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 32,

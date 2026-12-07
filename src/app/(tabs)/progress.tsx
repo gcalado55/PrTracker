@@ -1,15 +1,17 @@
 import { Screen } from '@/components/screen';
-import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { WeighInList } from '@/features/weight/weigh-in-list';
+import { WeightCard } from '@/features/weight/weight-card';
+import { useWeighIns } from '@/features/weight/use-weigh-ins';
+import { useWeightUnit } from '@/features/weight/use-weight-unit';
 
 export default function ProgressScreen() {
+  const { weighIns, add, remove } = useWeighIns();
+  const { unit } = useWeightUnit();
+
   return (
     <Screen title="Progress" subtitle="Body weight and personal records.">
-      <Card>
-        <CardHeader>
-          <CardTitle>Coming soon</CardTitle>
-          <CardDescription>Placeholder screen from the Phase 0 UI spike.</CardDescription>
-        </CardHeader>
-      </Card>
+      <WeightCard weighIns={weighIns} unit={unit} onLog={add} />
+      <WeighInList weighIns={weighIns} unit={unit} onDelete={remove} />
     </Screen>
   );
 }

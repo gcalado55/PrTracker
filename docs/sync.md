@@ -21,7 +21,8 @@ phone (SQLite) ── writes ──► Supabase API (RLS checks them) ──► 
 | `src/db/index.ts` | `db`: typed Drizzle queries on the local database. |
 | `src/db/connector.ts` | Hands PowerSync the user's Supabase token; uploads queued changes to Supabase. |
 | `src/db/sync-provider.tsx` | Connects while someone is signed in. Wipes the local data when a different account signs in. |
-| `src/db/sync-card.tsx` | Profile → Sync status. Dev builds also get a test weigh-in button. |
+| `src/db/sync-card.tsx` | Profile → Sync status. Dev builds also show local row counts. |
+| `src/db/time.ts` | Writing and parsing timestamps in the local database. |
 | `powersync/sync-config.yaml` | The sync streams: which rows each user downloads. |
 | `supabase/migrations/*_powersync_replication.sql` | The `powersync` publication and the `powersync_role` that PowerSync reads with. |
 
@@ -33,9 +34,10 @@ import { useQuery } from '@powersync/react';
 import { desc } from 'drizzle-orm';
 import { bodyWeights, db } from '@/db';
 import { newId } from '@/db/ids';
+import { toTimestamp } from '@/db/time';
 
 const { data } = useQuery(toCompilableQuery(db.select().from(bodyWeights).orderBy(desc(bodyWeights.measured_at))));
-await db.insert(bodyWeights).values({ id: newId(), user_id, measured_at: new Date().toISOString(), weight_kg: 82.5 });
+await db.insert(bodyWeights).values({ id: newId(), user_id, measured_at: toTimestamp(new Date()), weight_kg: 82.5 });
 ```
 
 `useQuery` re-runs by itself whenever the rows change, whether the change was local or synced.
@@ -44,7 +46,7 @@ await db.insert(bodyWeights).values({ id: newId(), user_id, measured_at: new Dat
 
 - **IDs are made on the phone** (`newId()`, a UUID), so rows can be created offline.
 - **Only text, integer and real exist locally.**
-  - Timestamps are ISO text, e.g. `2026-12-06 18:30:00.000Z`.
+  - Timestamps are ISO text: `2026-12-06T18:30:00.000Z` when written on the phone, `2026-12-06T18:30:00.000000Z` when synced from Postgres. Both sort correctly as text. Read them with `parseTimestamp()` (`src/db/time.ts`): Hermes can't parse the 6-digit form.
   - Booleans are 0/1. Drizzle maps them back to `true`/`false`, and the uploader converts them for Postgres.
 - **Postgres defaults only apply once a row reaches the server.** Set every column you read back when you insert. `created_at` and `updated_at` are left to the server.
 - **Rejected changes are dropped, not retried.** If Supabase rejects a change for good (bad data, a broken constraint, a security rule), the uploader logs it and moves on. Otherwise one bad row would block every later change. Network trouble is retried.
