@@ -1,0 +1,81 @@
+# PowerSync sync streams: which rows each phone downloads.
+#
+# These mirror the read rules (RLS) in supabase/migrations/*_security_rules.sql.
+# PowerSync reads Postgres with a role that bypasses RLS, so THIS file is what
+# keeps one user's data off another user's phone. Change both together.
+#
+# Child tables (plan_exercises, workout_sets) carry the owner's id themselves,
+# so every stream filters on a column of the synced table. That keeps it to one
+# bucket per user instead of one per workout (PowerSync allows 1,000 per phone).
+#
+# Docs: https://docs.powersync.com/sync/streams
+
+config:
+  edition: 3
+
+streams:
+  # Everything the signed-in user owns, plus their trainer links and sent plans.
+  my_data:
+    auto_subscribe: true
+    queries:
+      - SELECT * FROM profiles WHERE id = auth.user_id()
+      - SELECT * FROM exercises WHERE owner_id = auth.user_id()
+      - SELECT * FROM plans WHERE owner_id = auth.user_id()
+      - SELECT * FROM plan_exercises WHERE owner_id = auth.user_id()
+      - SELECT * FROM workouts WHERE user_id = auth.user_id()
+      - SELECT * FROM workout_sets WHERE user_id = auth.user_id()
+      - SELECT * FROM body_weights WHERE user_id = auth.user_id()
+
+  # Links and sent plans where the user is either the trainer or the client.
+  my_links_as_trainer:
+    auto_subscribe: true
+    queries:
+      - SELECT * FROM trainer_clients WHERE trainer_id = auth.user_id()
+      - SELECT * FROM plan_assignments WHERE trainer_id = auth.user_id()
+
+  my_links_as_client:
+    auto_subscribe: true
+    queries:
+      - SELECT * FROM trainer_clients WHERE client_id = auth.user_id()
+      - SELECT * FROM plan_assignments WHERE client_id = auth.user_id()
+
+  # The shared exercise library (rows with no owner).
+  exercise_library:
+    auto_subscribe: true
+    query: SELECT * FROM exercises WHERE owner_id IS NULL
+
+  # A trainer sees each ACTIVE client's profile, custom exercises, workouts and
+  # weigh-ins. Ending the link removes them from the trainer's phone.
+  my_clients:
+    auto_subscribe: true
+    with:
+      clients: SELECT client_id FROM trainer_clients WHERE trainer_id = auth.user_id() AND status = 'active'
+    queries:
+      - SELECT * FROM profiles WHERE id IN clients
+      - SELECT * FROM exercises WHERE owner_id IN clients
+      - SELECT * FROM workouts WHERE user_id IN clients
+      - SELECT * FROM workout_sets WHERE user_id IN clients
+      - SELECT * FROM body_weights WHERE user_id IN clients
+
+  # A client sees each ACTIVE trainer's profile and custom exercises
+  # (so plans the trainer sends can show those exercises).
+  my_trainers:
+    auto_subscribe: true
+    with:
+      trainers: SELECT trainer_id FROM trainer_clients WHERE client_id = auth.user_id() AND status = 'active'
+    queries:
+      - SELECT * FROM profiles WHERE id IN trainers
+      - SELECT * FROM exercises WHERE owner_id IN trainers
+
+  # Plans a trainer sent that are still waiting for an answer, while the link
+  # is active. Once accepted, the client works from their own copy.
+  plans_sent_to_me:
+    auto_subscribe: true
+    with:
+      sent: >-
+        SELECT plan_id FROM plan_assignments
+        WHERE client_id = auth.user_id() AND status = 'pending'
+          AND trainer_id IN (SELECT trainer_id FROM trainer_clients WHERE client_id = auth.user_id() AND status = 'active')
+    queries:
+      - SELECT * FROM plans WHERE id IN sent
+      - SELECT * FROM plan_exercises WHERE plan_id IN sent

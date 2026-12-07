@@ -1,6 +1,7 @@
 import type { AuthError, Session } from '@supabase/supabase-js';
 import * as React from 'react';
 
+import { powersync } from '@/db/database';
 import { supabase } from '@/lib/supabase';
 
 /**
@@ -68,7 +69,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const deleteAccount = React.useCallback(async () => {
     const { error } = await supabase.functions.invoke('delete-account', { method: 'POST' });
     if (error) throw error;
-    // The server account is gone; drop the local session and start a new guest account.
+    // The server account is gone: wipe its rows (and unsent changes) from this device,
+    // drop the local session and start a new guest account.
+    await powersync.disconnectAndClear();
     // (supabase-js still calls /logout, which answers 403 for a deleted user; it clears
     // the local session regardless, so that error is expected and harmless.)
     await supabase.auth.signOut({ scope: 'local' });

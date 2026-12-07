@@ -1,0 +1,27 @@
+# PowerSync Service config for LOCAL development only (scripts/powersync-local.sh).
+# The hosted project uses PowerSync Cloud instead; see docs/sync.md.
+#
+# The container joins the Supabase CLI's Docker network, so it reaches Postgres
+# and the auth server by container name, not localhost.
+
+replication:
+  connections:
+    - type: postgresql
+      uri: !env PS_DATA_SOURCE_URI
+      sslmode: disable
+
+# Bucket storage lives in its own database on the same local Postgres.
+storage:
+  type: postgresql
+  uri: !env PS_STORAGE_URI
+  sslmode: disable
+
+sync_config:
+  path: /sync/sync-config.yaml
+
+port: 8080
+
+# Supabase signs sessions with an ES256 key and publishes it as a JWKS.
+client_auth:
+  jwks_uri: !env PS_JWKS_URI
+  audience: ["authenticated"]

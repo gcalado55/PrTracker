@@ -3,7 +3,15 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@azure/core-asynciterator-polyfill": "^1.0.2",
     "@expo/ui": "~58.0.29",
+    "@journeyapps/wa-sqlite": "2.0.10",
+    "@op-engineering/op-sqlite": "18.2.5",
+    "@powersync/common": "^2.5.0",
+    "@powersync/drizzle-driver": "0.8.0",
+    "@powersync/react": "2.2.1",
+    "@powersync/react-native": "2.4.1",
+    "@powersync/web": "2.7.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@rn-primitives/alert-dialog": "^1.5.2",
     "@rn-primitives/label": "^1.5.2",
@@ -15,9 +23,11 @@
     "@supabase/supabase-js": "^2.119.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "drizzle-orm": "0.45.4",
     "expo": "~58.0.26",
     "expo-blur": "~58.0.6",
     "expo-constants": "~58.0.16",
+    "expo-crypto": "~58.0.8",
     "expo-device": "~58.0.5",
     "expo-font": "~58.0.12",
     "expo-glass-effect": "~58.0.5",
@@ -57,7 +67,8 @@
     "lint": "expo lint",
     "fonts": "./scripts/fetch-fonts.sh",
     "db:types": "supabase gen types --lang typescript --local --schema public > src/lib/database.types.ts",
-    "postinstall": "./scripts/fetch-fonts.sh"
+    "powersync:web-assets": "powersync-web copy-assets --output public",
+    "postinstall": "./scripts/fetch-fonts.sh && npm run -s powersync:web-assets"
   },
   "private": true
 }
