@@ -1,3 +1,5 @@
+// PowerSync's watched queries use async iterators; must load before it does.
+import '@azure/core-asynciterator-polyfill';
 import '../global.css';
 
 import { PortalHost } from '@rn-primitives/portal';
@@ -10,6 +12,7 @@ import { Platform } from 'react-native';
 import { useUniwind } from 'uniwind';
 
 import { GlassBackdropProvider } from '@/components/glass/glass-backdrop';
+import { SyncProvider } from '@/db/sync-provider';
 import { AuthProvider, useAuth } from '@/features/auth/auth-provider';
 import { StartupError } from '@/features/auth/startup-error';
 
@@ -61,13 +64,15 @@ function AppShell() {
   if (auth.status === 'error') return <StartupError problem={auth.problem} onRetry={auth.retry} />;
 
   return (
-    <GlassBackdropProvider>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="lab" options={{ presentation: 'modal' }} />
-      </Stack>
-      {/* Dialogs (React Native Reusables) render here, above every screen. */}
-      <PortalHost />
-    </GlassBackdropProvider>
+    <SyncProvider>
+      <GlassBackdropProvider>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="lab" options={{ presentation: 'modal' }} />
+        </Stack>
+        {/* Dialogs (React Native Reusables) render here, above every screen. */}
+        <PortalHost />
+      </GlassBackdropProvider>
+    </SyncProvider>
   );
 }

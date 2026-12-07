@@ -1,0 +1,121 @@
+# Offline sync (PowerSync)
+
+PrTracker is offline-first: every screen reads and writes a **SQLite database on the phone**, so logging a set is instant and works with no signal. [PowerSync](https://www.powersync.com) keeps that database in step with Supabase in the background.
+
+```
+phone (SQLite) ── writes ──► Supabase API (RLS checks them) ──► Postgres
+      ▲                                                            │
+      └──── rows this user may see ◄── PowerSync Service ◄─────────┘ (logical replication)
+```
+
+- **Writes** go into the local database first and wait in an upload queue. When there's signal, the app sends them to Supabase with the user's own session, so the same security rules (RLS) apply as for any other request.
+- **Downloads** come from the PowerSync Service. It reads Postgres changes and sends each phone only the rows its **sync streams** allow.
+- **Profile → Sync** shows the status: *Up to date*, *Syncing…*, or *Offline* with the number of changes waiting.
+
+## Code
+
+| File | What it does |
+|---|---|
+| `src/db/schema.ts` | The local tables (Drizzle), mirroring the Supabase tables. |
+| `src/db/database.ts` / `database.web.ts` | Opens the database: op-sqlite on iOS/Android, WebAssembly SQLite in a worker on web. |
+| `src/db/index.ts` | `db`: typed Drizzle queries on the local database. |
+| `src/db/connector.ts` | Hands PowerSync the user's Supabase token; uploads queued changes to Supabase. |
+| `src/db/sync-provider.tsx` | Connects while someone is signed in. Wipes the local data when a different account signs in. |
+| `src/db/sync-card.tsx` | Profile → Sync status. Dev builds also get a test weigh-in button. |
+| `powersync/sync-config.yaml` | The sync streams: which rows each user downloads. |
+| `supabase/migrations/*_powersync_replication.sql` | The `powersync` publication and the `powersync_role` that PowerSync reads with. |
+
+**Reading and writing in a screen:**
+
+```tsx
+import { toCompilableQuery } from '@powersync/drizzle-driver';
+import { useQuery } from '@powersync/react';
+import { desc } from 'drizzle-orm';
+import { bodyWeights, db } from '@/db';
+import { newId } from '@/db/ids';
+
+const { data } = useQuery(toCompilableQuery(db.select().from(bodyWeights).orderBy(desc(bodyWeights.measured_at))));
+await db.insert(bodyWeights).values({ id: newId(), user_id, measured_at: new Date().toISOString(), weight_kg: 82.5 });
+```
+
+`useQuery` re-runs by itself whenever the rows change, whether the change was local or synced.
+
+## Rules worth knowing
+
+- **IDs are made on the phone** (`newId()`, a UUID), so rows can be created offline.
+- **Only text, integer and real exist locally.**
+  - Timestamps are ISO text, e.g. `2026-12-06 18:30:00.000Z`.
+  - Booleans are 0/1. Drizzle maps them back to `true`/`false`, and the uploader converts them for Postgres.
+- **Postgres defaults only apply once a row reaches the server.** Set every column you read back when you insert. `created_at` and `updated_at` are left to the server.
+- **Rejected changes are dropped, not retried.** If Supabase rejects a change for good (bad data, a broken constraint, a security rule), the uploader logs it and moves on. Otherwise one bad row would block every later change. Network trouble is retried.
+- **Deleting the account** wipes the local database too, including changes that were never sent.
+- **Web** syncs in one tab at a time. Multi-tab sync uses a SharedWorker, and some embedded browsers block network requests from SharedWorkers. Web is only for development.
+
+## Who sees what (sync streams)
+
+PowerSync reads Postgres with a role that **bypasses RLS**. So `powersync/sync-config.yaml` is what keeps one user's data off another user's phone, and it must match the read rules in `*_security_rules.sql`:
+
+| Stream | Rows |
+|---|---|
+| `my_data` | Your profile, exercises, plans, plan exercises, workouts, sets and weigh-ins |
+| `my_links_as_trainer` / `my_links_as_client` | Your trainer links and sent plans, on either side |
+| `exercise_library` | The shared exercises (no owner) |
+| `my_clients` | For each **active** client: profile, custom exercises, workouts, sets, weigh-ins |
+| `my_trainers` | For each **active** trainer: profile and custom exercises |
+| `plans_sent_to_me` | Plans a trainer sent you that are still **pending**, while the link is active |
+
+Child tables (`plan_exercises`, `workout_sets`) carry the owner's id themselves. That keeps each stream at one bucket per user, which matters because PowerSync allows 1,000 buckets per phone.
+
+**Test it** whenever you change the streams or the security rules. With the local stack and local PowerSync running:
+
+```bash
+./scripts/test-sync-streams.py
+```
+
+It creates a trainer, an active client, a former client and a stranger, then checks exactly which rows each one downloads, before and after a link ends. Any extra row is reported as `LEAKED`.
+
+## Adding a table
+
+1. In the migration: `grant select on public.<table> to powersync_role;` and `alter publication powersync add table public.<table>;`
+2. Add a stream query to `powersync/sync-config.yaml` that matches the table's RLS read rule.
+3. Add the table to `src/db/schema.ts`. If it has boolean columns, list them in `BOOLEAN_COLUMNS` in `src/db/connector.ts`.
+4. Run `npm run db:types`, then `./scripts/test-sync-streams.py` after extending it.
+
+## Running locally
+
+```bash
+supabase start
+```
+
+```bash
+./scripts/powersync-local.sh
+```
+
+```bash
+./scripts/dev-local-supabase.sh --ios
+```
+
+- **`powersync-local.sh`** runs `journeyapps/powersync-service` in Docker (`powersync/local/`), next to the Supabase containers. It sets a local-only password on `powersync_role` and keeps PowerSync's own storage in a separate `powersync_storage` database. Use `./scripts/powersync-local.sh logs` to follow its logs and `down` to stop it.
+- **Edited `sync-config.yaml`, or ran `supabase db reset`?** Run `./scripts/powersync-local.sh` again to restart the service.
+- **Account deletion** also needs `supabase functions serve`.
+- **Android emulator:** run `adb reverse tcp:8080 tcp:8080`, in addition to the Supabase port.
+- **Without `EXPO_PUBLIC_POWERSYNC_URL`** the app still works, but keeps everything on the device. Profile shows *This device only*.
+
+## Connecting the hosted project (PowerSync Cloud)
+
+One-time setup. Steps 1 and 2 change the hosted database.
+
+1. Apply the migration: `supabase db push --remote`. It creates the `powersync` publication and `powersync_role`, which can't log in yet.
+2. Give the role a password in the Supabase dashboard's SQL editor. Use a long random password, and keep it in your password manager. It never goes into the repo or the app.
+   ```sql
+   alter role powersync_role with login password '<long random password>';
+   ```
+3. In the [PowerSync dashboard](https://dashboard.powersync.com), create a project and instance. The free tier is fine, but free instances pause after about a week without use. Pick a region close to the Supabase project; it can't be changed later.
+4. **Connect the database:**
+   1. In Supabase, open Connect → **Direct connection**.
+   2. Paste that connection string into PowerSync.
+   3. Change the user to `powersync_role` and use the password from step 2.
+   4. Keep SSL on (`verify-full`).
+5. **Client auth:** tick **Use Supabase Auth**. Leave the JWT secret empty: the project signs with asymmetric keys, which PowerSync reads from Supabase's JWKS.
+6. **Sync streams:** paste `powersync/sync-config.yaml` into the editor, then **Validate** and **Deploy**. Do this again whenever the file changes.
+7. Copy the instance URL into `.env.local` as `EXPO_PUBLIC_POWERSYNC_URL`, and into EAS environment variables for store builds.

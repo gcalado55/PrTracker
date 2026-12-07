@@ -24,7 +24,7 @@ The app can't delete users through the API: the security rules forbid it. So it 
 
 The server key exists only inside Supabase; the app never has it. The function has no dependencies (plain `fetch`). Its `verify_jwt` setting is off because step 1 already verifies the caller.
 
-Afterwards the app clears its local session and starts a new guest account.
+Afterwards the app wipes the on-device database (including changes that were never uploaded), clears its local session and starts a new guest account.
 
 ## Running against the local Supabase
 
@@ -39,10 +39,14 @@ supabase functions serve
 ```
 
 ```bash
+./scripts/powersync-local.sh
+```
+
+```bash
 ./scripts/dev-local-supabase.sh --web
 ```
 
-`--ios` works the same way. On Android, also run `adb reverse tcp:54321 tcp:54321`.
+`--ios` works the same way. On Android, also run `adb reverse tcp:54321 tcp:54321` and `adb reverse tcp:8080 tcp:8080`. PowerSync is optional here: see [sync.md](sync.md).
 
 The script writes a temporary `.env.development.local` with the local URL and key, and deletes it when it stops. In development, Expo applies `.env` files on top of shell variables, and that file is the one that wins.
 

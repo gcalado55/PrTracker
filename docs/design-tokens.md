@@ -66,5 +66,9 @@ From tweakcn's `--radius: 0.5rem` (8px): `--radius-sm` 4 · `md` 6 · `lg` 8 · 
 | `close` | X | Close, dismiss |
 | `send` | PaperPlaneTilt | Trainer sends a plan |
 | `clients` | Users | Trainer's clients |
+| `guest` | UserCircleDashed | Guest (anonymous) account |
+| `delete` | Trash | Delete account or data |
+| `offline` | WifiSlash | No connection (startup screen) |
+| `synced` / `syncing` / `sync-off` | CloudCheck / CloudArrowUp / CloudSlash | Sync status: up to date / changes waiting / sync not set up |
 
 Add new icons in `src/components/icon.tsx` and in this table.

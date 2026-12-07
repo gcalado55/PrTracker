@@ -4,6 +4,7 @@ Supabase Postgres is the server copy of the data. Each phone keeps its own copy 
 
 - Schema: `supabase/migrations/20261206120000_core_schema.sql`
 - Security rules (RLS): `supabase/migrations/20261206120100_security_rules.sql`
+- Sync to phones (PowerSync publication and role): `supabase/migrations/20261206140000_powersync_replication.sql`. The sync streams in `powersync/sync-config.yaml` must match the security rules; see [sync.md](sync.md).
 - Tests: `supabase/tests/database/*.test.sql` (pgTAP)
 
 ## Tables

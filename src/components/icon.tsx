@@ -6,6 +6,9 @@ import { ChartLineUpIcon } from 'phosphor-react-native/src/icons/ChartLineUp';
 import { CheckIcon } from 'phosphor-react-native/src/icons/Check';
 import { ClipboardTextIcon } from 'phosphor-react-native/src/icons/ClipboardText';
 import { ClockCounterClockwiseIcon } from 'phosphor-react-native/src/icons/ClockCounterClockwise';
+import { CloudArrowUpIcon } from 'phosphor-react-native/src/icons/CloudArrowUp';
+import { CloudCheckIcon } from 'phosphor-react-native/src/icons/CloudCheck';
+import { CloudSlashIcon } from 'phosphor-react-native/src/icons/CloudSlash';
 import { PaperPlaneTiltIcon } from 'phosphor-react-native/src/icons/PaperPlaneTilt';
 import { PlusIcon } from 'phosphor-react-native/src/icons/Plus';
 import { ScalesIcon } from 'phosphor-react-native/src/icons/Scales';
@@ -43,6 +46,9 @@ export const ICONS = {
   guest: UserCircleDashedIcon,
   delete: TrashIcon,
   offline: WifiSlashIcon,
+  synced: CloudCheckIcon,
+  syncing: CloudArrowUpIcon,
+  'sync-off': CloudSlashIcon,
 } as const;
 
 export type IconName = keyof typeof ICONS;

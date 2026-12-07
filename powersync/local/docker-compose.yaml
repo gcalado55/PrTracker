@@ -1,0 +1,27 @@
+# Local PowerSync Service. Start it with scripts/powersync-local.sh, which
+# prepares the database first. Needs `supabase start` to be running.
+name: prtracker-powersync
+
+services:
+  powersync:
+    image: journeyapps/powersync-service:1.29.1
+    command: ["start", "-r", "unified"]
+    restart: unless-stopped
+    environment:
+      POWERSYNC_CONFIG_PATH: /config/service.yaml
+      # Local-only credentials. The password is set by scripts/powersync-local.sh.
+      PS_DATA_SOURCE_URI: postgresql://powersync_role:powersync-local@supabase_db_PrTracker:5432/postgres
+      PS_STORAGE_URI: postgresql://postgres:postgres@supabase_db_PrTracker:5432/powersync_storage
+      PS_JWKS_URI: http://supabase_kong_PrTracker:8000/auth/v1/.well-known/jwks.json
+    volumes:
+      - ./service.yaml:/config/service.yaml:ro
+      - ../sync-config.yaml:/sync/sync-config.yaml:ro
+    ports:
+      - "8080:8080"
+    networks:
+      - supabase
+
+networks:
+  supabase:
+    name: supabase_network_PrTracker
+    external: true
