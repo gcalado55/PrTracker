@@ -33,8 +33,13 @@ export function WeightCard({ weighIns, unit, onLog }: Props) {
   const [error, setError] = React.useState<string | null>(null);
   const [saving, setSaving] = React.useState(false);
 
-  // An error message names the unit, so drop it when the unit changes.
-  React.useEffect(() => setError(null), [unit]);
+  // An error message names the unit, so drop it when the unit changes
+  // (reset during render: https://react.dev/learn/you-might-not-need-an-effect).
+  const [errorUnit, setErrorUnit] = React.useState(unit);
+  if (unit !== errorUnit) {
+    setErrorUnit(unit);
+    setError(null);
+  }
 
   const limits = `${formatWeightValue(BODY_WEIGHT_KG.min, unit, 0)} and ${formatWeightValue(BODY_WEIGHT_KG.max, unit, 0)} ${unit}`;
 
