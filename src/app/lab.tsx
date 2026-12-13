@@ -89,7 +89,7 @@ function ThemeSection() {
         </Button>
       </View>
       <View className="flex-row flex-wrap gap-3">
-        {['background', 'foreground', 'card', 'primary', 'secondary', 'muted', 'muted-foreground', 'accent', 'border', 'destructive', 'pr'].map(
+        {['background', 'foreground', 'card', 'primary', 'primary-text', 'secondary', 'muted', 'muted-foreground', 'accent', 'border', 'destructive', 'pr'].map(
           (name) => <Swatch key={name} name={name} />
         )}
       </View>
@@ -150,7 +150,7 @@ function IconSection() {
       </View>
       <View className="flex-row gap-4">
         <Icon name="pr" size={28} weight="fill" color="pr" />
-        <Icon name="done" size={28} weight="bold" color="primary" />
+        <Icon name="done" size={28} weight="bold" color="primary-text" />
         <Icon name="close" size={28} color="destructive" />
       </View>
     </Section>

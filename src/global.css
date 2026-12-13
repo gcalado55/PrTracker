@@ -4,79 +4,87 @@
 /*
  * PrTracker design tokens.
  *
- * Colors come from the tweakcn theme (violet primary over cool grays),
- * converted from oklch to hex because React Native can't read oklch.
- * To update: export from tweakcn, convert each color to hex, and replace the
- * values below, keeping the names (tweakcn's --primary -> --color-primary).
- * React Native Reusables components use these same names.
+ * Palette: "Midnight and lime" (see docs/brand.md). Midnight #0B0B0C,
+ * white #FFFFFF, lime #C6F432; the other values are derived from those three.
+ * Names follow tweakcn / shadcn (--primary -> --color-primary) because
+ * React Native Reusables components use them.
  *
- * App-specific tokens (not from tweakcn): pr, glass-tint, glass-edge.
+ * App-specific tokens (not from tweakcn): primary-text, pr, glass-tint,
+ * glass-edge, topo-minor, topo-major.
  */
 @layer theme {
   :root {
     @variant light {
-      --color-background: #f8f9fa;
-      --color-foreground: #212529;
-      --color-card: #ffffff;
-      --color-card-foreground: #212529;
+      --color-background: #ffffff;
+      --color-foreground: #0b0b0c;
+      --color-card: #f4f5f0;
+      --color-card-foreground: #0b0b0c;
       --color-popover: #ffffff;
-      --color-popover-foreground: #212529;
-      --color-primary: #6b46c1;
-      --color-primary-foreground: #ffffff;
-      --color-secondary: #adb5bd;
-      --color-secondary-foreground: #212529;
-      --color-muted: #e9ecef;
-      --color-muted-foreground: #495057;
-      --color-accent: #f3f0ff;
-      --color-accent-foreground: #553c9a;
-      --color-destructive: #e03131;
+      --color-popover-foreground: #0b0b0c;
+      /* Lime fill with ink label. Lime is too pale to read as text on white: use primary-text for that. */
+      --color-primary: #c6f432;
+      --color-primary-foreground: #0b0b0c;
+      --color-primary-text: #4e7a12;
+      --color-secondary: #e8eae3;
+      --color-secondary-foreground: #0b0b0c;
+      --color-muted: #eef0e9;
+      --color-muted-foreground: #5c5f57;
+      --color-accent: #f1fbd6;
+      --color-accent-foreground: #3e6210;
+      --color-destructive: #d92d20;
       --color-destructive-foreground: #ffffff;
-      --color-border: #dee2e6;
-      --color-input: #dee2e6;
-      --color-ring: #6b46c1;
+      --color-border: #e2e4dc;
+      --color-input: #e2e4dc;
+      --color-ring: #4e7a12;
       /* Progress charts (Phase 3) */
-      --color-chart-1: #6b46c1;
-      --color-chart-2: #805ad5;
-      --color-chart-3: #9f7aea;
-      --color-chart-4: #b794f4;
-      --color-chart-5: #d6bcfa;
-      /* PR highlight (personal record badge) */
-      --color-pr: #f59e0b;
+      --color-chart-1: #4e7a12;
+      --color-chart-2: #2f5a1a;
+      --color-chart-3: #7fb82a;
+      --color-chart-4: #5c5f57;
+      --color-chart-5: #a3a6a0;
+      /* PR highlight (personal record badge and trophy) */
+      --color-pr: #4e7a12;
       --color-pr-foreground: #ffffff;
       /* Glass fallback (Android / iOS < 26): tint over the blurred backdrop */
-      --color-glass-tint: #f8f9fa8c;
+      --color-glass-tint: #ffffff8c;
       --color-glass-edge: #ffffffb3;
+      /* Topographic backdrop: thin contour lines and every 4th, heavier line */
+      --color-topo-minor: #0b0b0c1c;
+      --color-topo-major: #0b0b0c3d;
     }
 
     @variant dark {
-      --color-background: #0b0c10;
-      --color-foreground: #e9ecef;
-      --color-card: #1a1b1e;
-      --color-card-foreground: #f8f9fa;
-      --color-popover: #1a1b1e;
-      --color-popover-foreground: #f8f9fa;
-      --color-primary: #7c3aed;
-      --color-primary-foreground: #ffffff;
-      --color-secondary: #495057;
-      --color-secondary-foreground: #ced4da;
-      --color-muted: #1f2128;
-      --color-muted-foreground: #adb5bd;
-      --color-accent: #2d1b4e;
-      --color-accent-foreground: #d8b4fe;
-      --color-destructive: #c92a2a;
-      --color-destructive-foreground: #ffffff;
-      --color-border: #343a40;
-      --color-input: #343a40;
-      --color-ring: #9061f9;
-      --color-chart-1: #7c3aed;
-      --color-chart-2: #c084fc;
-      --color-chart-3: #adb5bd;
-      --color-chart-4: #495057;
-      --color-chart-5: #553c9a;
-      --color-pr: #fbbf24;
-      --color-pr-foreground: #0b0c10;
-      --color-glass-tint: #1a1b1e99;
+      --color-background: #0b0b0c;
+      --color-foreground: #ffffff;
+      --color-card: #18191b;
+      --color-card-foreground: #ffffff;
+      --color-popover: #18191b;
+      --color-popover-foreground: #ffffff;
+      --color-primary: #c6f432;
+      --color-primary-foreground: #0b0b0c;
+      --color-primary-text: #c6f432;
+      --color-secondary: #26282b;
+      --color-secondary-foreground: #e6e7e3;
+      --color-muted: #1f2023;
+      --color-muted-foreground: #a3a6a0;
+      --color-accent: #1e2a0a;
+      --color-accent-foreground: #c6f432;
+      --color-destructive: #f04438;
+      --color-destructive-foreground: #0b0b0c;
+      --color-border: #2a2c2f;
+      --color-input: #2a2c2f;
+      --color-ring: #c6f432;
+      --color-chart-1: #c6f432;
+      --color-chart-2: #9bcb2a;
+      --color-chart-3: #6e9a1f;
+      --color-chart-4: #a3a6a0;
+      --color-chart-5: #4a4d48;
+      --color-pr: #c6f432;
+      --color-pr-foreground: #0b0b0c;
+      --color-glass-tint: #18191b99;
       --color-glass-edge: #ffffff2e;
+      --color-topo-minor: #ffffff1c;
+      --color-topo-major: #ffffff3d;
     }
   }
 }
