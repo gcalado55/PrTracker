@@ -1,6 +1,6 @@
 # Brand
 
-What PrTracker looks and sounds like. The exact values are in [design-tokens.md](design-tokens.md).
+What PrTracker looks and sounds like, and why. The exact values are in [design-tokens.md](design-tokens.md). How to build a screen in this style is in the [style guide](style-guide.md).
 
 ## Who it's for
 Serious lifters and everyday gym-goers. The app is used between sets, with sweaty hands and a raised heart rate. It must be quick to read and calm to look at.

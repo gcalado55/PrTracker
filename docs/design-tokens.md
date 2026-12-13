@@ -2,6 +2,8 @@
 
 All tokens live in [`src/global.css`](../src/global.css). Components use them through Tailwind classes, for example `bg-primary`, `text-muted-foreground` and `rounded-xl`.
 
+Building a screen? Start with the [style guide](style-guide.md): which token to use for which job, and the patterns to copy.
+
 ## Colors
 - **Palette:** Midnight and lime. Three brand colours: midnight `#0B0B0C`, white `#FFFFFF` and lime `#C6F432`. Every other value is derived from those three. The reasons are in [brand.md](brand.md).
 - **Themes:** the app follows the phone's light or dark setting, and the user can override it in Profile.
@@ -21,7 +23,7 @@ All tokens live in [`src/global.css`](../src/global.css). Components use them th
 | `secondary` / `secondary-foreground` | `#E8EAE3` / `#0B0B0C` | `#26282B` / `#E6E7E3` |
 | `muted` / `muted-foreground` | `#EEF0E9` / `#5C5F57` | `#1F2023` / `#A3A6A0` |
 | `accent` / `accent-foreground` | `#F1FBD6` / `#3E6210` | `#1E2A0A` / `#C6F432` |
-| `destructive` / `destructive-foreground` | `#D92D20` / `#FFFFFF` | `#F04438` / `#0B0B0C` |
+| `destructive` / `destructive-foreground` | `#D92D20` / `#FFFFFF` | `#F04438` / `#FFFFFF` (the button draws it at 60% strength, so white stays readable) |
 | `border` / `input` | `#E2E4DC` | `#2A2C2F` |
 | `ring` | `#4E7A12` | `#C6F432` |
 | `pr` / `pr-foreground` | `#4E7A12` / `#FFFFFF` | `#C6F432` / `#0B0B0C` |

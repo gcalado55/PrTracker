@@ -77,7 +77,7 @@ function PlatformInfo() {
 function ThemeSection() {
   const { theme } = useUniwind();
   return (
-    <Section id="theme" title="Theme tokens" note="tweakcn theme (converted to hex) in src/global.css, plus app tokens: pr and glass.">
+    <Section id="theme" title="Theme tokens" note="Midnight and lime, from src/global.css. App tokens: primary-text, pr, glass, topo. See docs/style-guide.md.">
       <View className="flex-row gap-2">
         {(['light', 'dark'] as const).map((t) => (
           <Button key={t} size="sm" variant={theme === t ? 'default' : 'secondary'} onPress={() => Uniwind.setTheme(t)}>

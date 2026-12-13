@@ -1,7 +1,7 @@
 # UI resources
 
 Every UI resource PrTracker uses: what it's for, how it's wired in, its license, and how it was tested.
-All of them can be seen in one place in the **Design Lab** (`src/app/lab.tsx`, open it from Profile → *Open Design Lab*; dev builds only).
+All of them can be seen in one place in the **Design Lab** (`src/app/lab.tsx`, open it from Profile → *Open Design Lab*; dev builds only). For how to use them in a new screen, see the [style guide](style-guide.md).
 
 **Rule:** one design system on both platforms. We draw all chrome ourselves (tab bar, headers, cards).
 The only platform difference is the glass material inside `<Glass>`.
@@ -63,8 +63,8 @@ Status key: ✅ verified on iOS (iPhone 18 Pro simulator, iOS 27.2), Android (Pi
 - **Status:** ✅ Light and dark switching works on iOS, Android and web, and follows the phone's appearance setting. The status bar follows the app theme (`expo-status-bar` in the root layout).
 
 ## tweakcn: color palette
-- **Used for:** designing the palette, radius and shadows. Export into `src/global.css` (see [design-tokens.md](design-tokens.md)).
-- **Status:** ✅ Theme applied (oklch converted to hex). Checked in light and dark mode on iOS and web.
+- **Used for:** the token names and the radius scale. The colours themselves are now the Midnight and lime palette (see [brand.md](brand.md) and [design-tokens.md](design-tokens.md)), not a tweakcn export.
+- **Status:** the first violet tweakcn theme was replaced by Midnight and lime in December 2026.
 
 ## Glass: `expo-glass-effect` + `expo-blur`
 - **Used for:** the floating tab bar and any floating surface. One component: `src/components/glass/glass.tsx`.

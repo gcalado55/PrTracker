@@ -1,0 +1,203 @@
+# Style guide: building a screen in the PrTracker style
+
+This is the practical guide for adding a feature. Read it before you build any UI.
+- **Why** the app looks this way: [brand.md](brand.md).
+- **Exact token values:** [design-tokens.md](design-tokens.md).
+- **Libraries and licences:** [ui-resources.md](ui-resources.md).
+
+## The rules
+1. **Use tokens, never hex.** Write `bg-card` or `text-muted-foreground`, never `#18191B`. Tokens switch between light and dark on their own.
+2. **Lime appears about once per screen.** It marks the next action or an achievement (a PR). Everything else is midnight, white and greys.
+3. **Lime is a fill.** If lime has to be text or an icon, use `primary-text`, never `primary`. Lime on white can't be read.
+4. **Start from the existing pieces:** `<Screen>`, `<Card>`, `<Button>`, `<Text>`, `<Icon>`. Don't restyle them per screen.
+5. **Check both themes** in the Design Lab before you open a PR.
+
+## Where code goes
+| What | Where |
+|---|---|
+| A screen (route) | `src/app/…`. Tabs live in `src/app/(tabs)/`. Keep route files thin |
+| Feature UI, hooks and logic | `src/features/<feature>/`, for example `src/features/weight/weight-card.tsx` |
+| Shared building blocks | `src/components/` (`screen.tsx`, `icon.tsx`, `glass/`, `ui/`) |
+| Colours, font, radius | `src/global.css` (tokens) |
+
+## A new screen
+Every tab screen uses `<Screen>`. It provides:
+- the large title and subtitle
+- scrolling
+- the page padding (20 px)
+- a 16 px gap between cards
+- room for the floating tab bar
+- the hookup that lets the glass tab bar blur the screen on Android
+
+```tsx
+// src/app/(tabs)/plans.tsx
+import { Screen } from '@/components/screen';
+import { PlanList } from '@/features/plans/plan-list';
+import { NewPlanButton } from '@/features/plans/new-plan-button'; // illustrative: the Plans feature doesn't exist yet
+
+export default function PlansScreen() {
+  return (
+    <Screen title="Plans" subtitle="Your programs and this week's sessions." action={<NewPlanButton />}>
+      <PlanList />
+    </Screen>
+  );
+}
+```
+
+The screen body is a stack of **cards**. One card holds one topic (Body weight, History, Units). Copy this layout:
+
+```tsx
+// src/features/plans/plan-list.tsx
+import { View } from 'react-native';
+import { Icon } from '@/components/icon';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Text } from '@/components/ui/text';
+
+export function PlanList() {
+  return (
+    <Card testID="plan-list">
+      <CardHeader>
+        <View className="flex-row items-center gap-2">
+          <Icon name="plans" size={20} color="muted-foreground" />
+          <CardTitle>This week</CardTitle>
+        </View>
+        <CardDescription>3 sessions planned.</CardDescription>
+      </CardHeader>
+      <CardContent className="gap-4">{/* rows, stats, buttons */}</CardContent>
+    </Card>
+  );
+}
+```
+
+Give every card, row and button that a test might tap a `testID`.
+
+## Colour: which class for which job
+| Job | Class | Notes |
+|---|---|---|
+| Screen background | `bg-background` | `<Screen>` sets this already |
+| Card or panel | `bg-card` + `border-border` | `<Card>` sets these already |
+| Tile inside a card (a stat, a chip) | `bg-muted rounded-lg` | See "Stat tile" below |
+| Main text | default `<Text>` | `text-foreground` is the default |
+| Labels, dates, units, helper text | `text-muted-foreground` | |
+| The main action on the screen | `<Button>` (default variant) | Lime fill with an ink label. One per screen |
+| Other actions | `variant="secondary"`, `"outline"` or `"ghost"` | |
+| Lime text or icon (link, "Exercise 2 of 6", check icon) | `text-primary-text`, `<Icon color="primary-text">` | Never `text-primary` |
+| Selected or completed row | `bg-accent` (+ `text-accent-foreground`) | A soft lime tint |
+| Personal record | `bg-pr` + `text-pr-foreground`, `<Icon name="pr" color="pr">` | |
+| Errors, delete | `text-destructive`, `variant="destructive"` | Always with a confirm step |
+| Hairlines | `<Separator />` or `border-border` | |
+
+**Don't:**
+- set lime as a large background, such as a whole card or a header
+- put lime text on white
+- use more than one lime button per screen
+- use colours for meaning that the tokens don't define, such as green for "up" or red for "down" in progress. Use the sign and an arrow icon instead.
+
+## Type
+Switzer is the only font. Use the classes below; don't add other sizes.
+
+| Use | Classes |
+|---|---|
+| Screen title | `<Screen title>` (bold 34 px) |
+| Card title | `<CardTitle>` |
+| Exercise name | `font-semibold text-2xl` |
+| Body | default `<Text>` (16 px) |
+| Helper or label | `text-muted-foreground text-sm` (or `text-xs` in a stat tile) |
+| Big number (latest weight, a lift) | `font-bold text-[44px] leading-[52px]`, with the unit beside it in `text-muted-foreground font-medium text-lg` |
+| Small all-caps label (exercise counter) | `text-xs font-semibold uppercase text-primary-text` |
+
+- **Numbers** are the hero. Switzer's digits are tabular, so a changing weight doesn't jump sideways.
+- **Number formats:** always format weights with `src/lib/units.ts` (`formatWeight`, `formatWeightValue`). Never format by hand, because units and decimals depend on the user's settings.
+- **Case:** use sentence case everywhere ("Start workout", not "Start Workout").
+
+## Shape and spacing
+- **Cards:** `rounded-xl` (12 px). `<Card>` already sets it.
+- **Tiles, inputs and buttons:** `rounded-lg` or `rounded-md`. Buttons come with their own radius.
+- **Pills:** only for glass chrome (the tab bar) and for badges.
+- **Spacing:** steps of 4: `gap-1.5` for a label and its value, `gap-3` for rows of tiles, `gap-4` inside a card, 16 px between cards.
+- **Tap targets:** at least 40 px. For small icon buttons, add `hitSlop={8}`.
+
+## Icons
+Use `<Icon>` from `@/components/icon`. Don't import Phosphor directly.
+
+```tsx
+<Icon name="weight" size={20} color="muted-foreground" />   // decoration next to a title
+<Icon name="add" size={18} color="primary-foreground" />     // inside a lime button
+<Icon name="pr" size={20} weight="fill" color="pr" />        // personal record
+```
+
+- **Weight:** `regular` when idle, `fill` when active or selected.
+- **Colours:** `foreground`, `muted-foreground`, `primary-text`, `primary-foreground` (only on lime), `pr`, `destructive`.
+- **Sizes:** 18 inside buttons, 20 next to card titles, 24 by default.
+- **A new icon:** add it to `ICONS` in `src/components/icon.tsx` **and** to the icon table in [design-tokens.md](design-tokens.md). Give it a name that says what it means (`timer`), not what it shows (`clock`).
+
+## Patterns to copy
+These already exist in `src/features/weight/`; reuse their shape.
+
+**Stat tile** (`weight-card.tsx`)
+```tsx
+<View className="bg-muted flex-1 rounded-lg px-3 py-2">
+  <Text className="text-muted-foreground text-xs">7-day average</Text>
+  <Text className="font-semibold text-base">82.1 kg</Text>
+</View>
+```
+
+**Input and action on one line** (`weight-card.tsx`)
+- the input is `h-11`
+- the button is `h-11 px-5`, with an icon and a one-word label
+- an inline error goes underneath in `text-destructive text-sm`
+
+**List in a card** (`weigh-in-list.tsx`)
+- rows are `flex-row items-center gap-3 py-2`
+- rows are split by `<Separator />`
+- row actions are small ghost icon buttons in `muted-foreground`
+
+**Delete** (`weigh-in-list.tsx`)
+- the Trash icon opens an `AlertDialog`
+- the dialog title is a question ("Delete this weigh-in?")
+- the description says exactly what will be deleted
+- the confirm button is `variant="destructive"`
+
+**Option picker** (`units-card.tsx`, Profile → Appearance)
+- a row of `size="sm"` buttons
+- the chosen option is `default` (lime) and the others are `secondary`
+
+**Empty state:** one muted sentence inside the card. It says what's missing and what to do next. No illustration.
+> No weigh-ins yet. Log one below; it's saved on your phone right away, even offline.
+
+**Success:** after a save, use `Haptics.notificationAsync(Success)` (skip it on web), clear the input and close the keyboard. No toast.
+
+**Completed set row:** `bg-accent`, with the done button filled lime (`bg-primary`) and an ink check. A set that isn't done yet has a `bg-muted` button with a muted check. The Design Lab → Set grid shows it.
+
+## Background: topographic lines
+- **Status:** planned, not built yet. Until it ships, screens have a plain `bg-background`.
+- **Plan:** it will be added inside `<Screen>`, so every screen gets it without extra work.
+- **Data-heavy screens** (logging sets, charts) will turn on a fade, so the lines disappear behind numbers.
+- **Colours:** the lines use `topo-minor` and `topo-major`, never lime.
+- **Don't** add your own background images, gradients or patterns to a screen.
+
+## Glass
+- **Where glass goes:** only floating chrome (the tab bar, and later sheets and floating headers). Use `<Glass>` from `@/components/glass/glass`.
+- **Content stays solid:** cards, rows and inputs.
+- **The Android rule:** a `<Glass>` must never sit inside the view it blurs. Glass inside a screen needs its own `<GlassTarget>` beside it. See the comment in `src/components/glass/glass-backdrop.tsx` and the Design Lab glass samples.
+
+## Motion
+- **Keep it short and useful:** pressed states, a haptic on success, and the slow drift of the topo lines.
+- **No** bouncing, confetti or looping attention-grabbers. The one planned exception is a PR celebration.
+- **Reduce Motion:** follow the system setting. Anything that loops must stop when it's on.
+
+## Words
+- **Short and plain.** Buttons are verbs: "Log", "Start workout", "Save".
+- **Numbers first:** "102.5 kg · new PR".
+- **No** exclamation marks, hype or emoji.
+- **Errors** say how to fix the problem: "Enter a weight between 20 and 500 kg."
+- **Offline:** never tell people they're offline unless something is actually blocked. Data saves on the phone first.
+
+## Before you open a PR
+- [ ] It works in **light and dark**. Switch in Profile → Appearance, or open the Design Lab (Profile → Open Design Lab, dev builds only).
+- [ ] No hex colours in components. Search your diff for `#`.
+- [ ] Lime only once on the screen, and never as text on white (`text-primary` doesn't appear).
+- [ ] New icons are added to `icon.tsx` and to the table in design-tokens.md.
+- [ ] Taps work while the keyboard is open, and nothing hides under the tab bar (`<Screen>` handles both).
+- [ ] `testID`s are on anything a test taps.
+- [ ] `npx tsc --noEmit` and `npx expo lint` pass.
