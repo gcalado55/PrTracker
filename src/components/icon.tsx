@@ -54,7 +54,8 @@ export const ICONS = {
 export type IconName = keyof typeof ICONS;
 
 /** Theme color tokens an icon can use (from src/global.css). */
-type IconColor = 'foreground' | 'muted-foreground' | 'primary' | 'primary-foreground' | 'pr' | 'destructive';
+/** 'primary' is the lime fill colour: on white it is too pale for an icon, so use 'primary-text' for lime icons. */
+type IconColor = 'foreground' | 'muted-foreground' | 'primary' | 'primary-text' | 'primary-foreground' | 'pr' | 'destructive';
 
 export type IconProps = Omit<PhosphorIconProps, 'color' | 'weight'> & {
   name: IconName;

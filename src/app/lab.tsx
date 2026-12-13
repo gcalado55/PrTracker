@@ -77,7 +77,7 @@ function PlatformInfo() {
 function ThemeSection() {
   const { theme } = useUniwind();
   return (
-    <Section id="theme" title="Theme tokens" note="tweakcn theme (converted to hex) in src/global.css, plus app tokens: pr and glass.">
+    <Section id="theme" title="Theme tokens" note="Midnight and lime, from src/global.css. App tokens: primary-text, pr, glass, topo. See docs/style-guide.md.">
       <View className="flex-row gap-2">
         {(['light', 'dark'] as const).map((t) => (
           <Button key={t} size="sm" variant={theme === t ? 'default' : 'secondary'} onPress={() => Uniwind.setTheme(t)}>
@@ -89,7 +89,7 @@ function ThemeSection() {
         </Button>
       </View>
       <View className="flex-row flex-wrap gap-3">
-        {['background', 'foreground', 'card', 'primary', 'secondary', 'muted', 'muted-foreground', 'accent', 'border', 'destructive', 'pr'].map(
+        {['background', 'foreground', 'card', 'primary', 'primary-text', 'secondary', 'muted', 'muted-foreground', 'accent', 'border', 'destructive', 'pr'].map(
           (name) => <Swatch key={name} name={name} />
         )}
       </View>
@@ -150,7 +150,7 @@ function IconSection() {
       </View>
       <View className="flex-row gap-4">
         <Icon name="pr" size={28} weight="fill" color="pr" />
-        <Icon name="done" size={28} weight="bold" color="primary" />
+        <Icon name="done" size={28} weight="bold" color="primary-text" />
         <Icon name="close" size={28} color="destructive" />
       </View>
     </Section>
