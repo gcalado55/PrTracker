@@ -48,23 +48,27 @@ async function getOrCreateSession(): Promise<{ session: Session } | { problem: S
   return { session: created.session };
 }
 
+function toAuthState(result: Awaited<ReturnType<typeof getOrCreateSession>>): AuthState {
+  return 'session' in result ? { status: 'signed-in', session: result.session } : { status: 'error', problem: result.problem };
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = React.useState<AuthState>({ status: 'loading' });
 
   const establish = React.useCallback(async () => {
-    const result = await getOrCreateSession();
-    setState('session' in result ? { status: 'signed-in', session: result.session } : { status: 'error', problem: result.problem });
+    setState(toAuthState(await getOrCreateSession()));
   }, []);
 
   React.useEffect(() => {
-    establish();
+    // State is set in the callback once the session is ready, not synchronously in the effect.
+    getOrCreateSession().then((result) => setState(toAuthState(result)));
     // Keep the session fresh (token refreshes, sign-outs on other tabs on web).
     // Only set state here: calling Supabase inside this callback can deadlock.
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session) setState({ status: 'signed-in', session });
     });
     return () => data.subscription.unsubscribe();
-  }, [establish]);
+  }, []);
 
   const deleteAccount = React.useCallback(async () => {
     const { error } = await supabase.functions.invoke('delete-account', { method: 'POST' });
