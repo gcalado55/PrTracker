@@ -1,3 +1,4 @@
+import { ON_GLASS_BORDER, ON_GLASS_FILL, useOnGlass } from '@/components/glass/on-glass';
 import { cn } from '@/lib/utils';
 import { Platform, TextInput } from 'react-native';
 import { useCSSVariable } from 'uniwind';
@@ -10,6 +11,8 @@ function Input({
   // Android and web (react-native-web's own placeholder rule overrides
   // Tailwind's `placeholder:` class when no color is given).
   const placeholderColor = useCSSVariable('--color-muted-foreground');
+  // On a glass card the input goes translucent so the glass shows through.
+  const onGlass = useOnGlass();
   return (
     <TextInput
       placeholderTextColor={typeof placeholderColor === 'string' ? placeholderColor : undefined}
@@ -27,6 +30,7 @@ function Input({
             'aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive'
           ),
         }),
+        onGlass && cn(ON_GLASS_FILL, ON_GLASS_BORDER),
         className
       )}
       {...props}

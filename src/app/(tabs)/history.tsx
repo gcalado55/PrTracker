@@ -1,15 +1,16 @@
 import { Screen } from '@/components/screen';
-import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { GlassCard } from '@/components/glass/glass-card';
+import { CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function HistoryScreen() {
   return (
     <Screen title="History" subtitle="Every workout you have logged.">
-      <Card>
+      <GlassCard>
         <CardHeader>
           <CardTitle>Coming soon</CardTitle>
           <CardDescription>Placeholder screen from the Phase 0 UI spike.</CardDescription>
         </CardHeader>
-      </Card>
+      </GlassCard>
     </Screen>
   );
 }

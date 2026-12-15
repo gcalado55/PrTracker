@@ -5,7 +5,8 @@ import * as React from 'react';
 import { View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/icon';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { GlassCard } from '@/components/glass/glass-card';
+import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { useSession } from '@/features/auth/auth-provider';
 
@@ -69,7 +70,7 @@ export function SyncCard() {
   }
 
   return (
-    <Card testID="sync-card">
+    <GlassCard testID="sync-card">
       <CardHeader>
         <View className="flex-row items-center gap-3">
           <Icon name={icon} size={32} color="muted-foreground" />
@@ -80,7 +81,7 @@ export function SyncCard() {
         </View>
       </CardHeader>
       {__DEV__ ? <SyncDevTools /> : null}
-    </Card>
+    </GlassCard>
   );
 }
 

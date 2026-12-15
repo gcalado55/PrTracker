@@ -5,7 +5,8 @@ import { Uniwind, useUniwind } from 'uniwind';
 import { Icon } from '@/components/icon';
 import { Screen } from '@/components/screen';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { GlassCard } from '@/components/glass/glass-card';
+import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { SyncCard } from '@/db/sync-card';
 import { AccountCard } from '@/features/auth/account-card';
@@ -23,7 +24,7 @@ export default function ProfileScreen() {
       <SyncCard />
       <UnitsCard />
 
-      <Card>
+      <GlassCard>
         <CardHeader>
           <CardTitle>Appearance</CardTitle>
           <CardDescription>Follow the phone, or force light or dark.</CardDescription>
@@ -37,7 +38,7 @@ export default function ProfileScreen() {
             ))}
           </View>
         </CardContent>
-      </Card>
+      </GlassCard>
 
       {__DEV__ ? (
         <Link href="/lab" asChild>

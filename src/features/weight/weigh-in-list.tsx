@@ -12,7 +12,8 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { GlassCard } from '@/components/glass/glass-card';
+import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import { formatWeight, type WeightUnit } from '@/lib/units';
@@ -43,7 +44,7 @@ export function WeighInList({ weighIns, unit, onDelete }: Props) {
   }
 
   return (
-    <Card testID="weigh-in-list" className="gap-3">
+    <GlassCard testID="weigh-in-list" className="gap-3">
       <CardHeader>
         <CardTitle>History</CardTitle>
         {weighIns.length > SHOWN ? <CardDescription>Your latest {SHOWN} weigh-ins.</CardDescription> : null}
@@ -87,6 +88,6 @@ export function WeighInList({ weighIns, unit, onDelete }: Props) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Card>
+    </GlassCard>
   );
 }
