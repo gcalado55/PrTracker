@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassScreen } from '@/components/glass/glass-backdrop';
 import { TAB_BAR_HEIGHT } from '@/components/glass/glass-tab-bar';
+import { TopoBackdrop } from '@/components/topo/topo-backdrop';
 import { Text } from '@/components/ui/text';
 
 type ScreenProps = {
@@ -11,18 +12,25 @@ type ScreenProps = {
   subtitle?: string;
   /** Element shown on the right of the title row (e.g. an add button). */
   action?: React.ReactNode;
+  /**
+   * The topographic lines behind the screen. 'faded' fades them out from the
+   * top third down; use it on data-heavy screens (logging sets, charts).
+   */
+  backdrop?: 'lines' | 'faded' | 'none';
   children?: React.ReactNode;
 };
 
 /**
- * Standard tab screen: large title header (same on iOS and Android),
- * scrollable content, and bottom padding so nothing hides under the
- * floating glass tab bar.
+ * Standard tab screen: large title header (same on iOS and Android), the
+ * topographic backdrop, scrollable content, and bottom padding so nothing
+ * hides under the floating glass tab bar.
  */
-export function Screen({ title, subtitle, action, children }: ScreenProps) {
+export function Screen({ title, subtitle, action, backdrop = 'lines', children }: ScreenProps) {
   const insets = useSafeAreaInsets();
   return (
     <GlassScreen className="bg-background">
+      {/* Inside the GlassScreen, so the Android tab bar blurs the lines too. */}
+      {backdrop !== 'none' ? <TopoBackdrop fade={backdrop === 'faded'} /> : null}
       <ScrollView
         // Taps on buttons work while the keyboard is open (e.g. "Log" right after typing a weight);
         // tapping empty space still closes the keyboard.
