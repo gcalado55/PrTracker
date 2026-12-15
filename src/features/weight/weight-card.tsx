@@ -2,9 +2,10 @@ import * as Haptics from 'expo-haptics';
 import * as React from 'react';
 import { Keyboard, Platform, View } from 'react-native';
 
+import { GlassCard } from '@/components/glass/glass-card';
 import { Icon } from '@/components/icon';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import {
@@ -63,7 +64,7 @@ export function WeightCard({ weighIns, unit, onLog }: Props) {
   }
 
   return (
-    <Card testID="weight-card">
+    <GlassCard testID="weight-card">
       <CardHeader>
         <View className="flex-row items-center gap-2">
           <Icon name="weight" size={20} color="muted-foreground" />
@@ -129,7 +130,7 @@ export function WeightCard({ weighIns, unit, onLog }: Props) {
           ) : null}
         </View>
       </CardContent>
-    </Card>
+    </GlassCard>
   );
 }
 

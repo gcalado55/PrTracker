@@ -35,6 +35,18 @@ export function useGlassBackdrop() {
   return React.useContext(GlassBackdropContext).target;
 }
 
+/**
+ * Glass that sits INSIDE a screen (e.g. a glass card) can't blur the screen
+ * itself (see RULE above). <Screen> gives it the layer behind the content
+ * instead: the background and topo lines, a sibling of the scroll view.
+ * Null outside a <Screen>.
+ */
+const InScreenGlassTargetContext = React.createContext<GlassTargetRef | null>(null);
+export const InScreenGlassTargetProvider = InScreenGlassTargetContext.Provider;
+export function useInScreenGlassTarget() {
+  return React.useContext(InScreenGlassTargetContext);
+}
+
 /** A view that glass can blur on Android (a plain View elsewhere). */
 export function GlassTarget({
   ref,

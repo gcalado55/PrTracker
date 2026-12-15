@@ -181,7 +181,8 @@ These already exist in `src/features/weight/`; reuse their shape.
 
 ## Glass
 - **Where glass goes:** only floating chrome (the tab bar, and later sheets and floating headers). Use `<Glass>` from `@/components/glass/glass`.
-- **Content stays solid:** cards, rows and inputs.
+- **Content stays solid:** cards, rows and inputs. **Trial exception:** the Progress → Body weight card uses `<GlassCard>` (`src/components/glass/glass-card.tsx`), a `<Card>` made of glass. Same layout as `<Card>`, so `CardHeader` / `CardContent` go inside unchanged. If it works out, it's the pattern for a screen's one headline card; lists and dense data stay solid.
+- **Glass inside a screen** (like `<GlassCard>`) blurs the layer behind the content on Android: the background and topo lines, which `<Screen>` provides via `useInScreenGlassTarget()`. Outside a `<Screen>`, `<GlassCard>` falls back to a solid `<Card>`.
 - **The Android rule:** a `<Glass>` must never sit inside the view it blurs. Glass inside a screen needs its own `<GlassTarget>` beside it. See the comment in `src/components/glass/glass-backdrop.tsx` and the Design Lab glass samples.
 
 ## Motion
