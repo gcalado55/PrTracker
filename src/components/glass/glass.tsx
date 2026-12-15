@@ -14,6 +14,12 @@ export type GlassProps = ViewProps & {
   /** Force the fallback, e.g. to compare both looks side by side in the Design Lab. */
   forceFallback?: boolean;
   /**
+   * 'regular' (default): heavily frosted, readable over anything.
+   * 'clear': far more see-through, for content over a calm background with
+   * bold content on top. Apple offers only these two; there is no opacity value.
+   */
+  variant?: 'regular' | 'clear';
+  /**
    * Android only: the <GlassTarget> to blur. Defaults to the focused screen
    * (right for floating glass like the tab bar). Glass inside a screen must
    * pass a sibling target: never one it sits inside (see glass-backdrop.tsx).
@@ -29,17 +35,28 @@ const LIQUID_GLASS = isLiquidGlassAvailable();
  * - Android, iOS < 26, web: frosted blur + theme tint + bright hairline edge,
  *   tuned to look as close as possible to Liquid Glass.
  */
-export function Glass({ radius = 24, interactive, forceFallback, blurTarget, style, children, ...props }: GlassProps) {
+export function Glass({
+  radius = 24,
+  interactive,
+  forceFallback,
+  variant = 'regular',
+  blurTarget,
+  style,
+  children,
+  ...props
+}: GlassProps) {
   const { theme } = useUniwind();
   const screenBackdrop = useGlassBackdrop();
   const backdrop = blurTarget ?? screenBackdrop;
   const tint = useCSSVariable('--color-glass-tint');
   const edge = useCSSVariable('--color-glass-edge');
   const isDark = theme === 'dark';
+  const clear = variant === 'clear';
 
   if (LIQUID_GLASS && !forceFallback) {
     return (
       <GlassView
+        glassEffectStyle={variant}
         isInteractive={interactive}
         colorScheme={isDark ? 'dark' : 'light'}
         style={[{ borderRadius: radius, overflow: 'hidden' }, style]}
@@ -53,20 +70,29 @@ export function Glass({ radius = 24, interactive, forceFallback, blurTarget, sty
     <View style={[{ borderRadius: radius, overflow: 'hidden' }, style]} {...props}>
       <BlurView
         style={StyleSheet.absoluteFill}
-        intensity={Platform.OS === 'android' ? 60 : 40}
+        // 'clear' blurs much less, so the background stays recognisable.
+        intensity={(Platform.OS === 'android' ? 60 : 40) * (clear ? 0.35 : 1)}
         tint={isDark ? 'systemThinMaterialDark' : 'systemThinMaterialLight'}
         // Android blurs only a <GlassTarget>; until one is known (first
         // render), use the plain tint so the real blur isn't disabled.
         blurMethod={backdrop ? 'dimezisBlurViewSdk31Plus' : 'none'}
         blurTarget={backdrop ?? undefined}
       />
+      {/* Theme tint, much lighter for 'clear'. */}
+      <View
+        pointerEvents="none"
+        style={[
+          StyleSheet.absoluteFill,
+          { backgroundColor: typeof tint === 'string' ? tint : undefined, opacity: clear ? 0.35 : 1 },
+        ]}
+      />
+      {/* Bright hairline edge. */}
       <View
         pointerEvents="none"
         style={[
           StyleSheet.absoluteFill,
           {
             borderRadius: radius,
-            backgroundColor: typeof tint === 'string' ? tint : undefined,
             borderWidth: StyleSheet.hairlineWidth * 2,
             borderColor: typeof edge === 'string' ? edge : undefined,
           },

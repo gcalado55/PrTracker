@@ -64,7 +64,7 @@ export function WeightCard({ weighIns, unit, onLog }: Props) {
   }
 
   return (
-    <GlassCard testID="weight-card">
+    <GlassCard testID="weight-card" variant="clear">
       <CardHeader>
         <View className="flex-row items-center gap-2">
           <Icon name="weight" size={20} color="muted-foreground" />
@@ -104,7 +104,8 @@ export function WeightCard({ weighIns, unit, onLog }: Props) {
             <View className="flex-1 flex-row items-center">
               <Input
                 testID="weight-input"
-                className="h-11 pr-10 font-semibold text-lg"
+                // Translucent on the clear glass card, so the glass shows through.
+                className="h-11 pr-10 font-semibold text-lg bg-foreground/5 dark:bg-foreground/5 border-foreground/10 shadow-none"
                 value={text}
                 onChangeText={(t) => {
                   setText(t);
@@ -136,7 +137,8 @@ export function WeightCard({ weighIns, unit, onLog }: Props) {
 
 function Stat({ label, value, testID }: { label: string; value: string; testID?: string }) {
   return (
-    <View className="bg-muted flex-1 rounded-lg px-3 py-2">
+    // Translucent fill, so the clear glass card shows through the tile.
+    <View className="bg-foreground/5 flex-1 rounded-lg px-3 py-2">
       <Text className="text-muted-foreground text-xs">{label}</Text>
       <Text testID={testID} className="font-semibold text-base">
         {value}
