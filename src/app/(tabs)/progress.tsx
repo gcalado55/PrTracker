@@ -9,8 +9,11 @@ export default function ProgressScreen() {
   const { unit } = useWeightUnit();
 
   return (
-    <Screen title="Progress" subtitle="Body weight and personal records.">
-      <WeightCard weighIns={weighIns} unit={unit} onLog={add} />
+    <Screen
+      title="Progress"
+      subtitle="Body weight and personal records."
+      // The body weight card stays in view while the history scrolls under it.
+      pinned={<WeightCard weighIns={weighIns} unit={unit} onLog={add} />}>
       <WeighInList weighIns={weighIns} unit={unit} onDelete={remove} />
     </Screen>
   );

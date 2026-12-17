@@ -163,6 +163,25 @@ These already exist in `src/features/weight/`; reuse their shape.
 - a row of `size="sm"` buttons
 - the chosen option is `default` (lime) and the others are `secondary`
 
+**Pinned card** (`src/app/(tabs)/progress.tsx`)
+- when a screen has one main card and a long list, pass the card as `<Screen pinned={…}>`
+- the title and the card stay put, and the children scroll below them, cut off cleanly under the card
+- keep the pinned part short (one card), so the list still gets most of a small phone's screen
+
+**Dates:** a summary says how long ago ("Yesterday, 08:12", "3 days ago", `formatAgo`); rows in a list show the date ("Wed, 16 Dec", `formatDate`). Both are in `src/features/weight/format.ts`.
+
+**Pushed screen** (`src/app/weight-history.tsx`)
+- a screen opened on top of the tabs still uses `<Screen>`, and passes `onBack`
+- that gives it a round glass back button above the title, and drops the space kept for the tab bar
+- register it in the root `Stack` in `src/app/_layout.tsx`, so it slides in and the iOS edge swipe goes back
+- open it from a card with an `outline` `size="sm"` button: an icon plus one word ("Trend")
+
+**Chart** (`weight-chart.tsx`)
+- drawn with `react-native-svg`, inside a `<GlassCard>`, on a screen with `backdrop="faded"`
+- the line is `foreground`, with a soft fill of the same colour fading to nothing below it. No lime: the screen's one lime element is the chosen option
+- grid lines are `foreground/10`, axis text is `muted-foreground` at 11 px
+- touch and drag to read a point; the value shows above the chart in the big-number style. Letting go clears it
+
 **Empty state:** one muted sentence inside the card. It says what's missing and what to do next. No illustration.
 > No weigh-ins yet. Log one below; it's saved on your phone right away, even offline.
 

@@ -4,13 +4,46 @@
 
 ## What the screen shows
 
-- **Latest weigh-in**, big, with when it was taken ("Today, 08:12", "Yesterday, 21:40", "Mon, 1 Dec").
+- **The body weight card stays in view**: the title and the card don't move, and the history list scrolls below them.
+- **Latest weigh-in**, big, with how long ago it was taken: "Today, 08:12", "Yesterday, 21:40", then "2 days ago" … "60 days ago" (calendar days, in the phone's time zone), then the date ("Mon, 1 Sep", "16 Dec 2025"). The **Trend** button beside it opens the chart (below).
 - **7-day average**: the average of every weigh-in in the last 7 days. Daily weight swings by 1–2 kg with water and food, so the average is the number to watch.
 - **vs last week**: this week's 7-day average minus the previous 7 days' average. Shows "–" until both weeks have at least one weigh-in.
 - **Log**: type the weight and tap Log (or press return). Accepts "82.5" and "82,5". Weighed now; picking another date/time comes later.
-- **History**: the latest 30 weigh-ins, each deletable after a confirmation.
+- **History**: the latest 30 weigh-ins, each deletable after a confirmation. Rows always show the date ("Wed, 16 Dec"; "16 Dec 2025" for other years), never "Today" or "Yesterday": relative times belong to the card only.
 
-The chart (raw weigh-ins plus the moving average) comes in Phase 3, with Skia charts.
+## Trend (the chart)
+
+**Progress → Body weight → Trend** pushes a screen with a line chart of every weigh-in.
+
+- **Day / Week / Month / Year** sets what one point is: the average of that day's, week's (Monday to Sunday), month's or year's weigh-ins. Each shows a window of points that ends now:
+
+  | Grouping | One point | Window |
+  |---|---|---|
+  | Day | a day | 30 days |
+  | Week | a week | 26 weeks |
+  | Month | a month | 12 months |
+  | Year | a year | 5 years |
+
+- **‹ ›** move one window back or forward. "Older" turns off when there's nothing before the window; "Newer" when you're at the present.
+- **Touch and drag** the chart to read one point: its value, what it covers ("Week of 1 Dec"), and how many weigh-ins it averages. There's a light haptic tick per point. Letting go shows the window's average again.
+- Days with no weigh-in are gaps along the time axis, not squeezed out, so the slope stays honest.
+- **Below the chart:** the change from the first to the last point, the number of weigh-ins, and the lowest and highest single weigh-in in the window.
+- All dates are in the phone's local time.
+
+The chart is drawn with `react-native-svg` (already in the app), not the Skia / victory-native set from the original plan. One line chart didn't justify a new native library and a rebuild. Revisit that if the charts get heavier (per-exercise progress, thousands of points with animation).
+
+## Test data
+
+To fill a **local** account with about two years of realistic weigh-ins (a cut, a plateau, a small regain, a second cut, a three-week holiday gap, heavier Mondays):
+
+```bash
+./scripts/seed-weigh-ins.py 54c96c32
+```
+
+- Pass the user's id, or its first characters: Profile → Account ID.
+- It only talks to the local Supabase container (`supabase_db_PrTracker`), never the hosted project. PowerSync syncs the rows to the phone in a few seconds.
+- Running it again adds nothing. Days that already have a weigh-in, and today, are left alone.
+- `--remove` deletes exactly the rows it added.
 
 ## Units
 
@@ -24,7 +57,11 @@ The chart (raw weigh-ins plus the moving average) comes in Phase 3, with Skia ch
 | File | What it does |
 |---|---|
 | `src/app/(tabs)/progress.tsx` | The screen. |
-| `src/features/weight/use-weigh-ins.ts` | Reads weigh-ins (newest first), adds and deletes; `summarize()` computes the latest / 7-day average / weekly change. |
+| `src/app/weight-history.tsx` | The Trend screen: grouping, paging, the touched point, the stats. |
+| `src/features/weight/use-weigh-ins.ts` | Reads weigh-ins (newest first), adds and deletes; `summarize()` computes the latest / 7-day average / weekly change. `useWeighInHistory()` reads all of them, oldest first, for the chart. |
+| `src/features/weight/periods.ts` | Grouping by day / week / month / year, the windows and paging, per-window stats, date labels. |
+| `src/features/weight/weight-chart.tsx` | The SVG line chart and touch-to-read. |
+| `scripts/seed-weigh-ins.py` | Local test data (see above). |
 | `src/features/weight/use-weight-unit.ts` | The user's unit from the profile, and changing it. |
 | `src/features/weight/weight-card.tsx` / `weigh-in-list.tsx` | The summary + log form, and the history list. |
 | `src/features/weight/units-card.tsx` | Profile → Units. |

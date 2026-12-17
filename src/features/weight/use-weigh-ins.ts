@@ -1,6 +1,6 @@
 import { toCompilableQuery } from '@powersync/drizzle-driver';
 import { useQuery } from '@powersync/react';
-import { desc, eq } from 'drizzle-orm';
+import { asc, desc, eq } from 'drizzle-orm';
 import * as React from 'react';
 
 import { bodyWeights, db } from '@/db';
@@ -33,6 +33,25 @@ export function summarize(weighIns: WeighIn[], now = new Date()) {
     /** This week's average minus last week's (null unless both weeks have data). */
     weekChange: avg7 !== null && prevAvg7 !== null ? avg7 - prevAvg7 : null,
   };
+}
+
+/** Every weigh-in of the signed-in user, oldest first, for the history chart. Local and instant. */
+export function useWeighInHistory() {
+  const userId = useSession().user.id;
+  const { data, isLoading } = useQuery(
+    toCompilableQuery(
+      db
+        .select({ id: bodyWeights.id, measured_at: bodyWeights.measured_at, weight_kg: bodyWeights.weight_kg })
+        .from(bodyWeights)
+        .where(eq(bodyWeights.user_id, userId))
+        .orderBy(asc(bodyWeights.measured_at))
+    )
+  );
+  const weighIns = React.useMemo<WeighIn[]>(
+    () => data.map((r) => ({ id: r.id, measuredAt: parseTimestamp(r.measured_at), weightKg: r.weight_kg })),
+    [data]
+  );
+  return { weighIns, isLoading };
 }
 
 /** The signed-in user's weigh-ins, newest first, plus add / delete. All local and instant. */

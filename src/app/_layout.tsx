@@ -71,6 +71,7 @@ function AppShell() {
       <GlassBackdropProvider>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="weight-history" />
           <Stack.Screen name="lab" options={{ presentation: 'modal' }} />
         </Stack>
         {/* Dialogs (React Native Reusables) render here, above every screen. */}

@@ -1,16 +1,30 @@
-function sameDay(a: Date, b: Date) {
-  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-}
-
 const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });
 const dayThisYear = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 const dayOtherYear = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
-/** "Today, 08:12" / "Yesterday, 21:40" / "Mon, 1 Dec" / "1 Dec 2025", in the phone's locale. */
-export function formatWhen(date: Date, now = new Date()): string {
-  const yesterday = new Date(now);
-  yesterday.setDate(now.getDate() - 1);
-  if (sameDay(date, now)) return `Today, ${time.format(date)}`;
-  if (sameDay(date, yesterday)) return `Yesterday, ${time.format(date)}`;
+/** How far back "N days ago" goes; older weigh-ins show their date. */
+const DAYS_AGO_LIMIT = 60;
+
+/** Whole calendar days from `date` to `now`, in the phone's time zone (0 = same day). */
+function calendarDaysBetween(date: Date, now: Date): number {
+  const a = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  const b = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((b - a) / 86_400_000);
+}
+
+/** "Wed, 16 Dec" this year, "16 Dec 2025" other years, in the phone's locale. */
+export function formatDate(date: Date, now = new Date()): string {
   return (date.getFullYear() === now.getFullYear() ? dayThisYear : dayOtherYear).format(date);
+}
+
+/**
+ * How long ago, for the latest weigh-in: "Today, 08:12", "Yesterday, 21:40",
+ * "2 days ago" … "60 days ago", then the date ("Mon, 1 Sep", "16 Dec 2025").
+ */
+export function formatAgo(date: Date, now = new Date()): string {
+  const days = calendarDaysBetween(date, now);
+  if (days <= 0) return `Today, ${time.format(date)}`;
+  if (days === 1) return `Yesterday, ${time.format(date)}`;
+  if (days <= DAYS_AGO_LIMIT) return `${days} days ago`;
+  return formatDate(date, now);
 }
