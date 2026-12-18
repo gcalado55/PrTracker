@@ -12,12 +12,13 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { GlassCard } from '@/components/glass/glass-card';
+import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import { formatWeight, type WeightUnit } from '@/lib/units';
 
-import { formatWhen } from './format';
+import { formatDate } from './format';
 import type { WeighIn } from './use-weigh-ins';
 
 /** How many rows the history shows. */
@@ -43,7 +44,7 @@ export function WeighInList({ weighIns, unit, onDelete }: Props) {
   }
 
   return (
-    <Card testID="weigh-in-list" className="gap-3">
+    <GlassCard testID="weigh-in-list" className="gap-3">
       <CardHeader>
         <CardTitle>History</CardTitle>
         {weighIns.length > SHOWN ? <CardDescription>Your latest {SHOWN} weigh-ins.</CardDescription> : null}
@@ -53,14 +54,14 @@ export function WeighInList({ weighIns, unit, onDelete }: Props) {
           <View key={w.id}>
             {i > 0 ? <Separator /> : null}
             <View testID="weigh-in-row" className="flex-row items-center gap-3 py-2 pl-3">
-              <Text className="text-muted-foreground flex-1 text-sm">{formatWhen(w.measuredAt)}</Text>
+              <Text className="text-muted-foreground flex-1 text-sm">{formatDate(w.measuredAt)}</Text>
               <Text className="font-semibold">{formatWeight(w.weightKg, unit)}</Text>
               <Pressable
                 testID="weigh-in-delete"
                 onPress={() => setPending(w)}
                 hitSlop={8}
                 accessibilityRole="button"
-                accessibilityLabel={`Delete weigh-in from ${formatWhen(w.measuredAt)}`}
+                accessibilityLabel={`Delete weigh-in from ${formatDate(w.measuredAt)}`}
                 className="h-8 w-8 items-center justify-center rounded-md active:bg-muted">
                 <Icon name="delete" size={18} color="muted-foreground" />
               </Pressable>
@@ -74,7 +75,7 @@ export function WeighInList({ weighIns, unit, onDelete }: Props) {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this weigh-in?</AlertDialogTitle>
             <AlertDialogDescription>
-              {pending ? `${formatWeight(pending.weightKg, unit)} · ${formatWhen(pending.measuredAt)}` : ''}
+              {pending ? `${formatWeight(pending.weightKg, unit)} · ${formatDate(pending.measuredAt)}` : ''}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -87,6 +88,6 @@ export function WeighInList({ weighIns, unit, onDelete }: Props) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Card>
+    </GlassCard>
   );
 }

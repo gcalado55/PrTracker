@@ -13,7 +13,8 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { GlassCard } from '@/components/glass/glass-card';
+import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 
 import { useAuth, useSession } from './auth-provider';
@@ -42,7 +43,7 @@ export function AccountCard() {
   }
 
   return (
-    <Card testID="account-card">
+    <GlassCard testID="account-card">
       <CardHeader>
         <View className="flex-row items-center gap-3">
           <Icon name={isGuest ? 'guest' : 'profile'} size={32} color="muted-foreground" />
@@ -91,6 +92,6 @@ export function AccountCard() {
           Account ID {session.user.id.slice(0, 8)}
         </Text>
       </CardContent>
-    </Card>
+    </GlassCard>
   );
 }

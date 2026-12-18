@@ -1,3 +1,4 @@
+import { ON_GLASS_BORDER, ON_GLASS_FILL, useOnGlass } from '@/components/glass/on-glass';
 import { TextClassContext } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
@@ -93,10 +94,18 @@ type ButtonProps = React.ComponentProps<typeof Pressable> &
   VariantProps<typeof buttonVariants>;
 
 function Button({ className, variant, size, ...props }: ButtonProps) {
+  // On a glass card, solid-filled buttons go translucent so the glass shows through.
+  const onGlass = useOnGlass();
+  const glassFill =
+    onGlass && variant === 'outline'
+      ? cn(ON_GLASS_FILL, ON_GLASS_BORDER)
+      : onGlass && variant === 'secondary'
+        ? ON_GLASS_FILL
+        : undefined;
   return (
     <TextClassContext.Provider value={buttonTextVariants({ variant, size })}>
       <Pressable
-        className={cn(props.disabled && 'opacity-50', buttonVariants({ variant, size }), className)}
+        className={cn(props.disabled && 'opacity-50', buttonVariants({ variant, size }), glassFill, className)}
         role="button"
         {...props}
       />

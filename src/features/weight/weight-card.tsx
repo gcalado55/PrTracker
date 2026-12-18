@@ -1,10 +1,12 @@
 import * as Haptics from 'expo-haptics';
+import { router } from 'expo-router';
 import * as React from 'react';
 import { Keyboard, Platform, View } from 'react-native';
 
+import { GlassCard } from '@/components/glass/glass-card';
 import { Icon } from '@/components/icon';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import {
@@ -17,7 +19,7 @@ import {
   type WeightUnit,
 } from '@/lib/units';
 
-import { formatWhen } from './format';
+import { formatAgo } from './format';
 import { summarize, type WeighIn } from './use-weigh-ins';
 
 type Props = {
@@ -63,7 +65,7 @@ export function WeightCard({ weighIns, unit, onLog }: Props) {
   }
 
   return (
-    <Card testID="weight-card">
+    <GlassCard testID="weight-card" variant="none">
       <CardHeader>
         <View className="flex-row items-center gap-2">
           <Icon name="weight" size={20} color="muted-foreground" />
@@ -72,14 +74,25 @@ export function WeightCard({ weighIns, unit, onLog }: Props) {
       </CardHeader>
       <CardContent className="gap-4">
         {latest ? (
-          <View>
-            <View className="flex-row items-baseline gap-1.5">
-              <Text testID="weight-latest" className="font-bold text-[44px] leading-[52px]">
-                {formatWeightValue(latest.weightKg, unit)}
-              </Text>
-              <Text className="text-muted-foreground font-medium text-lg">{unit}</Text>
+          <View className="flex-row items-center justify-between gap-3">
+            <View>
+              <View className="flex-row items-baseline gap-1.5">
+                <Text testID="weight-latest" className="font-bold text-[44px] leading-[52px]">
+                  {formatWeightValue(latest.weightKg, unit)}
+                </Text>
+                <Text className="text-muted-foreground font-medium text-lg">{unit}</Text>
+              </View>
+              <Text className="text-muted-foreground text-sm">{formatAgo(latest.measuredAt)}</Text>
             </View>
-            <Text className="text-muted-foreground text-sm">{formatWhen(latest.measuredAt)}</Text>
+            <Button
+              testID="weight-trend"
+              variant="outline"
+              size="sm"
+              onPress={() => router.push('/weight-history')}
+              accessibilityLabel="See your weight trend">
+              <Icon name="progress" size={16} color="foreground" />
+              <Text>Trend</Text>
+            </Button>
           </View>
         ) : (
           <Text className="text-muted-foreground">
@@ -129,13 +142,14 @@ export function WeightCard({ weighIns, unit, onLog }: Props) {
           ) : null}
         </View>
       </CardContent>
-    </Card>
+    </GlassCard>
   );
 }
 
 function Stat({ label, value, testID }: { label: string; value: string; testID?: string }) {
   return (
-    <View className="bg-muted flex-1 rounded-lg px-3 py-2">
+    // Translucent fill, so the clear glass card shows through the tile.
+    <View className="bg-foreground/5 flex-1 rounded-lg px-3 py-2">
       <Text className="text-muted-foreground text-xs">{label}</Text>
       <Text testID={testID} className="font-semibold text-base">
         {value}

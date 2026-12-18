@@ -1,7 +1,8 @@
 import { View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { GlassCard } from '@/components/glass/glass-card';
+import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import type { WeightUnit } from '@/lib/units';
 
@@ -17,7 +18,7 @@ export function UnitsCard() {
   const { unit, canChange, setUnit } = useWeightUnit();
 
   return (
-    <Card testID="units-card">
+    <GlassCard testID="units-card">
       <CardHeader>
         <CardTitle>Units</CardTitle>
         <CardDescription>
@@ -39,6 +40,6 @@ export function UnitsCard() {
           ))}
         </View>
       </CardContent>
-    </Card>
+    </GlassCard>
   );
 }

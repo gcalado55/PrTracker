@@ -12,6 +12,7 @@ import { Platform } from 'react-native';
 import { useUniwind } from 'uniwind';
 
 import { GlassBackdropProvider } from '@/components/glass/glass-backdrop';
+import { useTopoDrift } from '@/components/topo/topo-backdrop';
 import { SyncProvider } from '@/db/sync-provider';
 import { AuthProvider, useAuth } from '@/features/auth/auth-provider';
 import { StartupError } from '@/features/auth/startup-error';
@@ -55,6 +56,8 @@ export default function RootLayout() {
 function AppShell() {
   const auth = useAuth();
   const ready = auth.status !== 'loading';
+  // One drift clock for the topographic lines behind every screen.
+  useTopoDrift();
 
   React.useEffect(() => {
     if (ready) SplashScreen.hideAsync();
@@ -68,6 +71,7 @@ function AppShell() {
       <GlassBackdropProvider>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="weight-history" />
           <Stack.Screen name="lab" options={{ presentation: 'modal' }} />
         </Stack>
         {/* Dialogs (React Native Reusables) render here, above every screen. */}

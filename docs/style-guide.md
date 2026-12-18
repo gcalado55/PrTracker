@@ -9,7 +9,7 @@ This is the practical guide for adding a feature. Read it before you build any U
 1. **Use tokens, never hex.** Write `bg-card` or `text-muted-foreground`, never `#18191B`. Tokens switch between light and dark on their own.
 2. **Lime appears about once per screen.** It marks the next action or an achievement (a PR). Everything else is midnight, white and greys.
 3. **Lime is a fill.** If lime has to be text or an icon, use `primary-text`, never `primary`. Lime on white can't be read.
-4. **Start from the existing pieces:** `<Screen>`, `<Card>`, `<Button>`, `<Text>`, `<Icon>`. Don't restyle them per screen.
+4. **Start from the existing pieces:** `<Screen>`, `<GlassCard>`, `<Button>`, `<Text>`, `<Icon>`. Don't restyle them per screen.
 5. **Check both themes** in the Design Lab before you open a PR.
 
 ## Where code goes
@@ -44,18 +44,19 @@ export default function PlansScreen() {
 }
 ```
 
-The screen body is a stack of **cards**. One card holds one topic (Body weight, History, Units). Copy this layout:
+The screen body is a stack of **glass cards** (`<GlassCard>`). One card holds one topic (Body weight, History, Units). Copy this layout:
 
 ```tsx
 // src/features/plans/plan-list.tsx
 import { View } from 'react-native';
 import { Icon } from '@/components/icon';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { GlassCard } from '@/components/glass/glass-card';
+import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 
 export function PlanList() {
   return (
-    <Card testID="plan-list">
+    <GlassCard testID="plan-list">
       <CardHeader>
         <View className="flex-row items-center gap-2">
           <Icon name="plans" size={20} color="muted-foreground" />
@@ -64,7 +65,7 @@ export function PlanList() {
         <CardDescription>3 sessions planned.</CardDescription>
       </CardHeader>
       <CardContent className="gap-4">{/* rows, stats, buttons */}</CardContent>
-    </Card>
+    </GlassCard>
   );
 }
 ```
@@ -75,8 +76,8 @@ Give every card, row and button that a test might tap a `testID`.
 | Job | Class | Notes |
 |---|---|---|
 | Screen background | `bg-background` | `<Screen>` sets this already |
-| Card or panel | `bg-card` + `border-border` | `<Card>` sets these already |
-| Tile inside a card (a stat, a chip) | `bg-muted rounded-lg` | See "Stat tile" below |
+| Card or panel | `<GlassCard>` | Clear glass; never `bg-card` on a screen |
+| Tile inside a card (a stat, a chip) | `bg-foreground/5 rounded-lg` | Translucent, so the glass shows through. See "Stat tile" below |
 | Main text | default `<Text>` | `text-foreground` is the default |
 | Labels, dates, units, helper text | `text-muted-foreground` | |
 | The main action on the screen | `<Button>` (default variant) | Lime fill with an ink label. One per screen |
@@ -111,7 +112,7 @@ Switzer is the only font. Use the classes below; don't add other sizes.
 - **Case:** use sentence case everywhere ("Start workout", not "Start Workout").
 
 ## Shape and spacing
-- **Cards:** `rounded-xl` (12 px). `<Card>` already sets it.
+- **Cards:** `rounded-xl` (12 px). `<GlassCard>` already sets it.
 - **Tiles, inputs and buttons:** `rounded-lg` or `rounded-md`. Buttons come with their own radius.
 - **Pills:** only for glass chrome (the tab bar) and for badges.
 - **Spacing:** steps of 4: `gap-1.5` for a label and its value, `gap-3` for rows of tiles, `gap-4` inside a card, 16 px between cards.
@@ -136,7 +137,7 @@ These already exist in `src/features/weight/`; reuse their shape.
 
 **Stat tile** (`weight-card.tsx`)
 ```tsx
-<View className="bg-muted flex-1 rounded-lg px-3 py-2">
+<View className="bg-foreground/5 flex-1 rounded-lg px-3 py-2">
   <Text className="text-muted-foreground text-xs">7-day average</Text>
   <Text className="font-semibold text-base">82.1 kg</Text>
 </View>
@@ -162,6 +163,27 @@ These already exist in `src/features/weight/`; reuse their shape.
 - a row of `size="sm"` buttons
 - the chosen option is `default` (lime) and the others are `secondary`
 
+**Pinned card** (`src/app/(tabs)/progress.tsx`)
+- when a screen has one main card and a long list, pass the card as `<Screen pinned={…}>`
+- the title and the card stay put, and the children scroll below them, cut off cleanly under the card
+- dragging up or down on the pinned part scrolls the list too, with the same momentum as a flick; taps on its buttons and input still work, and the drag only takes over once the finger clearly moves vertically
+- Progress pins its body weight summary as `variant="none"` (no glass), so the fixed part reads as part of the header
+- keep the pinned part short (one card), so the list still gets most of a small phone's screen
+
+**Dates:** a summary says how long ago ("Yesterday, 08:12", "3 days ago", `formatAgo`); rows in a list show the date ("Wed, 16 Dec", `formatDate`). Both are in `src/features/weight/format.ts`.
+
+**Pushed screen** (`src/app/weight-history.tsx`)
+- a screen opened on top of the tabs still uses `<Screen>`, and passes `onBack`
+- that gives it a round glass back button above the title, and drops the space kept for the tab bar
+- register it in the root `Stack` in `src/app/_layout.tsx`, so it slides in and the iOS edge swipe goes back
+- open it from a card with an `outline` `size="sm"` button: an icon plus one word ("Trend")
+
+**Chart** (`weight-chart.tsx`)
+- drawn with `react-native-svg`, inside a `<GlassCard>`, on a screen with `backdrop="faded"`
+- the line is `foreground`, with a soft fill of the same colour fading to nothing below it. No lime: the screen's one lime element is the chosen option
+- grid lines are `foreground/10`, axis text is `muted-foreground` at 11 px
+- touch and drag to read a point; the value shows above the chart in the big-number style. Letting go clears it
+
 **Empty state:** one muted sentence inside the card. It says what's missing and what to do next. No illustration.
 > No weigh-ins yet. Log one below; it's saved on your phone right away, even offline.
 
@@ -170,15 +192,24 @@ These already exist in `src/features/weight/`; reuse their shape.
 **Completed set row:** `bg-accent`, with the done button filled lime (`bg-primary`) and an ink check. A set that isn't done yet has a `bg-muted` button with a muted check. The Design Lab → Set grid shows it.
 
 ## Background: topographic lines
-- **Status:** planned, not built yet. Until it ships, screens have a plain `bg-background`.
-- **Plan:** it will be added inside `<Screen>`, so every screen gets it without extra work.
-- **Data-heavy screens** (logging sets, charts) will turn on a fade, so the lines disappear behind numbers.
+- **Built in:** `<Screen>` draws it (`src/components/topo/topo-backdrop.tsx`), so every screen gets it without extra work.
+- **Data-heavy screens** (logging sets, charts) pass `backdrop="faded"`, so the lines fade out from the top third down and numbers sit on a plain background. `backdrop="none"` turns it off; only use that for a real reason.
+- **One background for the whole app:** every screen shows the lines in the same place, so switching tabs doesn't move them. One clock drives the drift for all screens; `useTopoDrift()` runs it from `src/app/_layout.tsx`.
+- **Motion:** the lines drift slowly (about 2 pt a second at most). They hold still with Reduce Motion on and pause while the app is in the background.
 - **Colours:** the lines use `topo-minor` and `topo-major`, never lime.
+- **The artwork** is generated by `node scripts/generate-backdrops.mts` into `src/components/topo/topo-paths.ts`. Change the script (seed, number of lines, smoothness) and run it again; don't edit the paths by hand.
+- **Cards are clear glass**, so the lines show through them, softly blurred.
 - **Don't** add your own background images, gradients or patterns to a screen.
 
 ## Glass
-- **Where glass goes:** only floating chrome (the tab bar, and later sheets and floating headers). Use `<Glass>` from `@/components/glass/glass`.
-- **Content stays solid:** cards, rows and inputs.
+- **Where glass goes:** floating chrome (the tab bar, and later sheets and floating headers) uses `<Glass>` from `@/components/glass/glass`, and every card uses `<GlassCard>`.
+- **Every card is glass:** use `<GlassCard>` (`src/components/glass/glass-card.tsx`), a `<Card>` made of clear glass, never a plain `<Card>` on a screen. Same layout as `<Card>`, so `CardHeader` / `CardContent` go inside unchanged.
+  - **Clear, not frosted:** Apple's glass has no opacity value, only `regular` (frosted) and `clear` (see-through). Cards use `clear`; the tab bar uses `regular`.
+  - **Controls on glass go translucent by themselves:** inside a `<GlassCard>`, outline and secondary buttons and inputs switch to `bg-foreground/5` with a `border-foreground/10` edge (`src/components/glass/on-glass.ts`). Lime and destructive buttons stay solid. Your own tiles use `bg-foreground/5`, not `bg-muted`.
+  - **Light mode:** `<GlassCard>` adds a hairline outline and a soft shadow, because glass over a white page has almost no edge. Dark mode shows the glass's own edge.
+  - **The one exception: a screen's main summary** can drop the container with `<GlassCard variant="none">`. Progress → Body weight does this: the big number, tiles and log form sit straight on the topo lines, lined up with the title. Its controls stay translucent, and it still uses `CardHeader` / `CardContent`. Use it for at most one block per screen, at the top; everything below stays glass.
+  - **Outside a `<Screen>`** (the Design Lab, dialogs) it falls back to a solid `<Card>`.
+- **Glass inside a screen** (like `<GlassCard>`) blurs the layer behind the content on Android: the background and topo lines, which `<Screen>` provides via `useInScreenGlassTarget()`. Outside a `<Screen>`, `<GlassCard>` falls back to a solid `<Card>`.
 - **The Android rule:** a `<Glass>` must never sit inside the view it blurs. Glass inside a screen needs its own `<GlassTarget>` beside it. See the comment in `src/components/glass/glass-backdrop.tsx` and the Design Lab glass samples.
 
 ## Motion
