@@ -4,7 +4,7 @@
 
 ## What the screen shows
 
-- **The body weight card stays in view**: the title and the card don't move, and the history list scrolls below them.
+- **The body weight summary stays in view**: the title and the summary don't move, and the history list scrolls below them. Dragging on the summary scrolls the history too. The summary has no glass container; it sits straight on the background, lined up with the title.
 - **Latest weigh-in**, big, with how long ago it was taken: "Today, 08:12", "Yesterday, 21:40", then "2 days ago" … "60 days ago" (calendar days, in the phone's time zone), then the date ("Mon, 1 Sep", "16 Dec 2025"). The **Trend** button beside it opens the chart (below).
 - **7-day average**: the average of every weigh-in in the last 7 days. Daily weight swings by 1–2 kg with water and food, so the average is the number to watch.
 - **vs last week**: this week's 7-day average minus the previous 7 days' average. Shows "–" until both weeks have at least one weigh-in.

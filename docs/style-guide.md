@@ -166,6 +166,8 @@ These already exist in `src/features/weight/`; reuse their shape.
 **Pinned card** (`src/app/(tabs)/progress.tsx`)
 - when a screen has one main card and a long list, pass the card as `<Screen pinned={…}>`
 - the title and the card stay put, and the children scroll below them, cut off cleanly under the card
+- dragging up or down on the pinned part scrolls the list too, with the same momentum as a flick; taps on its buttons and input still work, and the drag only takes over once the finger clearly moves vertically
+- Progress pins its body weight summary as `variant="none"` (no glass), so the fixed part reads as part of the header
 - keep the pinned part short (one card), so the list still gets most of a small phone's screen
 
 **Dates:** a summary says how long ago ("Yesterday, 08:12", "3 days ago", `formatAgo`); rows in a list show the date ("Wed, 16 Dec", `formatDate`). Both are in `src/features/weight/format.ts`.
@@ -205,6 +207,7 @@ These already exist in `src/features/weight/`; reuse their shape.
   - **Clear, not frosted:** Apple's glass has no opacity value, only `regular` (frosted) and `clear` (see-through). Cards use `clear`; the tab bar uses `regular`.
   - **Controls on glass go translucent by themselves:** inside a `<GlassCard>`, outline and secondary buttons and inputs switch to `bg-foreground/5` with a `border-foreground/10` edge (`src/components/glass/on-glass.ts`). Lime and destructive buttons stay solid. Your own tiles use `bg-foreground/5`, not `bg-muted`.
   - **Light mode:** `<GlassCard>` adds a hairline outline and a soft shadow, because glass over a white page has almost no edge. Dark mode shows the glass's own edge.
+  - **The one exception: a screen's main summary** can drop the container with `<GlassCard variant="none">`. Progress → Body weight does this: the big number, tiles and log form sit straight on the topo lines, lined up with the title. Its controls stay translucent, and it still uses `CardHeader` / `CardContent`. Use it for at most one block per screen, at the top; everything below stays glass.
   - **Outside a `<Screen>`** (the Design Lab, dialogs) it falls back to a solid `<Card>`.
 - **Glass inside a screen** (like `<GlassCard>`) blurs the layer behind the content on Android: the background and topo lines, which `<Screen>` provides via `useInScreenGlassTarget()`. Outside a `<Screen>`, `<GlassCard>` falls back to a solid `<Card>`.
 - **The Android rule:** a `<Glass>` must never sit inside the view it blurs. Glass inside a screen needs its own `<GlassTarget>` beside it. See the comment in `src/components/glass/glass-backdrop.tsx` and the Design Lab glass samples.

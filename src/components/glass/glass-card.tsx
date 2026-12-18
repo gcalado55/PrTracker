@@ -34,12 +34,30 @@ export function GlassCard({
 }: ViewProps & {
   /** Layout classes for the card's content, as on <Card> (e.g. 'gap-3'). */
   className?: string;
-  /** See <Glass>. 'clear' (default) is see-through; 'regular' is heavily frosted. */
-  variant?: 'regular' | 'clear';
+  /**
+   * See <Glass>. 'clear' (default) is see-through; 'regular' is heavily frosted.
+   * 'none': no glass, outline or shadow at all; the content sits straight on
+   * the backdrop, with the same translucent controls. For a screen's main
+   * summary (Progress → Body weight). The card's side padding is cancelled, so
+   * the content lines up with the screen title.
+   */
+  variant?: 'regular' | 'clear' | 'none';
 }) {
   const target = useInScreenGlassTarget();
   // The native glass view ignores className, so resolve it to a style here.
   const contentStyle = useResolveClassNames(className ?? '');
+  if (variant === 'none') {
+    return (
+      <TextClassContext.Provider value="text-card-foreground">
+        <OnGlassProvider value>
+          {/* CardHeader / CardContent pad 24 px on the sides; pull them back to the screen's edge. */}
+          <View style={[{ paddingVertical: 24, gap: 24, marginHorizontal: -24 }, contentStyle, style]} {...props}>
+            {children}
+          </View>
+        </OnGlassProvider>
+      </TextClassContext.Provider>
+    );
+  }
   if (!target) {
     return (
       <Card className={className} style={style} {...props}>
