@@ -9,6 +9,8 @@ import { type GlassTargetRef, useGlassBackdrop } from './glass-backdrop';
 export type GlassProps = ViewProps & {
   /** Corner radius; glass needs it on the view itself to clip the effect. */
   radius?: number;
+  /** Draw the bright outline on fallback glass. */
+  showEdge?: boolean;
   /** iOS 26: makes the glass react to touches (press highlight). */
   interactive?: boolean;
   /** Force the fallback, e.g. to compare both looks side by side in the Design Lab. */
@@ -37,6 +39,7 @@ const LIQUID_GLASS = isLiquidGlassAvailable();
  */
 export function Glass({
   radius = 24,
+  showEdge = true,
   interactive,
   forceFallback,
   variant = 'regular',
@@ -86,18 +89,19 @@ export function Glass({
           { backgroundColor: typeof tint === 'string' ? tint : undefined, opacity: clear ? 0.35 : 1 },
         ]}
       />
-      {/* Bright hairline edge. */}
-      <View
-        pointerEvents="none"
-        style={[
-          StyleSheet.absoluteFill,
-          {
-            borderRadius: radius,
-            borderWidth: StyleSheet.hairlineWidth * 2,
-            borderColor: typeof edge === 'string' ? edge : undefined,
-          },
-        ]}
-      />
+      {showEdge && (
+        <View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              borderRadius: radius,
+              borderWidth: StyleSheet.hairlineWidth * 2,
+              borderColor: typeof edge === 'string' ? edge : undefined,
+            },
+          ]}
+        />
+      )}
       {children}
     </View>
   );

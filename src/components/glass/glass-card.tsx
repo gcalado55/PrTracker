@@ -68,16 +68,16 @@ export function GlassCard({
   return (
     <TextClassContext.Provider value="text-card-foreground">
       <OnGlassProvider value>
-        {/*
-          Light mode: glass over a white page has almost no edge of its own, so a
-          hairline outline and the same soft shadow as <Card> keep its shape.
-          Dark glass already shows its edge, so neither is drawn there.
-        */}
         <View className="rounded-xl shadow-sm shadow-black/5 dark:shadow-none" style={style}>
-          <Glass radius={RADIUS} variant={variant} blurTarget={target} style={[{ paddingVertical: 24, gap: 24 }, contentStyle]} {...props}>
+          <Glass
+            radius={RADIUS}
+            showEdge={false}
+            variant={variant}
+            blurTarget={target}
+            style={[{ paddingVertical: 24, gap: 24 }, contentStyle]}
+            {...props}>
             {children}
           </Glass>
-          <View pointerEvents="none" className="absolute inset-0 rounded-xl border border-foreground/10 dark:border-transparent" />
         </View>
       </OnGlassProvider>
     </TextClassContext.Provider>
