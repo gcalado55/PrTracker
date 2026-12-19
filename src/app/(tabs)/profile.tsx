@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
 import { View } from 'react-native';
-import { Uniwind, useUniwind } from 'uniwind';
+import { useUniwind } from 'uniwind';
 
 import { Icon } from '@/components/icon';
 import { Screen } from '@/components/screen';
@@ -11,8 +11,7 @@ import { Text } from '@/components/ui/text';
 import { SyncCard } from '@/db/sync-card';
 import { AccountCard } from '@/features/auth/account-card';
 import { UnitsCard } from '@/features/weight/units-card';
-
-const THEMES = ['system', 'light', 'dark'] as const;
+import { APPEARANCES, setAppearance } from '@/lib/appearance';
 
 export default function ProfileScreen() {
   const { theme, hasAdaptiveThemes } = useUniwind();
@@ -31,8 +30,8 @@ export default function ProfileScreen() {
         </CardHeader>
         <CardContent>
           <View className="flex-row gap-2">
-            {THEMES.map((t) => (
-              <Button key={t} size="sm" variant={active === t ? 'default' : 'secondary'} onPress={() => Uniwind.setTheme(t)}>
+            {APPEARANCES.map((t) => (
+              <Button key={t} size="sm" variant={active === t ? 'default' : 'secondary'} onPress={() => setAppearance(t)}>
                 <Text className="capitalize">{t}</Text>
               </Button>
             ))}

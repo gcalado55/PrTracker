@@ -16,6 +16,7 @@ import { useTopoDrift } from '@/components/topo/topo-backdrop';
 import { SyncProvider } from '@/db/sync-provider';
 import { AuthProvider, useAuth } from '@/features/auth/auth-provider';
 import { StartupError } from '@/features/auth/startup-error';
+import { useRestoredAppearance } from '@/lib/appearance';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -52,10 +53,11 @@ export default function RootLayout() {
   );
 }
 
-/** Keeps the splash screen up until we know who the user is. */
+/** Keeps the splash screen up until we know who the user is and the saved appearance is applied. */
 function AppShell() {
   const auth = useAuth();
-  const ready = auth.status !== 'loading';
+  const appearanceRestored = useRestoredAppearance();
+  const ready = auth.status !== 'loading' && appearanceRestored;
   // One drift clock for the topographic lines behind every screen.
   useTopoDrift();
 
@@ -63,7 +65,7 @@ function AppShell() {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
 
-  if (auth.status === 'loading') return null;
+  if (!ready) return null;
   if (auth.status === 'error') return <StartupError problem={auth.problem} onRetry={auth.retry} />;
 
   return (

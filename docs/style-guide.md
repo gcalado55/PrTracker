@@ -211,6 +211,7 @@ These already exist in `src/features/weight/`; reuse their shape.
   - **Outside a `<Screen>`** (the Design Lab, dialogs) it falls back to a solid `<Card>`.
 - **Glass inside a screen** (like `<GlassCard>`) blurs the layer behind the content on Android: the background and topo lines, which `<Screen>` provides via `useInScreenGlassTarget()`. Outside a `<Screen>`, `<GlassCard>` falls back to a solid `<Card>`.
 - **The Android rule:** a `<Glass>` must never sit inside the view it blurs. Glass inside a screen needs its own `<GlassTarget>` beside it. See the comment in `src/components/glass/glass-backdrop.tsx` and the Design Lab glass samples.
+- **Android blurs only what is inside a target, never the target's own background.** Give a `<GlassTarget>` its background with `className` (as `<Screen>` does with `bg-background`), not by wrapping it in a coloured view: `<GlassTarget>` redraws that colour inside itself so the blur picks it up. Otherwise Android glass blurs white, which shows as a pale grey slab in dark mode.
 
 ## Motion
 - **Keep it short and useful:** pressed states, a haptic on success, and the slow drift of the topo lines.
