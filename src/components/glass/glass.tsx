@@ -70,8 +70,10 @@ export function Glass({
     <View style={[{ borderRadius: radius, overflow: 'hidden' }, style]} {...props}>
       <BlurView
         style={StyleSheet.absoluteFill}
-        // 'clear' blurs much less, so the background stays recognisable.
-        intensity={(Platform.OS === 'android' ? 60 : 40) * (clear ? 0.35 : 1)}
+        // 'clear' blurs much less, so the background stays recognisable. Android's
+        // blur is stronger at the same intensity, so its clear glass goes lower
+        // to match iOS clear glass, where the topo lines stay readable.
+        intensity={clear ? (Platform.OS === 'android' ? 8 : 14) : Platform.OS === 'android' ? 60 : 40}
         tint={isDark ? 'systemThinMaterialDark' : 'systemThinMaterialLight'}
         // Android blurs only a <GlassTarget>; until one is known (first
         // render), use the plain tint so the real blur isn't disabled.

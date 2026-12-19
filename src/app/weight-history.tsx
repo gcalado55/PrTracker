@@ -33,7 +33,7 @@ const AVERAGE_OF: Record<Grouping, string> = {
 
 /** Progress → Body weight → Trend: every weigh-in as a chart, by day, week, month or year. */
 export default function WeightHistoryScreen() {
-  const { weighIns } = useWeighInHistory();
+  const { weighIns, isLoading } = useWeighInHistory();
   const { unit } = useWeightUnit();
   const [grouping, setGrouping] = React.useState<Grouping>('day');
   const [page, setPage] = React.useState(0);
@@ -137,10 +137,14 @@ export default function WeightHistoryScreen() {
               onSelect={select}
             />
           ) : (
+            // Same height while loading, but no "no weigh-ins" message: it would
+            // flash for a moment before the chart appears.
             <View className="h-[200px] items-center justify-center">
-              <Text className="text-muted-foreground text-center">
-                No weigh-ins in this period.{older ? ' Go back to see older ones.' : ''}
-              </Text>
+              {isLoading ? null : (
+                <Text className="text-muted-foreground text-center">
+                  No weigh-ins in this period.{older ? ' Go back to see older ones.' : ''}
+                </Text>
+              )}
             </View>
           )}
         </CardContent>

@@ -11,6 +11,8 @@ import Animated, {
   withDecay,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { useResolveClassNames } from 'uniwind';
 
 import { Glass } from '@/components/glass/glass';
 import {
@@ -100,6 +102,7 @@ export function Screen({ title, subtitle, action, backdrop = 'lines', onBack, pi
           {children}
         </Animated.ScrollView>
       </InScreenGlassTargetProvider>
+      <StatusBarFade height={insets.top} />
     </GlassScreen>
   );
 }
@@ -222,6 +225,33 @@ function ScreenHeader({
   );
 }
 
+/**
+ * Content scrolling up fades out under the status bar instead of running into
+ * the clock and battery icons. A gradient in the background colour: solid at
+ * the top, clear a little below the status bar.
+ */
+function StatusBarFade({ height }: { height: number }) {
+  const background = useResolveClassNames('bg-background').backgroundColor;
+  const color = typeof background === 'string' ? background : 'transparent';
+  const total = height + FADE_BELOW_STATUS_BAR;
+  if (!height) return null;
+  return (
+    <Svg pointerEvents="none" width="100%" height={total} style={styles.statusBarFade}>
+      <Defs>
+        <LinearGradient id="status-bar-fade" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={color} stopOpacity={1} />
+          <Stop offset={height / total} stopColor={color} stopOpacity={0.85} />
+          <Stop offset="1" stopColor={color} stopOpacity={0} />
+        </LinearGradient>
+      </Defs>
+      <Rect width="100%" height="100%" fill="url(#status-bar-fade)" />
+    </Svg>
+  );
+}
+
+const FADE_BELOW_STATUS_BAR = 20;
+
 const styles = StyleSheet.create({
+  statusBarFade: { position: 'absolute', top: 0, left: 0, right: 0 },
   back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
 });
