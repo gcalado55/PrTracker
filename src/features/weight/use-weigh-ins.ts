@@ -35,8 +35,8 @@ export function summarize(weighIns: WeighIn[], now = new Date()) {
   };
 }
 
-/** Every weigh-in of the signed-in user, oldest first, for the history chart. Local and instant. */
-export function useWeighInHistory() {
+/** Every weigh-in of the signed-in user, oldest first (for the chart) or newest first (for the list). Local and instant. */
+export function useWeighInHistory({ newestFirst = false }: { newestFirst?: boolean } = {}) {
   const userId = useSession().user.id;
   const { data, isLoading } = useQuery(
     toCompilableQuery(
@@ -44,7 +44,7 @@ export function useWeighInHistory() {
         .select({ id: bodyWeights.id, measured_at: bodyWeights.measured_at, weight_kg: bodyWeights.weight_kg })
         .from(bodyWeights)
         .where(eq(bodyWeights.user_id, userId))
-        .orderBy(asc(bodyWeights.measured_at))
+        .orderBy(newestFirst ? desc(bodyWeights.measured_at) : asc(bodyWeights.measured_at))
     )
   );
   const weighIns = React.useMemo<WeighIn[]>(
@@ -85,9 +85,10 @@ export function useWeighIns() {
     [userId]
   );
 
-  const remove = React.useCallback(async (id: string) => {
-    await db.delete(bodyWeights).where(eq(bodyWeights.id, id));
-  }, []);
+  return { weighIns, isLoading, add, remove: removeWeighIn };
+}
 
-  return { weighIns, isLoading, add, remove };
+/** Deletes one weigh-in (locally; it syncs). */
+export async function removeWeighIn(id: string) {
+  await db.delete(bodyWeights).where(eq(bodyWeights.id, id));
 }

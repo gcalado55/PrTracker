@@ -61,6 +61,34 @@ select results_eq(
   'alice cannot update bob''s profile'
 );
 
+-- Goal weight: set and cleared together, within body weight limits.
+select results_eq(
+  $$ with u as (update public.profiles set goal_weight_kg = 78, goal_start_kg = 84
+                where id = 'aaaaaaaa-0000-0000-0000-000000000001' returning 1)
+     select count(*)::int from u $$,
+  $$ values (1) $$,
+  'alice can set her goal weight'
+);
+select results_eq(
+  $$ with u as (update public.profiles set goal_weight_kg = null, goal_start_kg = null
+                where id = 'aaaaaaaa-0000-0000-0000-000000000001' returning 1)
+     select count(*)::int from u $$,
+  $$ values (1) $$,
+  'alice can clear her goal weight'
+);
+select throws_ok(
+  $$ update public.profiles set goal_weight_kg = 78
+     where id = 'aaaaaaaa-0000-0000-0000-000000000001' $$,
+  '23514', null,
+  'a goal needs its start weight too'
+);
+select throws_ok(
+  $$ update public.profiles set goal_weight_kg = 5, goal_start_kg = 84
+     where id = 'aaaaaaaa-0000-0000-0000-000000000001' $$,
+  '23514', null,
+  'a goal must be a real body weight'
+);
+
 select throws_ok(
   $$ update public.profiles set id = 'bbbbbbbb-0000-0000-0000-000000000002'
      where id = 'aaaaaaaa-0000-0000-0000-000000000001' $$,

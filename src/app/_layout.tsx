@@ -9,6 +9,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as React from 'react';
 import { Platform } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useUniwind } from 'uniwind';
 
 import { GlassBackdropProvider } from '@/components/glass/glass-backdrop';
@@ -45,11 +46,14 @@ export default function RootLayout() {
   const fontsReady = fontsLoaded || !!fontError;
 
   return (
-    <ThemeProvider value={theme === 'dark' ? DarkTheme : DefaultTheme}>
-      {/* Follow the app theme (not the OS), so icons stay readable when the user forces light/dark. */}
-      <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
-      <AuthProvider>{fontsReady ? <AppShell /> : null}</AuthProvider>
-    </ThemeProvider>
+    // Gesture Handler needs a root view for its gestures (the Progress page swipe, the chart's touch).
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ThemeProvider value={theme === 'dark' ? DarkTheme : DefaultTheme}>
+        {/* Follow the app theme (not the OS), so icons stay readable when the user forces light/dark. */}
+        <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+        <AuthProvider>{fontsReady ? <AppShell /> : null}</AuthProvider>
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }
 
@@ -73,7 +77,7 @@ function AppShell() {
       <GlassBackdropProvider>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="weight-history" />
+          <Stack.Screen name="weigh-ins" />
           <Stack.Screen name="lab" options={{ presentation: 'modal' }} />
         </Stack>
         {/* Dialogs (React Native Reusables) render here, above every screen. */}
