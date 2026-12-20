@@ -83,6 +83,13 @@ Status key: ✅ verified on iOS (iPhone 18 Pro simulator, iOS 27.2), Android (Pi
   - `BlurTargetView` ignores `className`, so `GlassTarget` converts the Tailwind classes to a style itself. Without that, `bg-background` was lost and screens showed the system color.
   - On the first render there's no blur target yet, so `Glass` uses its plain tint until one exists. Otherwise Android silently turns the real blur off and warns.
 
+## BKLit UI: chart look (reference only)
+- **Used for:** the look of the body weight chart (smooth line, edge fades, dashed fading grid, draw-in, touch highlight). See the "Chart" pattern in [style-guide.md](style-guide.md).
+- **Why reference only:** BKLit UI's components need a web page (`react-dom`, `motion/react`, `@base-ui/react`, HTML elements), so they can't run in React Native. The chart redraws the look with `react-native-svg`.
+- **`d3-shape`** (npm, from JFrog) supplies the curve maths, as in BKLit. Plain JavaScript, no native code.
+- **License:** BKLit UI's chart components are MIT; `d3-shape` is ISC. No BKLit code is copied.
+- **Status:** ✅ Checked on iOS (simulator) and Android (emulator).
+
 ---
 
 ## Testing on devices

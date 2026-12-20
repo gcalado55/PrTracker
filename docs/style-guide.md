@@ -178,11 +178,14 @@ These already exist in `src/features/weight/`; reuse their shape.
 - register it in the root `Stack` in `src/app/_layout.tsx`, so it slides in and the iOS edge swipe goes back
 - open it from a card with an `outline` `size="sm"` button: an icon plus one word ("Trend")
 
-**Chart** (`weight-chart.tsx`)
-- drawn with `react-native-svg`, inside a `<GlassCard>`, on a screen with `backdrop="faded"`
-- the line is `foreground`, with a soft fill of the same colour fading to nothing below it. No lime: the screen's one lime element is the chosen option
-- grid lines are `foreground/10`, axis text is `muted-foreground` at 11 px
-- touch and drag to read a point; the value shows above the chart in the big-number style. Letting go clears it
+**Chart** (`weight-chart.tsx`), styled after [BKLit UI](https://github.com/bklit/bklit-ui)'s line chart
+- drawn with `react-native-svg` and `d3-shape` (curves only), inside a `<GlassCard>`, on a screen with `backdrop="faded"`. BKLit's own components are web-only (react-dom, Motion), so we copy the look, not the code
+- the line is `foreground`, a smooth monotone curve (not BKLit's natural curve, which overshoots and would draw weights nobody weighed). It fades in from the left edge; the right end, the newest weigh-in, stays solid. A soft fill of the same colour fades to nothing below it. No lime: the screen's one lime element is the chosen option
+- grid lines are dashed `4 4`, `foreground` at 14% opacity, fading out at both ends. Axis text is `muted-foreground` at 11 px
+- the line draws itself in from the left when the period or grouping changes (0.7 s; skipped with Reduce Motion)
+- touch and drag to read a point: the rest of the line dims to 30%, the stretch around the point stays bright, with a dashed guide and a haloed dot. The value shows above the chart in the big-number style. Letting go clears it
+- in SVG gradients, put the opacity on the `Stop` (`stopOpacity`), never in the colour: `foreground/10` comes out fully opaque
+- don't animate anything inside the SVG (clip paths, gradients): Android doesn't redraw it. Animate a plain view around the SVG instead, as the draw-in does
 
 **Empty state:** one muted sentence inside the card. It says what's missing and what to do next. No illustration.
 > No weigh-ins yet. Log one below; it's saved on your phone right away, even offline.

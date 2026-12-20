@@ -30,7 +30,7 @@
 - **Below the chart:** the change from the first to the last point, the number of weigh-ins, and the lowest and highest single weigh-in in the window.
 - All dates are in the phone's local time.
 
-The chart is drawn with `react-native-svg` (already in the app), not the Skia / victory-native set from the original plan. One line chart didn't justify a new native library and a rebuild. Revisit that if the charts get heavier (per-exercise progress, thousands of points with animation).
+The chart is drawn with `react-native-svg` (already in the app), not the Skia / victory-native set from the original plan. One line chart didn't justify a new native library and a rebuild. Revisit that if the charts get heavier (per-exercise progress, thousands of points with animation). Its look follows BKLit UI's line chart; the curve comes from `d3-shape` (plain JavaScript, no rebuild). See the style guide's "Chart" pattern.
 
 ## Test data
 
