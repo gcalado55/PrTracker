@@ -163,27 +163,51 @@ These already exist in `src/features/weight/`; reuse their shape.
 - a row of `size="sm"` buttons
 - the chosen option is `default` (lime) and the others are `secondary`
 
-**Pinned card** (`src/app/(tabs)/progress.tsx`)
+**Paged screen** (`<PagedScreen pages={…}>`, Progress)
+- for a tab with two (or a few) views of the same thing: the title, then the pages side by side
+- the page lines: one thin line per page (3 px), centred just above the tab bar, with no text. Grey (`foreground` at 20%, 16 px long) for the other pages; the current one is `primary-text` (lime in dark mode, dark lime on white, where plain lime disappears) and 32 px long. Both follow the finger while swiping. Each line is a tab for screen readers, named after its page
+- swipe sideways (15 pt) or tap a line; each page scrolls on its own, with room left at the bottom for the lines; the title stays put
+- content scrolling down fades out in a band of the background colour just above the lines, so it never runs under them
+- the swipe is a Gesture Handler pan (`usePanGesture`), not a paging `ScrollView`: a gesture inside a page that starts sooner (the chart's touch, 4 pt) wins over it. A paging ScrollView took the chart's drag on Android
+- the gesture's callbacks run on the UI thread: capture plain numbers only. Capturing `pages` copied every page's props (500 weigh-ins) on each swipe
+
+**Section** (Progress → Log: Goal and This week, in `log-sections.tsx`)
+- no glass, lined up with the title; a header row with a muted 20 px icon and a `CardTitle`, and at most one small action on the right (a ghost `size="sm"` button such as "Edit", or a muted note such as the streak)
+- an empty section says what it's for and offers one `outline` `size="sm"` button ("Set goal")
+- a progress bar is an 8 px `bg-foreground/10` track with a `primary-text` fill, numeric radius 4
+
+**Pinned card** (`<Screen pinned={…}>`; no screen uses it right now)
 - when a screen has one main card and a long list, pass the card as `<Screen pinned={…}>`
 - the title and the card stay put, and the children scroll below them, cut off cleanly under the card
 - dragging up or down on the pinned part scrolls the list too, with the same momentum as a flick; taps on its buttons and input still work, and the drag only takes over once the finger clearly moves vertically
-- Progress pins its body weight summary as `variant="none"` (no glass), so the fixed part reads as part of the header
+- a pinned card can be `variant="none"` (no glass), so the fixed part reads as part of the header
 - keep the pinned part short (one card), so the list still gets most of a small phone's screen
 
 **Dates:** a summary says how long ago ("Yesterday, 08:12", "3 days ago", `formatAgo`); rows in a list show the date ("Wed, 16 Dec", `formatDate`). Both are in `src/features/weight/format.ts`.
 
-**Pushed screen** (`src/app/weight-history.tsx`)
+**Pushed screen** (`src/app/weigh-ins.tsx`)
 - a screen opened on top of the tabs still uses `<Screen>`, and passes `onBack`
 - that gives it a round glass back button above the title, and drops the space kept for the tab bar
 - register it in the root `Stack` in `src/app/_layout.tsx`, so it slides in and the iOS edge swipe goes back
-- open it from a card with an `outline` `size="sm"` button: an icon plus one word ("Trend")
+- open it from a card with an `outline` `size="sm"` button: an icon plus one word ("Weigh-ins")
+
+**Date picker** (`range-picker.tsx`)
+- an `AlertDialog` with a title, a row of quick picks (`secondary`, `size="sm"`; the one that matches the picked days turns `default`, lime), the month with ‹ ›, and a calendar grid, Monday first, always six rows so the dialog keeps its size
+- the first and last day are lime circles (`bg-primary`); the days between sit on a `bg-primary/20` band. Today is bold. Days you can't pick are at 30% opacity
+- below the grid, one muted line: the range and its length, or what to tap next
+- footer: "Show" (`default`) and "Cancel"
+- circles get a numeric `borderRadius`: `rounded-full` draws a square on Android. The circle view is keyed on whether it's filled: adding the fill to an existing view also drew a square there
+
+**Long list:** show 50 rows, then a ghost "Show N more" button at the end of the card that adds 50. The card's description says the total ("502 weigh-ins").
 
 **Chart** (`weight-chart.tsx`), styled after [BKLit UI](https://github.com/bklit/bklit-ui)'s line chart
-- drawn with `react-native-svg` and `d3-shape` (curves only), inside a `<GlassCard>`, on a screen with `backdrop="faded"`. BKLit's own components are web-only (react-dom, Motion), so we copy the look, not the code
-- the line is `foreground`, a smooth monotone curve (not BKLit's natural curve, which overshoots and would draw weights nobody weighed). It fades in from the left edge; the right end, the newest weigh-in, stays solid. A soft fill of the same colour fades to nothing below it. No lime: the screen's one lime element is the chosen option
+- drawn with `react-native-svg` and `d3-shape` (curves only), on Progress → Trend, with no glass (`<GlassCard variant="none">`), on a screen with `backdrop="faded"`. Above it: ‹ the dates › as a ghost button with a calendar icon; tapping the dates opens the date picker. BKLit's own components are web-only (react-dom, Motion), so we copy the look, not the code
+- the line is `chart-1` (lime in dark mode, dark lime on white), a smooth monotone curve (not BKLit's natural curve, which overshoots and would draw weights nobody weighed). It fades in from the left edge; the right end, the newest weigh-in, stays solid. A soft fill of the same colour fades to nothing below it. The grid stays `foreground`
+- the key numbers are `primary-text`: the chart's average (or touched point) and the latest body weight. The tiles under them stay `foreground`
 - grid lines are dashed `4 4`, `foreground` at 14% opacity, fading out at both ends. Axis text is `muted-foreground` at 11 px
 - the line draws itself in from the left when the period or grouping changes (0.7 s; skipped with Reduce Motion)
-- touch and drag to read a point: the rest of the line dims to 30%, the stretch around the point stays bright, with a dashed guide and a haloed dot. The value shows above the chart in the big-number style. Letting go clears it
+- stat tiles under it: two rows of two (`Stat` in `weight-trend.tsx`): `bg-foreground/5`, `rounded-xl`, `px-4 py-3`, a `text-sm` muted label and a `text-2xl` bold value. Log uses the same tiles
+- touch and drag to read a point (a Gesture Handler pan: shows the point on touch-down, moves with a sideways drag, lets go on an up-or-down drag so the page scrolls): the rest of the line dims to 30%, the stretch around the point stays bright, with a dashed guide and a haloed dot. The value shows above the chart in the big-number style. Letting go clears it
 - in SVG gradients, put the opacity on the `Stop` (`stopOpacity`), never in the colour: `foreground/10` comes out fully opaque
 - don't animate anything inside the SVG (clip paths, gradients): Android doesn't redraw it. Animate a plain view around the SVG instead, as the draw-in does
 
@@ -210,7 +234,7 @@ These already exist in `src/features/weight/`; reuse their shape.
   - **Clear, not frosted:** Apple's glass has no opacity value, only `regular` (frosted) and `clear` (see-through). Cards use `clear`; the tab bar uses `regular`.
   - **Controls on glass go translucent by themselves:** inside a `<GlassCard>`, outline and secondary buttons and inputs switch to `bg-foreground/5` with a `border-foreground/10` edge (`src/components/glass/on-glass.ts`). Lime and destructive buttons stay solid. Your own tiles use `bg-foreground/5`, not `bg-muted`.
   - **Light mode:** `<GlassCard>` adds a hairline outline and a soft shadow, because glass over a white page has almost no edge. Dark mode shows the glass's own edge.
-  - **The one exception: a screen's main summary** can drop the container with `<GlassCard variant="none">`. Progress → Body weight does this: the big number, tiles and log form sit straight on the topo lines, lined up with the title. Its controls stay translucent, and it still uses `CardHeader` / `CardContent`. Use it for at most one block per screen, at the top; everything below stays glass.
+  - **The one exception: a screen's main summary** can drop the container with `<GlassCard variant="none">`. Progress does this on both pages: the big numbers, tiles, log form and chart sit straight on the topo lines, lined up with the title. Its controls stay translucent, and it still uses `CardHeader` / `CardContent`. Use it for at most one block per screen, at the top; everything below stays glass.
   - **Outside a `<Screen>`** (the Design Lab, dialogs) it falls back to a solid `<Card>`.
 - **Glass inside a screen** (like `<GlassCard>`) blurs the layer behind the content on Android: the background and topo lines, which `<Screen>` provides via `useInScreenGlassTarget()`. Outside a `<Screen>`, `<GlassCard>` falls back to a solid `<Card>`.
 - **The Android rule:** a `<Glass>` must never sit inside the view it blurs. Glass inside a screen needs its own `<GlassTarget>` beside it. See the comment in `src/components/glass/glass-backdrop.tsx` and the Design Lab glass samples.

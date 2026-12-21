@@ -1,14 +1,18 @@
 import type { IconProps as PhosphorIconProps, IconWeight } from 'phosphor-react-native';
 import { BarbellIcon } from 'phosphor-react-native/src/icons/Barbell';
+import { CalendarBlankIcon } from 'phosphor-react-native/src/icons/CalendarBlank';
 import { CaretLeftIcon } from 'phosphor-react-native/src/icons/CaretLeft';
 import { CaretRightIcon } from 'phosphor-react-native/src/icons/CaretRight';
 import { ChartLineUpIcon } from 'phosphor-react-native/src/icons/ChartLineUp';
 import { CheckIcon } from 'phosphor-react-native/src/icons/Check';
 import { ClipboardTextIcon } from 'phosphor-react-native/src/icons/ClipboardText';
+import { FlameIcon } from 'phosphor-react-native/src/icons/Flame';
+import { TargetIcon } from 'phosphor-react-native/src/icons/Target';
 import { ClockCounterClockwiseIcon } from 'phosphor-react-native/src/icons/ClockCounterClockwise';
 import { CloudArrowUpIcon } from 'phosphor-react-native/src/icons/CloudArrowUp';
 import { CloudCheckIcon } from 'phosphor-react-native/src/icons/CloudCheck';
 import { CloudSlashIcon } from 'phosphor-react-native/src/icons/CloudSlash';
+import { ListBulletsIcon } from 'phosphor-react-native/src/icons/ListBullets';
 import { PaperPlaneTiltIcon } from 'phosphor-react-native/src/icons/PaperPlaneTilt';
 import { PlusIcon } from 'phosphor-react-native/src/icons/Plus';
 import { ScalesIcon } from 'phosphor-react-native/src/icons/Scales';
@@ -45,6 +49,10 @@ export const ICONS = {
   clients: UsersIcon,
   guest: UserCircleDashedIcon,
   delete: TrashIcon,
+  list: ListBulletsIcon,
+  calendar: CalendarBlankIcon,
+  goal: TargetIcon,
+  streak: FlameIcon,
   offline: WifiSlashIcon,
   synced: CloudCheckIcon,
   syncing: CloudArrowUpIcon,

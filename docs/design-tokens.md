@@ -36,11 +36,11 @@ Building a screen? Start with the [style guide](style-guide.md): which token to 
 | `background` / `foreground` | Screen background and main text |
 | `card` / `card-foreground` | Cards |
 | `primary` / `primary-foreground` | Lime fill: main actions (Start workout), the done button on a completed set |
-| `primary-text` | Lime as text or icon: links, the exercise counter, check icons (app-specific) |
+| `primary-text` | Lime as text or icon: links, the exercise counter, check icons, the big numbers on Progress (app-specific) |
 | `secondary` | Secondary buttons |
 | `muted` | Subtle fills, idle "done" buttons |
 | `accent` / `accent-foreground` | Completed set rows (lime tint), highlights |
-| `chart-1` … `chart-5` | Progress charts (Phase 3) |
+| `chart-1` … `chart-5` | Progress charts; `chart-1` is the body weight line |
 | `muted-foreground` | Helper text, idle tab icons |
 | `border`, `input`, `ring` | Borders, input outlines, focus ring |
 | `destructive` | Delete actions. Always pair it with the Trash icon and a confirm step |
@@ -83,6 +83,10 @@ From tweakcn's `--radius: 0.5rem` (8px): `--radius-sm` 4 · `md` 6 · `lg` 8 · 
 | `clients` | Users | Trainer's clients |
 | `guest` | UserCircleDashed | Guest (anonymous) account |
 | `delete` | Trash | Delete account or data |
+| `list` | ListBullets | Open a full list (Weigh-ins) |
+| `calendar` | CalendarBlank | Pick the chart's dates; This week on Log |
+| `goal` | Target | Goal weight |
+| `streak` | Flame (fill, `primary-text`) | Days in a row with a weigh-in |
 | `offline` | WifiSlash | No connection (startup screen) |
 | `synced` / `syncing` / `sync-off` | CloudCheck / CloudArrowUp / CloudSlash | Sync status: up to date / changes waiting / sync not set up |
 

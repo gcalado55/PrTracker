@@ -1,6 +1,7 @@
 import { area as d3Area, curveMonotoneX, line as d3Line } from 'd3-shape';
 import * as React from 'react';
-import { type GestureResponderEvent, type LayoutChangeEvent, StyleSheet, View } from 'react-native';
+import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, {
   Circle,
@@ -18,14 +19,14 @@ import { useResolveClassNames } from 'uniwind';
 
 import { fromKg, type WeightUnit } from '@/lib/units';
 
-import { addPeriods, axisLabel, type Grouping, type Point, type Window } from './periods';
+import { addPeriods, axisLabel, type Grouping, periodsIn, type Point, startOf, type Window } from './periods';
 
-const HEIGHT = 200;
+const HEIGHT = 260;
 const PAD = { top: 12, right: 40, bottom: 24, left: 4 };
 /** Step between horizontal grid lines, in the user's unit: the first that gives at most 4 lines. */
 const STEPS = [0.5, 1, 2, 5, 10, 20, 50];
-/** One axis label every N points of the grouping. */
-const LABEL_EVERY: Record<Grouping, number> = { day: 7, week: 6, month: 3, year: 1 };
+/** At most this many date labels under the chart. */
+const MAX_LABELS = 5;
 /** How long the line takes to draw itself in, left to right. */
 const REVEAL_MS = 700;
 /** Grid lines: the foreground colour at this opacity. */
@@ -53,8 +54,8 @@ type Props = {
  * Line chart of body weight for one window, styled after BKLit UI's line
  * chart (bklit.com; its components are web-only, so this redraws the look
  * with react-native-svg and d3-shape):
- * - a smooth foreground line (no lime: the screen's one lime element is the
- *   chosen grouping) that fades in from the left edge, over a soft fill;
+ * - a smooth green line (chart-1: lime in dark mode, a deeper green on white,
+ *   where lime is too pale) that fades in from the left edge, over a soft fill;
  * - dashed grid lines that fade out at both ends, values on the right, dates below;
  * - the line draws itself in, left to right, when the window changes;
  * - touch and drag to select a point: the rest of the line dims, the stretch
@@ -63,7 +64,8 @@ type Props = {
  */
 export function WeightChart({ points, window, grouping, unit, selected, onSelect }: Props) {
   const [width, setWidth] = React.useState(0);
-  const lineColor = useResolveClassNames('text-foreground').color as string | undefined;
+  const lineColor = useResolveClassNames('text-chart-1').color as string | undefined;
+  const gridColor = useResolveClassNames('text-foreground').color as string | undefined;
   const labelColor = useResolveClassNames('text-muted-foreground').color as string | undefined;
   const dotRing = useResolveClassNames('text-background').color as string | undefined;
 
@@ -71,10 +73,13 @@ export function WeightChart({ points, window, grouping, unit, selected, onSelect
   const plotH = HEIGHT - PAD.top - PAD.bottom;
   const span = window.end.getTime() - window.start.getTime();
 
-  // Each point sits in the middle of its day / week / month / year, so gaps in the data show as gaps.
+  // Each point sits in the middle of its day / week / month (the part inside the window), so gaps
+  // in the data show as gaps.
   const xOf = React.useCallback(
     (start: Date) => {
-      const mid = (start.getTime() + addPeriods(start, grouping, 1).getTime()) / 2;
+      const from = Math.max(start.getTime(), window.start.getTime());
+      const to = Math.min(addPeriods(start, grouping, 1).getTime(), window.end.getTime());
+      const mid = (from + to) / 2;
       return PAD.left + ((mid - window.start.getTime()) / span) * plotW;
     },
     [grouping, window, span, plotW]
@@ -108,21 +113,21 @@ export function WeightChart({ points, window, grouping, unit, selected, onSelect
   }, [windowKey, reveal]);
   const revealStyle = useAnimatedStyle(() => ({ width: width * reveal.get() }));
 
-  // Axis labels: every Nth day / week / month / year, counted back from the newest so it's
-  // always labelled; labels too close to the left edge to fit are left out.
+  // Axis labels: every Nth day / week / month, counted back from the newest so it's always
+  // labelled; labels too close to the left edge to fit are left out.
+  const every = Math.max(1, Math.ceil(periodsIn(window, grouping) / MAX_LABELS));
   const axis: { x: number; label: string }[] = [];
   for (
-    let d = addPeriods(window.end, grouping, -1);
-    d >= window.start;
-    d = addPeriods(d, grouping, -LABEL_EVERY[grouping])
+    let d = startOf(addPeriods(window.end, 'day', -1), grouping);
+    d >= startOf(window.start, grouping);
+    d = addPeriods(d, grouping, -every)
   ) {
     const x = xOf(d);
     if (x >= PAD.left + 22) axis.push({ x, label: axisLabel(d, grouping) });
   }
 
-  function pick(e: GestureResponderEvent) {
+  function pick(x: number) {
     if (!xs.length) return;
-    const x = e.nativeEvent.locationX;
     let best = 0;
     for (let i = 1; i < xs.length; i++) if (Math.abs(xs[i] - x) < Math.abs(xs[best] - x)) best = i;
     if (best !== selected) onSelect(best);
@@ -136,19 +141,24 @@ export function WeightChart({ points, window, grouping, unit, selected, onSelect
   const left = PAD.left;
   const right = PAD.left + plotW;
 
+  // Touch shows the nearest point at once; dragging sideways moves along the line. It starts
+  // before the Progress page swipe (4 pt against 15), so dragging on the chart never changes
+  // page. Dragging up or down lets go of the chart, so the page still scrolls.
+  const touch = usePanGesture({
+    runOnJS: true,
+    activeOffsetX: [-4, 4],
+    failOffsetY: [-12, 12],
+    onBegin: (e) => pick(e.x),
+    onUpdate: (e) => pick(e.x),
+    onFinalize: () => onSelect(null),
+  });
+
   return (
+    <GestureDetector gesture={touch}>
     <View
       testID="weight-chart"
       style={{ height: HEIGHT }}
-      onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
-      // Touch and drag to select a point; keep the touch while dragging sideways.
-      onStartShouldSetResponder={() => true}
-      onMoveShouldSetResponder={() => true}
-      onResponderGrant={pick}
-      onResponderMove={pick}
-      onResponderTerminationRequest={() => false}
-      onResponderRelease={() => onSelect(null)}
-      onResponderTerminate={() => onSelect(null)}>
+      onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}>
       {width > 0 ? (
         <>
           {/* Grid and values: still. */}
@@ -157,10 +167,10 @@ export function WeightChart({ points, window, grouping, unit, selected, onSelect
               {/* Grid lines fade out at both ends. Opacity on the stops: SVG
                   gradients drop the alpha of an rgba stop colour. */}
               <LinearGradient id={`${id}-grid`} gradientUnits="userSpaceOnUse" x1={left} y1="0" x2={right} y2="0">
-                <Stop offset="0" stopColor={lineColor} stopOpacity={0} />
-                <Stop offset="0.15" stopColor={lineColor} stopOpacity={GRID_OPACITY} />
-                <Stop offset="0.85" stopColor={lineColor} stopOpacity={GRID_OPACITY} />
-                <Stop offset="1" stopColor={lineColor} stopOpacity={0} />
+                <Stop offset="0" stopColor={gridColor} stopOpacity={0} />
+                <Stop offset="0.15" stopColor={gridColor} stopOpacity={GRID_OPACITY} />
+                <Stop offset="0.85" stopColor={gridColor} stopOpacity={GRID_OPACITY} />
+                <Stop offset="1" stopColor={gridColor} stopOpacity={0} />
               </LinearGradient>
             </Defs>
             {ticks.map((t) => (
@@ -238,6 +248,7 @@ export function WeightChart({ points, window, grouping, unit, selected, onSelect
         </>
       ) : null}
     </View>
+    </GestureDetector>
   );
 }
 
