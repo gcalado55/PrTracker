@@ -17,7 +17,7 @@ import Svg, {
 } from 'react-native-svg';
 import { useResolveClassNames } from 'uniwind';
 
-import { fromKg, type WeightUnit } from '@/lib/units';
+import { formatWeight, fromKg, type WeightUnit } from '@/lib/units';
 
 import { addPeriods, axisLabel, type Grouping, periodsIn, type Point, startOf, type Window } from './periods';
 
@@ -33,6 +33,11 @@ const REVEAL_MS = 700;
 const GRID_OPACITY = 0.14;
 /** Opacity the rest of the line dims to while a point is touched. */
 const DIM = 0.3;
+/**
+ * How far past the weigh-ins' range (as a share of it) the goal can be and still be drawn
+ * at its value. Further away, it's pinned to the chart's edge.
+ */
+const GOAL_REACH = 0.4;
 
 /**
  * Monotone, not BKLit's default natural curve: a natural curve overshoots
@@ -45,6 +50,8 @@ type Props = {
   window: Window;
   grouping: Grouping;
   unit: WeightUnit;
+  /** The goal weight, drawn as a dashed line across the chart; null when there's no goal. */
+  goalKg?: number | null;
   /** Index into `points` of the point being touched, or null. */
   selected: number | null;
   onSelect: (index: number | null) => void;
@@ -61,8 +68,11 @@ type Props = {
  * - touch and drag to select a point: the rest of the line dims, the stretch
  *   around the point stays bright, with a dashed guide and a haloed dot. The
  *   screen shows its value. Letting go clears the selection.
+ * - the goal weight, if set, as a dashed lime line with its value: at its place
+ *   when it's near the weigh-ins, otherwise pinned to the top or bottom edge with
+ *   an arrow, so a far goal doesn't squeeze the line.
  */
-export function WeightChart({ points, window, grouping, unit, selected, onSelect }: Props) {
+export function WeightChart({ points, window, grouping, unit, goalKg = null, selected, onSelect }: Props) {
   const [width, setWidth] = React.useState(0);
   const lineColor = useResolveClassNames('text-chart-1').color as string | undefined;
   const gridColor = useResolveClassNames('text-foreground').color as string | undefined;
@@ -86,8 +96,22 @@ export function WeightChart({ points, window, grouping, unit, selected, onSelect
   );
 
   const values = points.map((p) => fromKg(p.avgKg, unit));
-  const { lo, hi, ticks } = scale(values);
+  const goal = goalKg === null ? null : fromKg(goalKg, unit);
+  // The range follows the weigh-ins, so the line keeps the chart's height. A goal close to
+  // them widens the range to sit at its value; a goal further away is pinned to the top or
+  // bottom edge with an arrow pointing its way, instead of squeezing the line into a strip.
+  const data = scale(values);
+  const reach = (data.hi - data.lo) * GOAL_REACH;
+  const near = goal !== null && goal >= data.lo - reach && goal <= data.hi + reach;
+  const { lo, hi, ticks } = near ? scale([...values, goal]) : data;
   const yOf = (v: number) => PAD.top + (1 - (v - lo) / (hi - lo)) * plotH;
+  const goalOff = goal === null || near ? null : goal > hi ? 'above' : 'below';
+  const goalY =
+    goal === null ? null : goalOff === 'above' ? PAD.top + 6 : goalOff === 'below' ? PAD.top + plotH : yOf(goal);
+  // The label sits above the line, or below it when the line is at the very top.
+  const goalLabelY = goalY === null ? 0 : goalY - 6 < 11 ? goalY + 15 : goalY - 6;
+  // Room for the arrow before the label when the goal is pinned.
+  const goalLabelX = PAD.left + (goalOff ? 13 : 2);
 
   const xs = points.map((p) => xOf(p.start));
   const ys = values.map(yOf);
@@ -189,6 +213,25 @@ export function WeightChart({ points, window, grouping, unit, selected, onSelect
                 </SvgText>
               </React.Fragment>
             ))}
+            {goalY !== null && goalKg !== null ? (
+              <>
+                <Line x1={left} x2={right} y1={goalY} y2={goalY} stroke={lineColor} strokeOpacity={0.8} strokeWidth={1.5} strokeDasharray="6 4" />
+                {goalOff ? (
+                  // A small triangle pointing to where the goal really is.
+                  <Path
+                    d={
+                      goalOff === 'above'
+                        ? `M${left + 2} ${goalLabelY - 1} L${left + 6} ${goalLabelY - 7} L${left + 10} ${goalLabelY - 1} Z`
+                        : `M${left + 2} ${goalLabelY - 7} L${left + 6} ${goalLabelY - 1} L${left + 10} ${goalLabelY - 7} Z`
+                    }
+                    fill={lineColor}
+                  />
+                ) : null}
+                <SvgText x={goalLabelX} y={goalLabelY} fontSize={11} fontFamily="Switzer" fontWeight="600" fill={lineColor}>
+                  {`Goal ${formatWeight(goalKg, unit)}`}
+                </SvgText>
+              </>
+            ) : null}
             {axis.map((a) => (
               <SvgText key={a.x} x={a.x} y={HEIGHT - 6} fontSize={11} fontFamily="Switzer" fill={labelColor} textAnchor="middle">
                 {a.label}

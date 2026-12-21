@@ -12,10 +12,10 @@ The Log page:
 - **7-day average**: the average of every weigh-in in the last 7 days. Daily weight swings by 1–2 kg with water and food, so the average is the number to watch.
 - **vs last week**: this week's 7-day average minus the previous 7 days' average. Shows "–" until both weeks have at least one weigh-in.
 - **Log**: type the weight and tap Log (or press return). Accepts "82.5" and "82,5". Weighed now; picking another date/time comes later.
-- **Goal**: "Set goal" asks for a target weight. Then the section shows how much is left ("3.6 kg to go"), the goal, a bar for how much of the way is done since the goal was set, and an estimate: "About 3 months at your recent pace (−0.2 kg a week)".
+- **Goal**: "Set goal" asks for a target weight. Then the section shows how much is left ("3.6 kg to go", with only the number lime: small text stays plain), the goal, a bar for how much of the way is done since the goal was set, and an estimate: "About 3 months at your recent pace (−0.2 kg a week)".
   - The pace is the slope of a straight line through the last 4 weeks' weigh-ins, so daily swings average out. It needs at least 4 weigh-ins over at least a week; until then the section says to keep logging. A pace slower than 0.05 kg a week, or the wrong way, gets "Your weight hasn't been moving toward it over the last 4 weeks." Estimates past 2 years aren't shown.
   - Saved in `profiles.goal_weight_kg` with `profiles.goal_start_kg` (the latest weigh-in when the goal was set), so it syncs and follows the account. Both are set or cleared together, within the same 20–500 kg limits as a weigh-in. **Edit** changes the target (the start weight stays while the goal still points the same way; otherwise the journey restarts from today's weight) or removes the goal. Reached: "Goal reached".
-- **This week**: Monday to Sunday, a lime circle with a check for each day with a weigh-in, today outlined, days still to come faded. Top right, the streak: days in a row with a weigh-in. Today without one yet doesn't break it until the day is over ("Weigh in today to keep your streak going").
+- **This week**: Monday to Sunday. A lime circle with a check for each day with a weigh-in; a faint red circle with a red X for a past day without one (only from your first weigh-in on, so a new user isn't marked for days before they started); today, until you weigh in, outlined with an hourglass; days still to come faded and empty. Top right, the streak: days in a row with a weigh-in. Today without one yet doesn't break it until the day is over ("Weigh in today to keep your streak going").
 
 ## Weigh-ins (the list)
 
@@ -23,7 +23,7 @@ The Log page:
 
 ## The chart
 
-The Trend page: a line chart of every weigh-in. The line, the average above it and the latest body weight are lime (dark lime in light mode).
+The Trend page: a line chart of every weigh-in. The line, the average above it and the latest body weight are lime (dark lime in light mode). With a goal set, a dashed lime line marks it, labelled "Goal 86.0 kg"; the value range still follows the weigh-ins. A goal near them (within 40% of their range past either end) widens the range to sit at its value; a goal further away is pinned to the top or bottom edge with a small arrow pointing its way, so the line keeps the chart's height.
 
 - **The dates** above the chart: it opens on the last 30 days. Tapping the dates opens a calendar: tap the first day, then the last (the same day twice for one day). Quick picks: 1, 3 and 6 months, 1 and 2 years, all ending today; the one that matches the picked days is lime. No day after today, and **at most 2 years**: once the first day is tapped, days more than two years away are greyed out.
 - **What one point is** follows from the range's length, the average of that day's, week's (Monday to Sunday) or month's weigh-ins:

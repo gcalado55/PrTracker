@@ -6,7 +6,7 @@ import { Icon, type IconName } from '@/components/icon';
 import { Button } from '@/components/ui/button';
 import { CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
-import { formatWeight, formatWeightChange, type WeightUnit } from '@/lib/units';
+import { formatWeight, formatWeightChange, formatWeightValue, type WeightUnit } from '@/lib/units';
 import { cn } from '@/lib/utils';
 
 import { GoalDialog } from './goal-dialog';
@@ -91,8 +91,16 @@ export function GoalSection({
       ) : (
         <View className="gap-3">
           <View className="flex-row items-end justify-between gap-3">
+            {/* Only the big number is lime; the words around it and the small goal weight stay plain. */}
             <Text testID="goal-remaining" className="font-bold text-2xl">
-              {progress.reached ? 'Goal reached' : `${formatWeight(progress.remainingKg, unit)} to go`}
+              {progress.reached ? (
+                'Goal reached'
+              ) : (
+                <>
+                  <Text className="text-primary-text font-bold text-2xl">{formatWeightValue(progress.remainingKg, unit)}</Text>
+                  {` ${unit} to go`}
+                </>
+              )}
             </Text>
             <Text className="text-muted-foreground text-sm">{`Goal ${formatWeight(goal.goalKg, unit)}`}</Text>
           </View>
@@ -138,7 +146,10 @@ function capitalize(text: string): string {
 const WEEKDAY = new Intl.DateTimeFormat(undefined, { weekday: 'narrow' });
 const WEEKDAY_LONG = new Intl.DateTimeFormat(undefined, { weekday: 'long' });
 
-/** This week, Monday to Sunday: a filled circle for each day with a weigh-in, and the streak. */
+/**
+ * This week, Monday to Sunday, and the streak. Each day's circle: a lime check for a
+ * weigh-in, a red X for a missed day, an hourglass for today while it's still open.
+ */
 export function WeekSection({ weighIns }: { weighIns: WeighIn[] }) {
   const days = thisWeek(weighIns);
   const inARow = streak(weighIns);
@@ -164,21 +175,29 @@ export function WeekSection({ weighIns }: { weighIns: WeighIn[] }) {
               key={d.date.getTime()}
               className="items-center gap-1.5"
               accessible
-              accessibilityLabel={`${WEEKDAY_LONG.format(d.date)}: ${d.logged ? 'weighed in' : d.isFuture ? 'still to come' : 'no weigh-in'}`}>
+              accessibilityLabel={`${WEEKDAY_LONG.format(d.date)}: ${
+                d.logged ? 'weighed in' : d.isToday ? 'not weighed in yet' : d.isFuture ? 'still to come' : 'no weigh-in'
+              }`}>
               <Text className={cn('text-xs', d.isToday ? 'font-bold' : 'text-muted-foreground')}>
                 {WEEKDAY.format(d.date)}
               </Text>
               {/* Radius as a number: `rounded-full` draws a square on Android. */}
               <View
-                key={d.logged ? 'logged' : 'empty'}
+                key={d.logged ? 'logged' : d.missed ? 'missed' : 'empty'}
                 style={{ borderRadius: 16 }}
                 className={cn(
                   'h-8 w-8 items-center justify-center',
-                  d.logged ? 'bg-primary' : 'bg-foreground/5',
+                  d.logged ? 'bg-primary' : d.missed ? 'bg-destructive/15' : 'bg-foreground/5',
                   d.isToday && !d.logged && 'border-foreground/40 border-2',
                   d.isFuture && 'opacity-40'
                 )}>
-                {d.logged ? <Icon name="done" size={16} color="primary-foreground" weight="bold" /> : null}
+                {d.logged ? (
+                  <Icon name="done" size={16} color="primary-foreground" weight="bold" />
+                ) : d.missed ? (
+                  <Icon name="close" size={14} color="destructive" weight="bold" />
+                ) : d.isToday ? (
+                  <Icon name="pending" size={14} color="muted-foreground" weight="bold" />
+                ) : null}
               </View>
             </View>
           ))}

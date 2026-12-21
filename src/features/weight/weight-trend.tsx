@@ -38,6 +38,8 @@ type Props = {
   weighIns: WeighIn[];
   isLoading: boolean;
   unit: WeightUnit;
+  /** The goal weight, shown as a line on the chart; null when there's no goal. */
+  goalKg?: number | null;
 };
 
 /**
@@ -46,7 +48,7 @@ type Props = {
  * pick any range up to two years. Its length decides whether a point is a day,
  * a week or a month.
  */
-export function WeightTrend({ weighIns, isLoading, unit }: Props) {
+export function WeightTrend({ weighIns, isLoading, unit, goalKg = null }: Props) {
   const [window, setWindow] = React.useState<Window>(() => lastDays(DEFAULT_DAYS));
   const [picking, setPicking] = React.useState(false);
   const [selected, setSelected] = React.useState<number | null>(null);
@@ -125,6 +127,7 @@ export function WeightTrend({ weighIns, isLoading, unit }: Props) {
             window={window}
             grouping={grouping}
             unit={unit}
+            goalKg={goalKg}
             selected={selected}
             onSelect={select}
           />
