@@ -171,11 +171,10 @@ These already exist in `src/features/weight/`; reuse their shape.
 - the swipe is a Gesture Handler pan (`usePanGesture`), not a paging `ScrollView`: a gesture inside a page that starts sooner (the chart's touch, 4 pt) wins over it. A paging ScrollView took the chart's drag on Android
 - the gesture's callbacks run on the UI thread: capture plain numbers only. Capturing `pages` copied every page's props (500 weigh-ins) on each swipe
 
-**Section** (Progress → Log: Goal, This week, Recent, in `log-sections.tsx`)
-- no glass, lined up with the title; a header row with a muted 20 px icon and a `CardTitle`, and at most one small action on the right (a ghost `size="sm"` button such as "Edit" or "See all", or a muted note such as the streak)
+**Section** (Progress → Log: Goal and This week, in `log-sections.tsx`)
+- no glass, lined up with the title; a header row with a muted 20 px icon and a `CardTitle`, and at most one small action on the right (a ghost `size="sm"` button such as "Edit", or a muted note such as the streak)
 - an empty section says what it's for and offers one `outline` `size="sm"` button ("Set goal")
 - a progress bar is an 8 px `bg-foreground/10` track with a `primary-text` fill, numeric radius 4
-- a short list sits in one `bg-foreground/5` `rounded-xl` block, rows `px-4 py-3` split by `border-foreground/10` lines
 
 **Pinned card** (`<Screen pinned={…}>`; no screen uses it right now)
 - when a screen has one main card and a long list, pass the card as `<Screen pinned={…}>`

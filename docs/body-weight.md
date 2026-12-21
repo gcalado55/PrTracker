@@ -8,7 +8,7 @@ Progress has two pages under its title: **Log** (the body weight card, first) an
 
 The Log page:
 
-- **Latest weigh-in**, big, with how long ago it was taken: "Today, 08:12", "Yesterday, 21:40", then "2 days ago" … "60 days ago" (calendar days, in the phone's time zone), then the date ("Mon, 1 Sep", "16 Dec 2025").
+- **Latest weigh-in**, big, with how long ago it was taken, and a **Weigh-ins** button beside it that opens every weigh-in: "Today, 08:12", "Yesterday, 21:40", then "2 days ago" … "60 days ago" (calendar days, in the phone's time zone), then the date ("Mon, 1 Sep", "16 Dec 2025").
 - **7-day average**: the average of every weigh-in in the last 7 days. Daily weight swings by 1–2 kg with water and food, so the average is the number to watch.
 - **vs last week**: this week's 7-day average minus the previous 7 days' average. Shows "–" until both weeks have at least one weigh-in.
 - **Log**: type the weight and tap Log (or press return). Accepts "82.5" and "82,5". Weighed now; picking another date/time comes later.
@@ -16,11 +16,10 @@ The Log page:
   - The pace is the slope of a straight line through the last 4 weeks' weigh-ins, so daily swings average out. It needs at least 4 weigh-ins over at least a week; until then the section says to keep logging. A pace slower than 0.05 kg a week, or the wrong way, gets "Your weight hasn't been moving toward it over the last 4 weeks." Estimates past 2 years aren't shown.
   - Saved in `profiles.goal_weight_kg` with `profiles.goal_start_kg` (the latest weigh-in when the goal was set), so it syncs and follows the account. Both are set or cleared together, within the same 20–500 kg limits as a weigh-in. **Edit** changes the target (the start weight stays while the goal still points the same way; otherwise the journey restarts from today's weight) or removes the goal. Reached: "Goal reached".
 - **This week**: Monday to Sunday, a lime circle with a check for each day with a weigh-in, today outlined, days still to come faded. Top right, the streak: days in a row with a weigh-in. Today without one yet doesn't break it until the day is over ("Weigh in today to keep your streak going").
-- **Recent**: the last 5 weigh-ins with each one's change from the one before. **See all** opens the list of every weigh-in.
 
 ## Weigh-ins (the list)
 
-**Progress → Log → Recent → See all** pushes a screen with every weigh-in, newest first: 50 at first, then **Show more** adds 50 at a time. Each can be deleted after a confirmation. Rows always show the date ("Wed, 16 Dec"; "16 Dec 2025" for other years), never "Today" or "Yesterday": relative times belong to the card only.
+**Progress → Log → Weigh-ins** pushes a screen with every weigh-in, newest first: 50 at first, then **Show more** adds 50 at a time. Each can be deleted after a confirmation. Rows always show the date ("Wed, 16 Dec"; "16 Dec 2025" for other years), never "Today" or "Yesterday": relative times belong to the card only.
 
 ## The chart
 
@@ -69,7 +68,7 @@ To fill a **local** account with about two years of realistic weigh-ins (a cut, 
 |---|---|
 | `src/app/(tabs)/progress.tsx` | The screen: the chart, then the body weight card. |
 | `src/app/(tabs)/progress.tsx` | The Progress tab: the Log and Trend pages (`PagedScreen` in `src/components/screen.tsx`). |
-| `src/features/weight/log-sections.tsx` | Log's Goal, This week and Recent sections. |
+| `src/features/weight/log-sections.tsx` | Log's Goal and This week sections. |
 | `src/features/weight/goal-dialog.tsx` | Set, change or remove the goal. |
 | `src/features/weight/log-insights.ts` | The week's days, the streak, the 4-week pace, goal progress and the time estimate. |
 | `src/features/weight/use-goal-weight.ts` | Reads and saves the goal on the profile. |

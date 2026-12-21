@@ -1,5 +1,5 @@
 import { PagedScreen } from '@/components/screen';
-import { GoalSection, RecentSection, WeekSection } from '@/features/weight/log-sections';
+import { GoalSection, WeekSection } from '@/features/weight/log-sections';
 import { useGoalWeight } from '@/features/weight/use-goal-weight';
 import { useWeighInHistory, useWeighIns } from '@/features/weight/use-weigh-ins';
 import { useWeightUnit } from '@/features/weight/use-weight-unit';
@@ -8,7 +8,7 @@ import { WeightTrend } from '@/features/weight/weight-trend';
 
 /**
  * Progress: two pages you swipe between. Log first (today's weight, the goal, this week's
- * weigh-ins, the recent ones), then Trend (the chart).
+ * weigh-ins), then Trend (the chart).
  */
 export default function ProgressScreen() {
   const { weighIns, add } = useWeighIns();
@@ -30,7 +30,6 @@ export default function ProgressScreen() {
               <WeightCard weighIns={weighIns} unit={unit} onLog={add} />
               <GoalSection weighIns={weighIns} goal={goal} canChange={canChange} unit={unit} onSave={setGoal} />
               <WeekSection weighIns={weighIns} />
-              <RecentSection weighIns={weighIns} unit={unit} />
             </>
           ),
         },

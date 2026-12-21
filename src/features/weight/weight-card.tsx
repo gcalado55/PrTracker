@@ -1,4 +1,5 @@
 import * as Haptics from 'expo-haptics';
+import { router } from 'expo-router';
 import * as React from 'react';
 import { Keyboard, Platform, View } from 'react-native';
 
@@ -28,7 +29,7 @@ type Props = {
   onLog: (weightKg: number) => Promise<void>;
 };
 
-/** Progress → Log, at the top: the latest weigh-in, this week's trend, and one-tap logging. */
+/** Progress → Log, at the top: the latest weigh-in (with a button to every weigh-in), this week's trend, and one-tap logging. */
 export function WeightCard({ weighIns, unit, onLog }: Props) {
   const { latest, avg7, weekChange } = summarize(weighIns);
   const [text, setText] = React.useState('');
@@ -75,14 +76,25 @@ export function WeightCard({ weighIns, unit, onLog }: Props) {
       </CardHeader>
       <CardContent className="gap-4">
         {latest ? (
-          <View>
-            <View className="flex-row items-baseline gap-1.5">
-              <Text testID="weight-latest" className="text-primary-text font-bold text-[44px] leading-[52px]">
-                {formatWeightValue(latest.weightKg, unit)}
-              </Text>
-              <Text className="text-muted-foreground font-medium text-lg">{unit}</Text>
+          <View className="flex-row items-center justify-between gap-3">
+            <View>
+              <View className="flex-row items-baseline gap-1.5">
+                <Text testID="weight-latest" className="text-primary-text font-bold text-[44px] leading-[52px]">
+                  {formatWeightValue(latest.weightKg, unit)}
+                </Text>
+                <Text className="text-muted-foreground font-medium text-lg">{unit}</Text>
+              </View>
+              <Text className="text-muted-foreground text-sm">{formatAgo(latest.measuredAt)}</Text>
             </View>
-            <Text className="text-muted-foreground text-sm">{formatAgo(latest.measuredAt)}</Text>
+            <Button
+              testID="weight-history"
+              variant="outline"
+              size="sm"
+              onPress={() => router.push('/weigh-ins')}
+              accessibilityLabel="See every weigh-in">
+              <Icon name="list" size={16} color="foreground" />
+              <Text>Weigh-ins</Text>
+            </Button>
           </View>
         ) : (
           <Text className="text-muted-foreground">

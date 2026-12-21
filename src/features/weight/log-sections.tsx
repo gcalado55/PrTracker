@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import * as React from 'react';
 import { View } from 'react-native';
 
@@ -10,7 +9,6 @@ import { Text } from '@/components/ui/text';
 import { formatWeight, formatWeightChange, type WeightUnit } from '@/lib/units';
 import { cn } from '@/lib/utils';
 
-import { formatDate } from './format';
 import { GoalDialog } from './goal-dialog';
 import { formatTimeLeft, goalProgress, pacePerWeek, streak, thisWeek } from './log-insights';
 import type { Goal } from './use-goal-weight';
@@ -190,40 +188,6 @@ export function WeekSection({ weighIns }: { weighIns: WeighIn[] }) {
             {inARow > 0 ? 'Weigh in today to keep your streak going.' : 'Weigh in today to start a streak.'}
           </Text>
         )}
-      </View>
-    </Section>
-  );
-}
-
-const RECENT = 5;
-
-/** The last few weigh-ins, each with its change from the one before. */
-export function RecentSection({ weighIns, unit }: { weighIns: WeighIn[]; unit: WeightUnit }) {
-  if (!weighIns.length) return null;
-  const rows = weighIns.slice(0, RECENT);
-  return (
-    <Section
-      testID="recent-section"
-      icon="list"
-      title="Recent"
-      action={
-        <Button variant="ghost" size="sm" onPress={() => router.push('/weigh-ins')} accessibilityLabel="See every weigh-in">
-          <Text>See all</Text>
-        </Button>
-      }>
-      <View className="bg-foreground/5 overflow-hidden rounded-xl">
-        {rows.map((w, i) => {
-          const before = weighIns[i + 1];
-          return (
-            <View key={w.id} className={cn('flex-row items-center gap-3 px-4 py-3', i > 0 && 'border-foreground/10 border-t')}>
-              <Text className="text-muted-foreground flex-1 text-sm">{formatDate(w.measuredAt)}</Text>
-              {before ? (
-                <Text className="text-muted-foreground text-sm">{formatWeightChange(w.weightKg - before.weightKg, unit)}</Text>
-              ) : null}
-              <Text className="w-20 text-right font-semibold">{formatWeight(w.weightKg, unit)}</Text>
-            </View>
-          );
-        })}
       </View>
     </Section>
   );
