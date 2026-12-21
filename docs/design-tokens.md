@@ -78,7 +78,7 @@ From tweakcn's `--radius: 0.5rem` (8px): `--radius-sm` 4 · `md` 6 · `lg` 8 · 
 | `add` | Plus | Add exercise, set, plan |
 | `done` | Check | Complete a set |
 | `back` / `next` | CaretLeft / CaretRight | Navigation |
-| `close` | X | Close, dismiss |
+| `close` | X | Close, dismiss; in red, a missed day in This week |
 | `send` | PaperPlaneTilt | Trainer sends a plan |
 | `clients` | Users | Trainer's clients |
 | `guest` | UserCircleDashed | Guest (anonymous) account |
@@ -87,6 +87,7 @@ From tweakcn's `--radius: 0.5rem` (8px): `--radius-sm` 4 · `md` 6 · `lg` 8 · 
 | `calendar` | CalendarBlank | Pick the chart's dates; This week on Log |
 | `goal` | Target | Goal weight |
 | `streak` | Flame (fill, `primary-text`) | Days in a row with a weigh-in |
+| `pending` | HourglassMedium (bold, `muted-foreground`) | Today in This week, before the day's weigh-in |
 | `offline` | WifiSlash | No connection (startup screen) |
 | `synced` / `syncing` / `sync-off` | CloudCheck / CloudArrowUp / CloudSlash | Sync status: up to date / changes waiting / sync not set up |
 

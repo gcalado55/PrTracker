@@ -36,7 +36,9 @@ export default function ProgressScreen() {
         {
           key: 'trend',
           label: 'Trend',
-          content: <WeightTrend weighIns={history.weighIns} isLoading={history.isLoading} unit={unit} />,
+          content: (
+            <WeightTrend weighIns={history.weighIns} isLoading={history.isLoading} unit={unit} goalKg={goal?.goalKg ?? null} />
+          ),
         },
       ]}
     />

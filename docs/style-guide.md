@@ -147,6 +147,7 @@ These already exist in `src/features/weight/`; reuse their shape.
 - the input is `h-11`
 - the button is `h-11 px-5`, with an icon and a one-word label
 - an inline error goes underneath in `text-destructive text-sm`
+- the text and placeholder are centred in the box: `<Input>` drops the line height on single-line inputs (iOS draws input text at the bottom of a line taller than the font, and `text-lg` sets one), and on Android also the font's extra padding. Size the text with `text-*` classes as usual
 
 **List in a card** (`weigh-in-list.tsx`)
 - rows are `flex-row items-center gap-3 py-2`
@@ -158,6 +159,10 @@ These already exist in `src/features/weight/`; reuse their shape.
 - the dialog title is a question ("Delete this weigh-in?")
 - the description says exactly what will be deleted
 - the confirm button is `variant="destructive"`
+
+**Dialog with a field** (the goal weight)
+- every `AlertDialog` moves up while the keyboard is open, so it's centred in the space above it (`useKeyboardInset` in `components/ui/alert-dialog.tsx`)
+- on iOS the number pad has a Done bar above it that takes taps across the full width; without the lift it covered the dialog's Save button, and taps on Save did nothing
 
 **Option picker** (`units-card.tsx`, Profile → Appearance)
 - a row of `size="sm"` buttons

@@ -20,20 +20,34 @@ function dayKey(date: Date): string {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 }
 
-export type WeekDay = { date: Date; logged: boolean; isToday: boolean; isFuture: boolean };
+export type WeekDay = {
+  date: Date;
+  logged: boolean;
+  isToday: boolean;
+  isFuture: boolean;
+  /**
+   * A past day with no weigh-in. Days before the very first weigh-in don't count,
+   * so someone who started on Wednesday isn't marked as missing Monday and Tuesday.
+   */
+  missed: boolean;
+};
 
 /** Monday to Sunday of the current week, and whether each day has a weigh-in. */
 export function thisWeek(weighIns: WeighIn[], now = new Date()): WeekDay[] {
   const today = dayStart(now);
   const monday = addDays(today, -((today.getDay() + 6) % 7));
   const logged = new Set(weighIns.map((w) => dayKey(w.measuredAt)));
+  // Newest first, so the first weigh-in ever is the last one.
+  const first = weighIns.length > 0 ? dayStart(weighIns[weighIns.length - 1].measuredAt) : null;
   return Array.from({ length: 7 }, (_, i) => {
     const date = addDays(monday, i);
+    const isLogged = logged.has(dayKey(date));
     return {
       date,
-      logged: logged.has(dayKey(date)),
+      logged: isLogged,
       isToday: date.getTime() === today.getTime(),
       isFuture: date > today,
+      missed: !isLogged && date < today && first !== null && date >= first,
     };
   });
 }

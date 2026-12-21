@@ -7,6 +7,7 @@ import { ChartLineUpIcon } from 'phosphor-react-native/src/icons/ChartLineUp';
 import { CheckIcon } from 'phosphor-react-native/src/icons/Check';
 import { ClipboardTextIcon } from 'phosphor-react-native/src/icons/ClipboardText';
 import { FlameIcon } from 'phosphor-react-native/src/icons/Flame';
+import { HourglassMediumIcon } from 'phosphor-react-native/src/icons/HourglassMedium';
 import { TargetIcon } from 'phosphor-react-native/src/icons/Target';
 import { ClockCounterClockwiseIcon } from 'phosphor-react-native/src/icons/ClockCounterClockwise';
 import { CloudArrowUpIcon } from 'phosphor-react-native/src/icons/CloudArrowUp';
@@ -53,6 +54,7 @@ export const ICONS = {
   calendar: CalendarBlankIcon,
   goal: TargetIcon,
   streak: FlameIcon,
+  pending: HourglassMediumIcon,
   offline: WifiSlashIcon,
   synced: CloudCheckIcon,
   syncing: CloudArrowUpIcon,
