@@ -11,6 +11,9 @@ export default function ProgressScreen() {
   return (
     <Screen
       title="Progress"
+      backdrop="faded"
+      backdropRoute="/progress"
+      backdropOpacity={0.55}
       subtitle="Body weight and personal records."
       // The body weight card stays in view while the history scrolls under it.
       pinned={<WeightCard weighIns={weighIns} unit={unit} onLog={add} />}>

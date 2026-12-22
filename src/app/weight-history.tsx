@@ -62,7 +62,7 @@ export default function WeightHistoryScreen() {
   }
 
   return (
-    <Screen title="Body weight" subtitle="Your weigh-ins over time." backdrop="faded" onBack={back}>
+    <Screen title="Body weight" backdropRoute="weight-history" subtitle="Your weigh-ins over time." backdrop="faded" onBack={back}>
       <View className="flex-row gap-2" accessibilityRole="tablist">
         {GROUPINGS.map((g) => (
           <Button

@@ -19,7 +19,7 @@ export default function ProfileScreen() {
   const active = hasAdaptiveThemes ? 'system' : theme;
 
   return (
-    <Screen title="Profile" subtitle="Settings and trainer mode.">
+    <Screen title="Profile" backdropRoute="profile" subtitle="Settings and trainer mode.">
       <AccountCard />
       <SyncCard />
       <UnitsCard />

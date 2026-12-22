@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { Keyboard, PanResponder, Pressable, StyleSheet, View } from 'react-native';
+import { useRootNavigationState } from 'expo-router';
+import { Keyboard, PanResponder, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   clamp,
@@ -26,6 +27,8 @@ import { TopoBackdrop } from '@/components/topo/topo-backdrop';
 import { Text } from '@/components/ui/text';
 
 type ScreenProps = {
+  backdropRoute?: string;
+  backdropOpacity?: number;
   title: string;
   subtitle?: string;
   /** Element shown on the right of the title row (e.g. an add button). */
@@ -55,7 +58,17 @@ type ScreenProps = {
  * topographic backdrop, scrollable content, and bottom padding so nothing
  * hides under the floating glass tab bar.
  */
-export function Screen({ title, subtitle, action, backdrop = 'lines', onBack, pinned, children }: ScreenProps) {
+export function Screen({ title, subtitle, action, backdrop = 'lines', backdropRoute, backdropOpacity = 1, onBack, pinned, children }: ScreenProps) {
+  const navigation = useRootNavigationState();
+  const stack = navigation?.routes.find(route => route.name === '__root')?.state ?? navigation;
+  const tabs = stack?.routes.find(route => route.name === '(tabs)');
+  const tabState = tabs?.state;
+  const selectedTab = tabState?.routes[tabState.index ?? 0]?.name;
+  const topRoute = stack?.routes[stack.index ?? 0]?.name;
+  const tabsExposed = topRoute === '(tabs)' || (topRoute === 'lab' && Platform.OS === 'ios');
+  const routeName = backdropRoute?.replace(/^\//, '');
+  const backdropVisible = backdropOpacity > 0 && (!routeName ||
+    (tabsExposed && selectedTab === routeName) || topRoute === routeName);
   const insets = useSafeAreaInsets();
   const behindContent = React.useRef<GlassTargetElement>(null);
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
@@ -71,7 +84,12 @@ export function Screen({ title, subtitle, action, backdrop = 'lines', onBack, pi
         glass target, so glass cards in the content blur it on Android.
       */}
       <GlassTarget ref={behindContent} pointerEvents="none" className="bg-background" style={StyleSheet.absoluteFill}>
-        {backdrop !== 'none' ? <TopoBackdrop fade={backdrop === 'faded'} /> : null}
+        {backdrop !== 'none' && backdropOpacity === 1 ? <TopoBackdrop fade={backdrop === 'faded'} visible={backdropVisible} /> : null}
+        {backdrop !== 'none' && backdropOpacity !== 1 ? (
+          <View className="flex-1" style={{ opacity: backdropOpacity }}>
+            <TopoBackdrop fade={backdrop === 'faded'} visible={backdropVisible} />
+          </View>
+        ) : null}
       </GlassTarget>
       <InScreenGlassTargetProvider value={behindContent}>
         {pinned ? (

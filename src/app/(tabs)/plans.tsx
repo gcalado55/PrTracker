@@ -4,7 +4,7 @@ import { CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function PlansScreen() {
   return (
-    <Screen title="Plans" subtitle="Your training plans, like Monday Chest.">
+    <Screen title="Plans" backdropRoute="plans" subtitle="Your training plans, like Monday Chest.">
       <GlassCard>
         <CardHeader>
           <CardTitle>Coming soon</CardTitle>
