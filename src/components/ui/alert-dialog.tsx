@@ -4,8 +4,16 @@ import { TextClassContext } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
 import * as AlertDialogPrimitive from '@rn-primitives/alert-dialog';
 import * as React from 'react';
-import { Platform, View, type ViewProps } from 'react-native';
-import { FadeIn, FadeOut, ReduceMotion } from 'react-native-reanimated';
+import { Keyboard, Platform, View, type KeyboardEvent, type ViewProps } from 'react-native';
+import {
+  Easing,
+  FadeIn,
+  FadeOut,
+  ReduceMotion,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { FullWindowOverlay as RNFullWindowOverlay } from 'react-native-screens';
 
 const AlertDialog = AlertDialogPrimitive.Root;
@@ -16,6 +24,32 @@ const AlertDialogPortal = AlertDialogPrimitive.Portal;
 
 const FullWindowOverlay = Platform.OS === 'ios' ? RNFullWindowOverlay : React.Fragment;
 
+/**
+ * Room to leave at the bottom of a dialog's overlay while the keyboard is up, so a
+ * dialog with a field (the goal weight) is centred in the space above the keyboard
+ * instead of behind it. Animated with the keyboard's own duration.
+ */
+function useKeyboardInset() {
+  const inset = useSharedValue(0);
+  React.useEffect(() => {
+    // iOS sends "will" events before the keyboard moves; Android only sends "did".
+    const show = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hide = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const move = (to: number, e: KeyboardEvent) => {
+      inset.value = withTiming(to, { duration: e.duration || 250, easing: Easing.out(Easing.cubic) });
+    };
+    const subs = [
+      Keyboard.addListener(show, (e) => move(e.endCoordinates.height, e)),
+      Keyboard.addListener(hide, (e) => move(0, e)),
+    ];
+    // A dialog opened with the keyboard already up (autoFocus) starts lifted.
+    const metrics = Keyboard.metrics();
+    if (metrics) inset.value = metrics.height;
+    return () => subs.forEach((s) => s.remove());
+  }, [inset]);
+  return useAnimatedStyle(() => ({ paddingBottom: inset.value }));
+}
+
 function AlertDialogOverlay({
   className,
   children,
@@ -23,6 +57,7 @@ function AlertDialogOverlay({
 }: Omit<React.ComponentProps<typeof AlertDialogPrimitive.Overlay>, 'asChild'> & {
     children?: React.ReactNode;
   }) {
+  const keyboardInset = useKeyboardInset();
   return (
     <FullWindowOverlay>
       <AlertDialogPrimitive.Overlay
@@ -38,6 +73,7 @@ function AlertDialogOverlay({
         <NativeOnlyAnimatedView
           entering={FadeIn.duration(200).delay(50).reduceMotion(ReduceMotion.System)}
           exiting={FadeOut.duration(150).reduceMotion(ReduceMotion.System)}
+          style={keyboardInset}
           as="Pressable">
           <>{children}</>
         </NativeOnlyAnimatedView>

@@ -26,6 +26,9 @@ export const profiles = sqliteTable('profiles', {
   display_name: text('display_name'),
   unit_pref: text('unit_pref', { enum: ['kg', 'lb'] }).notNull(),
   is_trainer: integer('is_trainer', { mode: 'boolean' }).notNull(),
+  /** Body weight goal; both null = no goal. goal_start_kg is the weight when it was set. */
+  goal_weight_kg: real('goal_weight_kg'),
+  goal_start_kg: real('goal_start_kg'),
   ...timestamps,
 });
 

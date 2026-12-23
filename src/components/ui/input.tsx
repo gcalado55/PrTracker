@@ -1,10 +1,23 @@
 import { ON_GLASS_BORDER, ON_GLASS_FILL, useOnGlass } from '@/components/glass/on-glass';
 import { cn } from '@/lib/utils';
-import { Platform, TextInput } from 'react-native';
+import { Platform, TextInput, type TextStyle } from 'react-native';
 import { useCSSVariable } from 'uniwind';
+
+/**
+ * A single-line input centres its text by leaving the line height out. iOS draws
+ * a TextInput's text at the bottom of a line taller than the font (`text-lg` sets
+ * 28 px for 18 px text), so the value and the placeholder sat low. Android also
+ * drops the font's extra top padding and centres the text in the box.
+ */
+const SINGLE_LINE = Platform.select<TextStyle>({
+  ios: { lineHeight: undefined },
+  android: { lineHeight: undefined, paddingVertical: 0, includeFontPadding: false, textAlignVertical: 'center' },
+  default: {},
+});
 
 function Input({
   className,
+  style,
   ...props
 }: React.ComponentProps<typeof TextInput> & React.RefAttributes<TextInput>) {
   // Pass the placeholder color as a plain value: it works the same on iOS,
@@ -33,6 +46,7 @@ function Input({
         onGlass && cn(ON_GLASS_FILL, ON_GLASS_BORDER),
         className
       )}
+      style={[style, !props.multiline && SINGLE_LINE]}
       {...props}
     />
   );
