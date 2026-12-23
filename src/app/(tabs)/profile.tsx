@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
 import { View } from 'react-native';
-import { Uniwind, useUniwind } from 'uniwind';
+import { useUniwind } from 'uniwind';
 
 import { Screen } from '@/components/screen';
 import { Button } from '@/components/ui/button';
@@ -10,8 +10,7 @@ import { AccountActions, AccountCard } from '@/features/auth/account-card';
 import { ProfileMotionProvider } from '@/features/profile/profile-motion';
 import { ProfileChoice, ProfileSection } from '@/features/profile/profile-section';
 import { UnitsCard } from '@/features/weight/units-card';
-
-const THEMES = ['system', 'light', 'dark'] as const;
+import { APPEARANCES, setAppearance } from '@/lib/appearance';
 
 export default function ProfileScreen() {
   const { theme, hasAdaptiveThemes } = useUniwind();
@@ -26,12 +25,12 @@ export default function ProfileScreen() {
 
         <ProfileSection icon="appearance" title="Appearance" description="Choose a theme or follow your phone.">
           <View className="flex-row flex-wrap gap-2">
-            {THEMES.map((t) => (
+            {APPEARANCES.map((t) => (
               <ProfileChoice
                 key={t}
                 label={t[0].toUpperCase() + t.slice(1)}
                 selected={active === t}
-                onPress={() => Uniwind.setTheme(t)}
+                onPress={() => setAppearance(t)}
               />
             ))}
           </View>

@@ -8,9 +8,9 @@ import { visibleRuns, wavePath } from './wave-geometry';
 import { useTopoMotion } from './use-topo-motion';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
-// The slower wave completes in 16 seconds. The detail wave completes twice
+// The slower wave completes in 60 seconds. The detail wave completes twice
 // during that period, with both returning smoothly to their starting positions.
-const CYCLE_MS = 16_000;
+const CYCLE_MS = 60_000;
 const UPDATE_MS = 1000 / 24;
 // Visible screens share their position in the wave cycle when navigating.
 const phase = makeMutable(0);

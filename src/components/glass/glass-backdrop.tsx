@@ -1,7 +1,7 @@
 import { BlurTargetView } from 'expo-blur';
 import { useFocusEffect } from 'expo-router';
 import * as React from 'react';
-import { Platform, View, type ViewProps } from 'react-native';
+import { Platform, StyleSheet, View, type ViewProps } from 'react-native';
 import { useResolveClassNames } from 'uniwind';
 
 /**
@@ -52,13 +52,32 @@ export function GlassTarget({
   ref,
   className,
   style,
+  children,
   ...props
 }: ViewProps & { ref?: React.Ref<GlassTargetElement>; className?: string }) {
   // BlurTargetView is a native Expo view that ignores `className`, so resolve
   // the Tailwind classes to a style here (otherwise e.g. bg-background is lost).
   const classStyle = useResolveClassNames(className ?? '');
-  if (Platform.OS !== 'android') return <View ref={ref} className={className} style={style} {...props} />;
-  return <BlurTargetView ref={ref} style={[classStyle, style]} {...props} />;
+  if (Platform.OS !== 'android') {
+    return (
+      <View ref={ref} className={className} style={style} {...props}>
+        {children}
+      </View>
+    );
+  }
+  // The blur only captures what is drawn INSIDE the target, never the target's
+  // own background; the gaps are filled with the window colour (white). So the
+  // background colour is drawn again as the first layer inside, or glass would
+  // blur white (a pale grey slab in dark mode).
+  const { backgroundColor, ...rest } = StyleSheet.flatten([classStyle, style]) ?? {};
+  return (
+    <BlurTargetView ref={ref} style={rest} {...props}>
+      {backgroundColor != null ? (
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor }]} />
+      ) : null}
+      {children}
+    </BlurTargetView>
+  );
 }
 
 /** Wrap each tab screen's content so the floating tab bar can blur it on Android. */

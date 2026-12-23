@@ -6,7 +6,7 @@ The original Progress background moved a fixed contour pattern along a figure ei
 
 ## Goals
 
-- Use the approved 12-second staggered topographic wave as the default background motion across all tabs.
+- Use the approved 60-second staggered topographic wave as the default background motion across all tabs.
 - Make neighboring contours reshape, expand and contract together, with spacing that changes over time.
 - Preserve the current visual hierarchy, fade, line styling and GlassCard appearance.
 - Keep Progress responsive, reduce rendering work in Battery Saver and respect Reduce Motion, app focus and backdrop visibility.
@@ -28,7 +28,7 @@ The original Progress background moved a fixed contour pattern along a figure ei
 ## Clarifications
 
 - **Design scope** — The current approved visual design and staggered wave motion are the default across all tabs. Leaving Progress is not a global pause condition. No further redesign is requested.
-- **Motion** — The approved wave has a 12-second loop, with neighboring contours bending in a staggered, coordinated sequence. It replaces the former figure-eight drift. The earlier width and gap percentage targets no longer apply.
+- **Motion** — The approved wave has a 60-second loop, with neighboring contours bending in a staggered, coordinated sequence. It replaces the former figure-eight drift. Earlier validation used a 12-second loop; the user subsequently approved the slower timing. The earlier width and gap percentage targets no longer apply.
 - **Battery Saver** — The native requirement remains to keep contours stationary with zero backdrop animation updates after Battery Saver settles, comparing 60 seconds in Battery Saver with 60 seconds of normal motion. This measures animation activity, not battery consumption. Native Battery Saver testing is deferred and is not required for this web-only validation batch.
 - **Web motion controls** — In the web preview, use the browser or operating system's reduced-motion preference and browser tab visibility and focus to check motion changes. Web validation does not establish native Battery Saver behavior.
 - **Responsiveness** — Validate in the 360 × 780 Galaxy S24 FE web preview. At least 95% of interactions must show feedback within 100 ms and scrolling must have no stalls longer than 100 ms. Native Galaxy S24 FE testing is deferred; web results do not establish native behavior.
@@ -50,7 +50,7 @@ The original Progress background moved a fixed contour pattern along a figure ei
 
 - **AC-1** — With normal motion enabled, visit each tab. Each tab displays the approved staggered contour waves by default; switching tabs does not require enabling them again.
 - **AC-2** — In a recording of active Progress with Battery Saver and Reduce Motion off, follow a group of nested contours through a complete expansion and contraction. At least one contour changes shape, the group expands and contracts, and the gap between adjacent contours changes. The previous figure-eight drift is absent.
-- **AC-3** — In a recording covering at least two 12-second loops, neighboring lines bend in a staggered, coordinated sequence and retain their nested order. The loop transitions smoothly, without visible jumps, flicker or abrupt resets.
+- **AC-3** — In a recording covering at least two 60-second loops, neighboring lines bend in a staggered, coordinated sequence and retain their nested order. The loop transitions smoothly, without visible jumps, flicker or abrupt resets.
 - **AC-4** — Compare each tab with the approved visual design at the same viewport size. Contour styling, backdrop fade, layout and GlassCard appearance are preserved; contours remain visible in the intended background area throughout the motion.
 - **AC-5** — With the same content displayed at multiple points in the wave, chart labels, weight values, input text, history entries and tab content remain legible and controls remain distinguishable.
 - **AC-6** — In the 360 × 780 Galaxy S24 FE web preview, interact with the chart, enter and save a weight, and scroll history while the waves move. At least 95% of interactions show visible feedback within 100 ms of input and no scrolling stall exceeds 100 ms. Inputs are neither lost nor duplicated and the saved weight appears once. Native device evidence is deferred and is not implied by a web pass.

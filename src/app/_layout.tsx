@@ -16,6 +16,7 @@ import { GlassBackdropProvider } from '@/components/glass/glass-backdrop';
 import { SyncProvider } from '@/db/sync-provider';
 import { AuthProvider, useAuth } from '@/features/auth/auth-provider';
 import { StartupError } from '@/features/auth/startup-error';
+import { useRestoredAppearance } from '@/lib/appearance';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -55,7 +56,8 @@ export default function RootLayout() {
 /** Keeps the splash screen up until we know who the user is. */
 function AppShell() {
   const auth = useAuth();
-  const ready = auth.status !== 'loading';
+  const appearanceRestored = useRestoredAppearance();
+  const ready = auth.status !== 'loading' && appearanceRestored;
 
   React.useEffect(() => {
     if (ready) SplashScreen.hideAsync();
