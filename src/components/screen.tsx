@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { useRootNavigationState } from 'expo-router';
 import { Keyboard, PanResponder, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -33,6 +32,7 @@ import {
 import { TAB_BAR_HEIGHT } from '@/components/glass/glass-tab-bar';
 import { Icon } from '@/components/icon';
 import { TopoBackdrop } from '@/components/topo/topo-backdrop';
+import { useBackdropVisibility } from '@/components/topo/use-backdrop-visibility';
 import { Text } from '@/components/ui/text';
 import { RubberCardMotion } from '@/components/rubber-card-motion';
 import { useRubberBand } from '@/components/use-rubber-band';
@@ -78,18 +78,7 @@ type ScreenProps = {
  * hides under the floating glass tab bar.
  */
 export function Screen({ title, subtitle, action, backdrop = 'lines', backdropRoute, contentMaxWidth, backdropOpacity = 1, onBack, pinned, collapsibleTitle, children }: ScreenProps) {
-  const navigation = useRootNavigationState();
-  const stack = navigation?.routes.find(route => route.name === '__root')?.state ?? navigation;
-  const tabs = stack?.routes.find(route => route.name === '(tabs)');
-  const tabState = tabs?.state;
-  const selectedTab = tabState?.routes[tabState.index ?? 0]?.name;
-  const topRoute = stack?.routes[stack.index ?? 0]?.name;
-  // The native iOS modal can leave the underlying screen exposed; the
-  // Android/web modal and the weight history screen cover it completely.
-  const tabsExposed = topRoute === '(tabs)' || (topRoute === 'lab' && Platform.OS === 'ios');
-  const routeName = backdropRoute?.replace(/^\//, '');
-  const backdropVisible = backdropOpacity > 0 && (!routeName ||
-    (tabsExposed && selectedTab === routeName) || topRoute === routeName);
+  const backdropVisible = useBackdropVisibility(backdropRoute, backdropOpacity > 0);
   const insets = useSafeAreaInsets();
   const background = useResolveClassNames('bg-background').backgroundColor as string;
   const behindContent = React.useRef<GlassTargetElement>(null);

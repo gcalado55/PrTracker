@@ -14,10 +14,12 @@ import { TAB_BAR_HEIGHT } from '@/components/glass/glass-tab-bar';
 import { Icon } from '@/components/icon';
 import { CompactTitle } from '@/components/screen';
 import { TopoBackdrop } from '@/components/topo/topo-backdrop';
+import { useBackdropVisibility } from '@/components/topo/use-backdrop-visibility';
 import { Text } from '@/components/ui/text';
 
 type ScreenProps = { title: string; subtitle?: string; action?: React.ReactNode; backdrop?: 'lines' | 'faded' | 'none'; onBack?: () => void };
 type PagedScreenProps = Pick<ScreenProps, 'title' | 'subtitle' | 'action' | 'backdrop'> & {
+  backdropRoute?: string;
   /** Enable the elastic edge feedback and surface motion for each page. */
   elastic?: boolean;
   /**
@@ -35,7 +37,8 @@ type PagedScreenProps = Pick<ScreenProps, 'title' | 'subtitle' | 'action' | 'bac
  * Gesture Handler pan, not a paging ScrollView, so a gesture inside a page (the
  * chart's touch) can win over it.
  */
-export function PagedScreen({ title, subtitle, action, backdrop = 'lines', pages, elastic = false }: PagedScreenProps) {
+export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backdropRoute, pages, elastic = false }: PagedScreenProps) {
+  const backdropVisible = useBackdropVisibility(backdropRoute);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   // The floating tab bar's top edge, from the bottom of the screen (see glass-tab-bar.tsx).
@@ -85,7 +88,7 @@ export function PagedScreen({ title, subtitle, action, backdrop = 'lines', pages
   return (
     <GlassScreen className="bg-background">
       <GlassTarget ref={behindContent} pointerEvents="none" className="bg-background" style={StyleSheet.absoluteFill}>
-        {backdrop !== 'none' ? <TopoBackdrop fade={backdrop === 'faded'} /> : null}
+        {backdrop !== 'none' ? <TopoBackdrop fade={backdrop === 'faded'} visible={backdropVisible} /> : null}
       </GlassTarget>
       <InScreenGlassTargetProvider value={behindContent}>
         <GestureDetector gesture={swipe}>

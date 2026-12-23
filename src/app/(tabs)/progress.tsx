@@ -21,6 +21,7 @@ export default function ProgressScreen() {
       title="Progress"
       subtitle="Body weight and personal records."
       backdrop="faded"
+      backdropRoute="progress"
       elastic
       pages={[
         {
