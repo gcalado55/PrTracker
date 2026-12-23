@@ -6,7 +6,7 @@ import { CaretRightIcon } from 'phosphor-react-native/src/icons/CaretRight';
 import { ChartLineUpIcon } from 'phosphor-react-native/src/icons/ChartLineUp';
 import { CheckIcon } from 'phosphor-react-native/src/icons/Check';
 import { ClipboardIcon } from 'phosphor-react-native/src/icons/Clipboard';
-import { ClockIcon } from 'phosphor-react-native/src/icons/Clock';
+import { ClockCounterClockwiseIcon } from 'phosphor-react-native/src/icons/ClockCounterClockwise';
 import { CloudArrowUpIcon } from 'phosphor-react-native/src/icons/CloudArrowUp';
 import { CloudCheckIcon } from 'phosphor-react-native/src/icons/CloudCheck';
 import { CloudSlashIcon } from 'phosphor-react-native/src/icons/CloudSlash';
@@ -35,9 +35,10 @@ import { useCSSVariable } from 'uniwind';
  * Imported per icon (not from the package index) to keep the bundle small.
  */
 export const ICONS = {
-  today: BarbellIcon,
+  today: CalendarBlankIcon,
   plans: ClipboardIcon,
-  history: ClockIcon,
+  history: ClockCounterClockwiseIcon,
+  exercises: BarbellIcon,
   progress: ChartLineUpIcon,
   profile: UserIcon,
   timer: TimerIcon,

@@ -13,7 +13,7 @@ import { Glass } from './glass';
 const TAB_ICONS: Record<string, IconName> = {
   index: 'today',
   plans: 'plans',
-  history: 'history',
+  exercises: 'exercises',
   progress: 'progress',
   profile: 'profile',
 };

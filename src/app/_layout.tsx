@@ -72,6 +72,7 @@ function AppShell() {
       <GlassBackdropProvider>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="history" />
           <Stack.Screen name="weigh-ins" />
           <Stack.Screen name="lab" options={{ presentation: 'modal' }} />
         </Stack>
