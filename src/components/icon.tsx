@@ -1,4 +1,5 @@
 import type { IconProps as PhosphorIconProps, IconWeight } from 'phosphor-react-native';
+import * as React from 'react';
 import { BarbellIcon } from 'phosphor-react-native/src/icons/Barbell';
 import { CalendarBlankIcon } from 'phosphor-react-native/src/icons/CalendarBlank';
 import { CaretLeftIcon } from 'phosphor-react-native/src/icons/CaretLeft';
@@ -70,7 +71,10 @@ export type IconName = keyof typeof ICONS;
 
 /** Theme color tokens an icon can use (from src/global.css). */
 /** 'primary' is the lime fill colour: on white it is too pale for an icon, so use 'primary-text' for lime icons. */
-type IconColor = 'foreground' | 'muted-foreground' | 'primary' | 'primary-text' | 'primary-foreground' | 'pr' | 'destructive';
+export type IconColor = 'foreground' | 'muted-foreground' | 'primary' | 'primary-text' | 'primary-foreground' | 'pr' | 'destructive' | 'destructive-foreground';
+
+/** Buttons supply their foreground token to icons without an explicit color. */
+export const IconColorContext = React.createContext<IconColor>('foreground');
 
 export type IconProps = Omit<PhosphorIconProps, 'color' | 'weight'> & {
   name: IconName;
@@ -80,8 +84,9 @@ export type IconProps = Omit<PhosphorIconProps, 'color' | 'weight'> & {
   weight?: IconWeight;
 };
 
-export function Icon({ name, color = 'foreground', weight = 'regular', size = 24, ...rest }: IconProps) {
+export function Icon({ name, color, weight = 'regular', size = 24, ...rest }: IconProps) {
+  const contextColor = React.useContext(IconColorContext);
   const Component = ICONS[name];
-  const resolved = useCSSVariable(`--color-${color}`);
+  const resolved = useCSSVariable(`--color-${color ?? contextColor}`);
   return <Component size={size} weight={weight} color={typeof resolved === 'string' ? resolved : undefined} {...rest} />;
 }

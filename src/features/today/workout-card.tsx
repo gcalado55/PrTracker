@@ -42,7 +42,7 @@ export function UpcomingCard({ workout, visible }: { workout: Preview; visible: 
   return <GlassCard className="gap-0 py-0">
     <Pressable accessibilityRole="button" accessibilityLabel={`${workout.name}, ${workout.date?.toLocaleString() ?? 'date unavailable'}`} accessibilityState={{ expanded }} aria-expanded={expanded} onPress={() => setExpanded(value => !value)} className="min-h-10 flex-row items-center justify-between gap-3 px-5 py-4">
       <View className="flex-1"><Text className="font-semibold">{workout.name}</Text><Text className="text-sm text-muted-foreground">{workout.source === 'session' ? 'Recorded session · ' : ''}{workout.date?.toLocaleString() ?? 'Date unavailable'}</Text></View>
-      <Text>{expanded ? '−' : '+'}</Text>
+      <Icon name="next" size={18} color="muted-foreground" style={{ transform: [{ rotate: expanded ? '90deg' : '0deg' }] }} />
     </Pressable>
     {expanded ? <Animated.View style={style} className="gap-3 px-5 pb-5"><WorkoutDetails workout={workout} /><UnavailableEntry label={`Start ${workout.name}`} /></Animated.View> : null}
   </GlassCard>;

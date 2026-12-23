@@ -11,7 +11,7 @@ export default function TodayScreen() {
     <Screen title="Today" backdropRoute="index" backdrop="faded" collapsibleTitle subtitle="Start a workout or pick today's plan."
       action={
         <Button variant="ghost" size="sm" accessibilityLabel="Open workout history" onPress={() => router.push('/history')}>
-          <Icon name="history" size={18} color="muted-foreground" />
+          <Icon name="history" size={18} />
           <Text>History</Text>
         </Button>
       }>

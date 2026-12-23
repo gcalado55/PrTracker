@@ -84,7 +84,7 @@ export function GoalSection({
             Set a goal weight to see how far you have left and when you could get there.
           </Text>
           <Button testID="goal-set" variant="outline" size="sm" disabled={!canChange} onPress={() => setEditing(true)}>
-            <Icon name="add" size={16} color="foreground" />
+            <Icon name="add" size={18} />
             <Text>Set goal</Text>
           </Button>
         </View>

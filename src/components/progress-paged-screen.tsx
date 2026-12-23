@@ -8,10 +8,9 @@ import { useResolveClassNames } from 'uniwind';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { ElasticScrollPage } from '@/components/elastic-scroll-page';
-import { Glass } from '@/components/glass/glass';
+import { GlassBackButton } from '@/components/glass/glass-back-button';
 import { GlassScreen, GlassTarget, type GlassTargetElement, type GlassTargetRef, InScreenGlassTargetProvider } from '@/components/glass/glass-backdrop';
 import { TAB_BAR_HEIGHT } from '@/components/glass/glass-tab-bar';
-import { Icon } from '@/components/icon';
 import { CompactTitle } from '@/components/screen';
 import { TopoBackdrop } from '@/components/topo/topo-backdrop';
 import { useBackdropVisibility } from '@/components/topo/use-backdrop-visibility';
@@ -180,17 +179,7 @@ function ScreenHeader({
   return (
     <>
       {onBack ? (
-        <Pressable
-          testID="screen-back"
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          hitSlop={8}
-          className="self-start">
-          <Glass radius={20} interactive blurTarget={blurTarget} style={styles.back}>
-            <Icon name="back" size={20} color="foreground" />
-          </Glass>
-        </Pressable>
+        <GlassBackButton onPress={onBack} blurTarget={blurTarget} />
       ) : null}
       <View className="flex-row items-end justify-between gap-3">
         <View className="flex-1">
@@ -249,5 +238,4 @@ function BottomFade({ bottom, height }: { bottom: number; height: number }) {
 
 const styles = StyleSheet.create({
   statusBarFade: { position: 'absolute', top: 0, left: 0, right: 0 },
-  back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
 });

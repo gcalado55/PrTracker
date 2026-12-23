@@ -95,7 +95,7 @@ export function WeightCard({ weighIns, unit, onLog }: Props) {
               size="sm"
               onPress={() => router.push('/weigh-ins')}
               accessibilityLabel="See every weigh-in">
-              <Icon name="list" size={16} color="foreground" />
+              <Icon name="list" size={18} />
               <Text>Weigh-ins</Text>
             </Button>
           </View>
@@ -138,7 +138,7 @@ export function WeightCard({ weighIns, unit, onLog }: Props) {
             </View>
             <Button testID="weight-log" size="icon" className="h-11 w-11" onPress={log} disabled={saving || !text.trim()}
               accessibilityLabel="Save weigh-in" accessibilityState={{ busy: saving }}>
-              {saving ? <ActivityIndicator size="small" /> : <Icon name="done" size={22} weight="bold" color="primary-foreground" />}
+              {saving ? <ActivityIndicator size="small" /> : <Icon name="done" size={20} weight="bold" />}
             </Button>
           </View>
           {error ? (

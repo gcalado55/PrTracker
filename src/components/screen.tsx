@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Keyboard, PanResponder, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Keyboard, PanResponder, Platform, StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useResolveClassNames } from 'uniwind';
@@ -21,7 +21,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Glass } from '@/components/glass/glass';
+import { GlassBackButton } from '@/components/glass/glass-back-button';
 import {
   GlassScreen,
   GlassTarget,
@@ -30,7 +30,6 @@ import {
   InScreenGlassTargetProvider,
 } from '@/components/glass/glass-backdrop';
 import { TAB_BAR_HEIGHT } from '@/components/glass/glass-tab-bar';
-import { Icon } from '@/components/icon';
 import { TopoBackdrop } from '@/components/topo/topo-backdrop';
 import { useBackdropVisibility } from '@/components/topo/use-backdrop-visibility';
 import { Text } from '@/components/ui/text';
@@ -185,7 +184,6 @@ export function Screen({ title, subtitle, action, backdrop = 'lines', backdropRo
     </GlassScreen>
   );
 }
-
 function RubberGesture({ gesture, enabled, children }: {
   gesture: ReturnType<typeof useRubberBand>['gestures']['pan' | 'native'];
   enabled: boolean;
@@ -342,19 +340,7 @@ function ScreenHeader({
 }: Pick<ScreenProps, 'title' | 'subtitle' | 'action' | 'onBack'> & { blurTarget: GlassTargetRef }) {
   return (
     <>
-      {onBack ? (
-        <Pressable
-          testID="screen-back"
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          hitSlop={8}
-          className="self-start">
-          <Glass radius={20} interactive blurTarget={blurTarget} style={styles.back}>
-            <Icon name="back" size={20} color="foreground" />
-          </Glass>
-        </Pressable>
-      ) : null}
+      {onBack ? <GlassBackButton onPress={onBack} blurTarget={blurTarget} /> : null}
       <View className="flex-row items-end justify-between gap-3">
         <View className="flex-1">
           <Text className="font-bold text-[34px] leading-[40px] tracking-tight">{title}</Text>
@@ -365,7 +351,3 @@ function ScreenHeader({
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-});

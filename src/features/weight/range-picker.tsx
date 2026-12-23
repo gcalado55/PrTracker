@@ -123,12 +123,12 @@ function RangeCalendar({ value, onConfirm }: { value: Window; onConfirm: (window
               key={p.label}
               testID="range-preset"
               size="sm"
-              variant={active ? 'default' : 'secondary'}
-              className="h-8 flex-1 px-0"
+              variant="secondary"
+              className={cn('h-10 flex-1 px-0', active && 'bg-accent')}
               onPress={() => preset(w)}
               accessibilityLabel={p.a11y}
               accessibilityState={{ selected: active }}>
-              <Text className={cn('text-xs', active && 'font-semibold')}>{p.label}</Text>
+              <Text className={cn('text-xs', active && 'font-semibold text-accent-foreground')}>{p.label}</Text>
             </Button>
           );
         })}
