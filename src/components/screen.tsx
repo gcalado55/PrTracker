@@ -205,7 +205,7 @@ function RubberGesture({ gesture, enabled, children }: {
   return enabled ? <GestureDetector gesture={gesture}>{children}</GestureDetector> : children;
 }
 
-function CompactTitle({ title, offset, top }: { title: string; offset: SharedValue<number>; top: number }) {
+export function CompactTitle({ title, offset, top }: { title: string; offset: SharedValue<number>; top: number }) {
   const fadeId = 'title-fade-' + React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const background = useResolveClassNames('bg-background').backgroundColor as string;
   const reduced = useReducedMotion();

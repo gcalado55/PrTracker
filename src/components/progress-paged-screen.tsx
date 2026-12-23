@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Keyboard, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Keyboard, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { clamp, Easing, type SharedValue, useAnimatedStyle, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,6 +12,7 @@ import { Glass } from '@/components/glass/glass';
 import { GlassScreen, GlassTarget, type GlassTargetElement, type GlassTargetRef, InScreenGlassTargetProvider } from '@/components/glass/glass-backdrop';
 import { TAB_BAR_HEIGHT } from '@/components/glass/glass-tab-bar';
 import { Icon } from '@/components/icon';
+import { CompactTitle } from '@/components/screen';
 import { TopoBackdrop } from '@/components/topo/topo-backdrop';
 import { Text } from '@/components/ui/text';
 
@@ -27,8 +28,8 @@ type PagedScreenProps = Pick<ScreenProps, 'title' | 'subtitle' | 'action' | 'bac
 };
 
 /**
- * A tab screen split into pages: the title stays put, each page scrolls on its
- * own below it, and a row of thin lines (one per page, no text) sits just above
+ * A tab screen split into pages: each page scrolls independently, with a compact
+ * title on scroll. A row of thin lines (one per page, no text) sits just above
  * the tab bar. Swipe sideways or tap a line to change page; the lines turn
  * lime as the page slides in. The swipe is a
  * Gesture Handler pan, not a paging ScrollView, so a gesture inside a page (the
@@ -40,6 +41,9 @@ export function PagedScreen({ title, subtitle, action, backdrop = 'lines', pages
   // The floating tab bar's top edge, from the bottom of the screen (see glass-tab-bar.tsx).
   const tabBarTop = Math.max(insets.bottom, 12) + TAB_BAR_HEIGHT;
   const behindContent = React.useRef<GlassTargetElement>(null);
+  const headerOffset = useSharedValue(0);
+  const background = useResolveClassNames('bg-background').backgroundColor as string;
+  const header = <ScreenHeader title={title} subtitle={subtitle} action={action} blurTarget={behindContent} />;
   const [index, setIndex] = React.useState(0);
   // How far the row of pages has moved left: 0 on the first page, width on the second…
   const offset = useSharedValue(0);
@@ -84,34 +88,15 @@ export function PagedScreen({ title, subtitle, action, backdrop = 'lines', pages
         {backdrop !== 'none' ? <TopoBackdrop fade={backdrop === 'faded'} /> : null}
       </GlassTarget>
       <InScreenGlassTargetProvider value={behindContent}>
-        <View style={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 16 }}>
-          <ScreenHeader title={title} subtitle={subtitle} action={action} blurTarget={behindContent} />
-        </View>
         <GestureDetector gesture={swipe}>
           <View testID="pager" style={{ flex: 1, overflow: 'hidden' }}>
             <Animated.View style={[{ flex: 1, flexDirection: 'row', width: width * pages.length }, row]}>
-              {pages.map((p, i) => elastic ? (
-                <ElasticScrollPage key={p.key} width={width} active={i === index} bottomPadding={tabBarTop + PAGE_LINES_SPACE + 16}>
+              {pages.map((p, i) => (
+                <ElasticScrollPage key={p.key} width={width} active={i === index} elastic={elastic}
+                  header={header} headerOffset={headerOffset} topPadding={insets.top + 12 - (Platform.OS === 'web' ? 8 : 0)}
+                  bottomPadding={tabBarTop + PAGE_LINES_SPACE + 16}>
                   {p.content}
                 </ElasticScrollPage>
-              ) : (
-                <ScrollView
-                  key={p.key}
-                  style={{ width }}
-                  // Off-screen pages are hidden from screen readers.
-                  importantForAccessibility={i === index ? 'auto' : 'no-hide-descendants'}
-                  accessibilityElementsHidden={i !== index}
-                  keyboardShouldPersistTaps="handled"
-                  keyboardDismissMode="on-drag"
-                  contentContainerStyle={{
-                    paddingTop: 4,
-                    // Room for the tab bar and the page lines above it.
-                    paddingBottom: tabBarTop + PAGE_LINES_SPACE + 16,
-                    paddingHorizontal: 20,
-                    gap: 16,
-                  }}>
-                  {p.content}
-                </ScrollView>
               ))}
             </Animated.View>
           </View>
@@ -129,6 +114,10 @@ export function PagedScreen({ title, subtitle, action, backdrop = 'lines', pages
         </View>
       </InScreenGlassTargetProvider>
       <StatusBarFade height={insets.top} />
+      <CompactTitle title={title} offset={headerOffset} top={insets.top} />
+      {Platform.OS === 'web' ? (
+        <View pointerEvents="none" aria-hidden style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 8, backgroundColor: background, zIndex: 11 }} />
+      ) : null}
     </GlassScreen>
   );
 }
