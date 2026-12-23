@@ -34,6 +34,7 @@ export function UnitsCard() {
   return (
     <ProfileSection
       testID="units-card"
+      icon="weight"
       title="Units"
       description={canChange ? 'For body weight and lifts.' : 'Available once your profile has synced to this phone.'}>
         <View className="flex-row flex-wrap gap-2">

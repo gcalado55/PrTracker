@@ -3,33 +3,39 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
 
-import { Icon } from '@/components/icon';
-import { GlassCard } from '@/components/glass/glass-card';
+import { Icon, type IconName } from '@/components/icon';
+import { useRubberCardMotion } from '@/components/rubber-card-motion';
 import { Text } from '@/components/ui/text';
 import { useProfileReducedMotion } from './profile-motion';
 
-/** Shared, quiet surface for the settings on Profile. */
+/** Open settings section aligned with the screen title. */
 export function ProfileSection({
   title,
+  icon,
   description,
   children,
   testID,
   titleTestID,
 }: {
   title: string;
+  icon: IconName;
   description?: string;
   children?: React.ReactNode;
   testID?: string;
   titleTestID?: string;
 }) {
+  const motion = useRubberCardMotion();
   return (
-    <GlassCard testID={testID} className="gap-3 px-4 py-4">
+    <Animated.View testID={testID} onLayout={motion.onLayout} style={motion.style} className="gap-3 py-2">
       <View className="gap-1">
+        <View className="flex-row items-center gap-2">
+          <Icon name={icon} size={20} color="muted-foreground" />
           <Text testID={titleTestID} role="heading" aria-level={3} className="text-base font-semibold">{title}</Text>
-          {description ? <Text className="text-muted-foreground text-sm">{description}</Text> : null}
+        </View>
+        {description ? <Text className="text-muted-foreground text-sm">{description}</Text> : null}
       </View>
       {children}
-    </GlassCard>
+    </Animated.View>
   );
 }
 
@@ -73,14 +79,14 @@ export function ProfileChoice({
       accessibilityState={{ checked: selected, disabled }}
       disabled={disabled}
       onPress={onPress}
-      className={`min-h-12 flex-1 items-center justify-center rounded-lg border px-2 ${selected ? 'border-primary-text bg-accent' : 'border-border bg-background'} ${disabled ? 'opacity-60' : 'active:bg-muted'}`}>
+      className={`min-h-12 flex-1 items-center justify-center rounded-lg px-2 ${selected ? 'bg-accent' : 'bg-foreground/5'} ${disabled ? 'opacity-60' : 'active:bg-muted'}`}>
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 8, borderWidth: 1, borderColor: typeof accent === 'string' ? accent : undefined }, ring]} />
       <Text className={selected ? 'text-sm font-semibold text-accent-foreground' : 'text-sm text-muted-foreground'}>{label}</Text>
     </Pressable>
   );
 }
 
-/** Expand details within the same glass surface. */
+/** Expand details within the section. */
 export function ProfileDisclosure({ label, children }: { label: string; children: React.ReactNode }) {
   const [expanded, setExpanded] = React.useState(false);
   const reduced = useProfileReducedMotion();

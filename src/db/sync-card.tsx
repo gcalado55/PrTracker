@@ -2,6 +2,7 @@ import { toCompilableQuery } from '@powersync/drizzle-driver';
 import { useQuery, useStatus } from '@powersync/react';
 import { count, eq, isNull } from 'drizzle-orm';
 import * as React from 'react';
+import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { useSession } from '@/features/auth/auth-provider';
 import { ProfileDisclosure, ProfileSection } from '@/features/profile/profile-section';
@@ -61,7 +62,11 @@ export function SyncCard() {
   }
 
   return (
-    <ProfileSection testID="sync-card" titleTestID="sync-title" title={title} description={description}>
+    <ProfileSection testID="sync-card" icon={POWERSYNC_URL && status.connected ? 'synced' : 'sync-off'} title="Sync">
+      <View className="gap-1">
+        <Text testID="sync-title" className="text-xl font-semibold">{title}</Text>
+        <Text className="text-muted-foreground text-sm">{description}</Text>
+      </View>
       {__DEV__ ? <SyncDevTools /> : null}
     </ProfileSection>
   );

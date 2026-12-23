@@ -43,7 +43,7 @@ function useKeyboardInset() {
       Keyboard.addListener(hide, (e) => move(0, e)),
     ];
     // A dialog opened with the keyboard already up (autoFocus) starts lifted.
-    const metrics = Keyboard.metrics();
+    const metrics = Keyboard.metrics?.();
     if (metrics) inset.value = metrics.height;
     return () => subs.forEach((s) => s.remove());
   }, [inset]);

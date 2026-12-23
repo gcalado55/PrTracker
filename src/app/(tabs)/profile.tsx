@@ -6,7 +6,7 @@ import { Screen } from '@/components/screen';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { SyncCard } from '@/db/sync-card';
-import { AccountCard } from '@/features/auth/account-card';
+import { AccountActions, AccountCard } from '@/features/auth/account-card';
 import { ProfileMotionProvider } from '@/features/profile/profile-motion';
 import { ProfileChoice, ProfileSection } from '@/features/profile/profile-section';
 import { UnitsCard } from '@/features/weight/units-card';
@@ -19,12 +19,12 @@ export default function ProfileScreen() {
 
   return (
     <ProfileMotionProvider>
-      <Screen title="Profile" backdropRoute="profile" collapsibleTitle subtitle="Account and app settings." contentMaxWidth={600}>
+      <Screen title="Profile" backdropRoute="profile" backdrop="faded" collapsibleTitle subtitle="Account and app settings." contentMaxWidth={600}>
         <AccountCard />
         <SyncCard />
         <UnitsCard />
 
-        <ProfileSection title="Appearance" description="Choose a theme or follow your phone.">
+        <ProfileSection icon="appearance" title="Appearance" description="Choose a theme or follow your phone.">
           <View className="flex-row flex-wrap gap-2">
             {THEMES.map((t) => (
               <ProfileChoice
@@ -36,6 +36,8 @@ export default function ProfileScreen() {
             ))}
           </View>
         </ProfileSection>
+
+        <AccountActions />
 
         {__DEV__ ? (
           <Link href="/lab" asChild>

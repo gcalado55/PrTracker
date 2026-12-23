@@ -1,5 +1,7 @@
 # Style guide: building a screen in the PrTracker style
 
+Use the open layout from Progress and Today across the app. Group information with typography and spacing, and reserve glass for distinct interactive surfaces.
+
 This is the practical guide for adding a feature. Read it before you build any UI.
 - **Why** the app looks this way: [brand.md](brand.md).
 - **Exact token values:** [design-tokens.md](design-tokens.md).
@@ -55,56 +57,32 @@ This is the practical guide for adding a feature. Read it before you build any U
 | Colours, font, radius | `src/global.css` (tokens) |
 
 ## A new screen
-Every tab screen uses `<Screen>`. It provides:
-- the large title and subtitle
-- scrolling
-- the page padding (20 px)
-- a 16 px gap between cards
-- room for the floating tab bar
-- the hookup that lets the glass tab bar blur the screen on Android
+
+Use `<Screen>` for the title, subtitle, topographic backdrop, scrolling, 20 px page padding, tab bar clearance and Android glass target. Use `collapsibleTitle` for the centered title on scroll. Use `backdrop="faded"` for dense data and `backdropOpacity` when lines compete with content.
+
+### Open sections
+
+Progress places Body weight, Goal and This week directly on the background. Follow that hierarchy for informational sections.
+
+- Align headings and content with the screen title. Use a muted 20 px icon and a concise heading where helpful.
+- Lead with the most important value or workout. Place supporting details immediately below it.
+- Separate sections with spacing. Use a hairline when adjacent rows need separation.
+- Use small translucent stat tiles for side-by-side comparisons.
+- Keep the next action clear. Use a restrained lime accent for the selected day or important action.
+- Reserve clear glass for distinct interactive surfaces, such as expandable upcoming workouts.
 
 ```tsx
-// src/app/(tabs)/plans.tsx
-import { Screen } from '@/components/screen';
-import { PlanList } from '@/features/plans/plan-list';
-import { NewPlanButton } from '@/features/plans/new-plan-button'; // illustrative: the Plans feature doesn't exist yet
-
-export default function PlansScreen() {
-  return (
-    <Screen title="Plans" subtitle="Your programs and this week's sessions." action={<NewPlanButton />}>
-      <PlanList />
-    </Screen>
-  );
-}
+<View className="gap-3">
+  <View className="flex-row items-center gap-2">
+    <Icon name="today" size={20} color="muted-foreground" />
+    <Text className="font-semibold text-base">Today's workout</Text>
+  </View>
+  <Text className="font-bold text-2xl">Upper body</Text>
+  <Text className="text-muted-foreground text-sm">Workout details</Text>
+</View>
 ```
 
-The screen body is a stack of **glass cards** (`<GlassCard>`). One card holds one topic (Body weight, History, Units). Copy this layout:
-
-```tsx
-// src/features/plans/plan-list.tsx
-import { View } from 'react-native';
-import { Icon } from '@/components/icon';
-import { GlassCard } from '@/components/glass/glass-card';
-import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Text } from '@/components/ui/text';
-
-export function PlanList() {
-  return (
-    <GlassCard testID="plan-list">
-      <CardHeader>
-        <View className="flex-row items-center gap-2">
-          <Icon name="plans" size={20} color="muted-foreground" />
-          <CardTitle>This week</CardTitle>
-        </View>
-        <CardDescription>3 sessions planned.</CardDescription>
-      </CardHeader>
-      <CardContent className="gap-4">{/* rows, stats, buttons */}</CardContent>
-    </GlassCard>
-  );
-}
-```
-
-Give every card, row and button that a test might tap a `testID`.
+Use `<GlassCard variant="none">` with `CardHeader` and `CardContent` for aligned sections that follow Progress. Plain views may also be used for compact sections. Preserve the shared rubber-band response.
 
 ## Colour: which class for which job
 | Job | Class | Notes |
@@ -167,63 +145,40 @@ Use `<Icon>` from `@/components/icon`. Don't import Phosphor directly.
 - **A new icon:** add it to `ICONS` in `src/components/icon.tsx` **and** to the icon table in [design-tokens.md](design-tokens.md). Give it a name that says what it means (`timer`), not what it shows (`clock`).
 
 ## Patterns to copy
-These already exist in `src/features/weight/`; reuse their shape.
 
-**Stat tile** (`weight-card.tsx`)
-```tsx
-<View className="bg-foreground/5 flex-1 rounded-lg px-3 py-2">
-  <Text className="text-muted-foreground text-xs">7-day average</Text>
-  <Text className="font-semibold text-base">82.1 kg</Text>
-</View>
-```
+**Progress** (`src/app/(tabs)/progress.tsx`, `src/features/weight/`)
+- Open Body weight, Goal and This week sections share the screen's left alignment.
+- The latest value is large. Supporting averages use small translucent tiles.
+- Log and Trend keep their own scroll positions and share the compact title behavior.
+- A familiar inline save uses a check icon with an accessible label. Named destinations retain text and a useful icon.
 
-**Input and action on one line** (`weight-card.tsx`)
-- the input is `h-11`
-- the button is `h-11 px-5`, with a short text label and an icon only when useful
-- an inline error goes underneath in `text-destructive text-sm`
+**Today** (`src/features/today/`)
+- Present the selected workout first in an open section. Keep the day selector compact and use a small lime accent for selection.
+- Present plans and consistency as open sections. Use glass for expandable upcoming workouts.
+- Retain loading, error, unavailable and empty states. Keep unavailable actions visibly disabled.
 
-**List in a card** (`weigh-in-list.tsx`)
-- rows are `flex-row items-center gap-3 py-2`
-- rows are split by `<Separator />`
-- row actions are small ghost icon buttons in `muted-foreground`
+**Profile** (`src/features/profile/`)
+- Use open sections for Account, Sync, Units and Appearance. Pair muted icons with section headings and keep descriptions close to their controls.
+- Use compact, translucent choices with a clear selected state. Keep destructive actions separate from routine settings and preserve their confirmation dialogs.
+- Retain the selection pulse, expandable details and reduced-motion behavior.
 
-**Delete** (`weigh-in-list.tsx`)
-- the Trash icon opens an `AlertDialog`
-- the dialog title is a question ("Delete this weigh-in?")
-- the description says exactly what will be deleted
-- the confirm button is `variant="destructive"`
+**Lists and deletion**
+- Separate compact rows with `<Separator />`. Use a muted icon for a row action.
+- Confirm deletion with an `AlertDialog` that names the item and uses a destructive confirm button.
 
-**Option picker** (`units-card.tsx`, Profile → Appearance)
-- a row of `size="sm"` buttons
-- the chosen option is `default` (lime) and the others are `secondary`
+**Dates and success**
+- Format dates through the feature's shared formatters.
+- After a successful save, clear the input, dismiss the keyboard and use the existing native success haptic.
 
-**Pinned card** (`src/app/(tabs)/progress.tsx`)
-- when a screen has one main card and a long list, pass the card as `<Screen pinned={…}>`
-- the title and the card stay put, and the children scroll below them, cut off cleanly under the card
-- dragging up or down on the pinned part scrolls the list too, with the same momentum as a flick; taps on its buttons and input still work, and the drag only takes over once the finger clearly moves vertically
-- Progress pins its body weight summary as `variant="none"` (no glass), so the fixed part reads as part of the header
-- keep the pinned part short (one card), so the list still gets most of a small phone's screen
+**Pushed screens**
+- Use `<Screen onBack={…}>` for a round glass back button and register the route in the root stack.
 
-**Dates:** a summary says how long ago ("Yesterday, 08:12", "3 days ago", `formatAgo`); rows in a list show the date ("Wed, 16 Dec", `formatDate`). Both are in `src/features/weight/format.ts`.
+**Charts**
+- Use the faded backdrop, muted grid lines and labels, and a clear value summary.
+- A chart can use lime for the data line and goal marker. Touch and drag to inspect a point; release to clear it.
 
-**Pushed screen** (`src/app/weight-history.tsx`)
-- a screen opened on top of the tabs still uses `<Screen>`, and passes `onBack`
-- that gives it a round glass back button above the title, and drops the space kept for the tab bar
-- register it in the root `Stack` in `src/app/_layout.tsx`, so it slides in and the iOS edge swipe goes back
-- open it from a card with an `outline` `size="sm"` button and a clear label ("Trend")
-
-**Chart** (`weight-chart.tsx`)
-- drawn with `react-native-svg`, inside a `<GlassCard>`, on a screen with `backdrop="faded"`
-- the line is `foreground`, with a soft fill of the same colour fading to nothing below it. No lime: the screen's one lime element is the chosen option
-- grid lines are `foreground/10`, axis text is `muted-foreground` at 11 px
-- touch and drag to read a point; the value shows above the chart in the big-number style. Letting go clears it
-
-**Empty state:** one muted sentence inside the card. It says what's missing and what to do next. No illustration.
-> No weigh-ins yet. Log one below; it's saved on your phone right away, even offline.
-
-**Success:** after a save, use `Haptics.notificationAsync(Success)` (skip it on web), clear the input and close the keyboard. No toast.
-
-**Completed set row:** `bg-accent`, with the done button filled lime (`bg-primary`) and an ink check. A set that isn't done yet has a `bg-muted` button with a muted check. The Design Lab → Set grid shows it.
+**Empty states**
+- Use a short muted sentence explaining what is missing and the next available action.
 
 ## Background: topographic lines
 - **Built in:** `<Screen>` draws it (`src/components/topo/topo-backdrop.tsx`), so every screen gets it without extra work.
@@ -236,20 +191,20 @@ These already exist in `src/features/weight/`; reuse their shape.
 - **Don't** add your own background images, gradients or patterns to a screen.
 
 ## Glass
-- **Where glass goes:** floating chrome (the tab bar, and later sheets and floating headers) uses `<Glass>` from `@/components/glass/glass`, and every card uses `<GlassCard>`.
-- **Every card is glass:** use `<GlassCard>` (`src/components/glass/glass-card.tsx`), a `<Card>` made of clear glass, never a plain `<Card>` on a screen. Same layout as `<Card>`, so `CardHeader` / `CardContent` go inside unchanged.
-  - **Clear, not frosted:** Apple's glass has no opacity value, only `regular` (frosted) and `clear` (see-through). Cards use `clear`; the tab bar uses `regular`.
-  - **Controls on glass go translucent by themselves:** inside a `<GlassCard>`, outline and secondary buttons and inputs switch to `bg-foreground/5` with a `border-foreground/10` edge (`src/components/glass/on-glass.ts`). Lime and destructive buttons stay solid. Your own tiles use `bg-foreground/5`, not `bg-muted`.
-  - **Light mode:** `<GlassCard>` adds a hairline outline and a soft shadow, because glass over a white page has almost no edge. Dark mode shows the glass's own edge.
-  - **The one exception: a screen's main summary** can drop the container with `<GlassCard variant="none">`. Progress → Body weight does this: the big number, tiles and log form sit straight on the topo lines, lined up with the title. Its controls stay translucent, and it still uses `CardHeader` / `CardContent`. Use it for at most one block per screen, at the top; everything below stays glass.
-  - **Outside a `<Screen>`** (the Design Lab, dialogs) it falls back to a solid `<Card>`.
-- **Glass inside a screen** (like `<GlassCard>`) blurs the layer behind the content on Android: the background and topo lines, which `<Screen>` provides via `useInScreenGlassTarget()`. Outside a `<Screen>`, `<GlassCard>` falls back to a solid `<Card>`.
-- **The Android rule:** a `<Glass>` must never sit inside the view it blurs. Glass inside a screen needs its own `<GlassTarget>` beside it. See the comment in `src/components/glass/glass-backdrop.tsx` and the Design Lab glass samples.
+
+- Use `<Glass>` for floating chrome such as the tab bar and back buttons.
+- Use `<GlassCard>` for distinct interactive surfaces such as expandable workout cards. Clear glass keeps the topo visible.
+- Use `variant="none"` for open sections, following Progress. Keep headings aligned with the screen title.
+- Controls on glass use translucent fills and subtle edges. Use `bg-foreground/5` for small stat tiles.
+- On Android, glass must blur the screen's separate `GlassTarget`. Keep the existing screen provider and shared components.
+- Preserve light-mode contrast and the existing dark-mode glass treatment.
 
 ## Motion
-- **Keep it short and useful:** pressed states, a haptic on success, and the gentle waves of the topo lines.
-- **No** bouncing, confetti or looping attention-grabbers. The one planned exception is a PR celebration.
-- **Reduce Motion:** follow the system setting. Anything that loops must stop when it's on.
+
+- Preserve shared rubber-band scrolling and restrained surface delay.
+- Use the compact centered title transition on scroll and retain topographic wave motion.
+- Animate expansion and page changes briefly. Respect Reduce Motion and avoid repeated attention-grabbing effects.
+- Retain pressed feedback and native success haptics where applicable.
 
 ## Words
 - **Short and plain.** Buttons are verbs: "Log", "Start workout", "Save".

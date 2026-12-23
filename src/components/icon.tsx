@@ -17,6 +17,7 @@ import { PaperPlaneTiltIcon } from 'phosphor-react-native/src/icons/PaperPlaneTi
 import { PlusIcon } from 'phosphor-react-native/src/icons/Plus';
 import { PlayIcon } from 'phosphor-react-native/src/icons/Play';
 import { ScalesIcon } from 'phosphor-react-native/src/icons/Scales';
+import { SunIcon } from 'phosphor-react-native/src/icons/Sun';
 import { TimerIcon } from 'phosphor-react-native/src/icons/Timer';
 import { TargetIcon } from 'phosphor-react-native/src/icons/Target';
 import { TrashIcon } from 'phosphor-react-native/src/icons/Trash';
@@ -57,6 +58,7 @@ export const ICONS = {
   goal: TargetIcon,
   streak: FlameIcon,
   pending: HourglassMediumIcon,
+  appearance: SunIcon,
   offline: WifiSlashIcon,
   synced: CloudCheckIcon,
   syncing: CloudArrowUpIcon,
