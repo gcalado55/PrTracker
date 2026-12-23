@@ -1,5 +1,7 @@
 import { PowerSyncDatabase } from '@powersync/web';
 
+import { LOCAL_PREVIEW } from '@/lib/preview';
+
 import { syncLogger } from './logger';
 import { AppSchema } from './schema';
 
@@ -19,6 +21,6 @@ const WORKER = '/@powersync/worker.js';
 export const powersync = new PowerSyncDatabase({
   schema: AppSchema,
   logger: syncLogger,
-  database: { dbFilename: 'prtracker.db', worker: WORKER, enableMultiTabs: false },
+  database: { dbFilename: LOCAL_PREVIEW ? 'prtracker-preview.db' : 'prtracker.db', worker: WORKER, enableMultiTabs: false },
   sync: { worker: WORKER },
 });

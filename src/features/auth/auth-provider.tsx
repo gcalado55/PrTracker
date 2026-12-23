@@ -3,6 +3,7 @@ import * as React from 'react';
 
 import { powersync } from '@/db/database';
 import { supabase } from '@/lib/supabase';
+import { LOCAL_PREVIEW, PREVIEW_USER_ID } from '@/lib/preview';
 
 /**
  * Sign-in for PrTracker.
@@ -40,6 +41,24 @@ function classify(error: AuthError | Error | null): StartupProblem {
 
 /** Use the saved session, or create an anonymous account on first launch. */
 async function getOrCreateSession(): Promise<{ session: Session } | { problem: StartupProblem }> {
+  if (LOCAL_PREVIEW) {
+    return {
+      session: {
+        access_token: 'local-preview',
+        refresh_token: 'local-preview',
+        token_type: 'bearer',
+        expires_in: 3600,
+        user: {
+          id: PREVIEW_USER_ID,
+          aud: 'authenticated',
+          app_metadata: {},
+          user_metadata: {},
+          created_at: '2026-01-01T00:00:00Z',
+          is_anonymous: true,
+        },
+      },
+    };
+  }
   const { data } = await supabase.auth.getSession();
   if (data.session) return { session: data.session };
 
@@ -62,6 +81,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     // State is set in the callback once the session is ready, not synchronously in the effect.
     getOrCreateSession().then((result) => setState(toAuthState(result)));
+    if (LOCAL_PREVIEW) return;
     // Keep the session fresh (token refreshes, sign-outs on other tabs on web).
     // Only set state here: calling Supabase inside this callback can deadlock.
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -71,6 +91,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const deleteAccount = React.useCallback(async () => {
+    if (LOCAL_PREVIEW) throw new Error('Account deletion is unavailable in the local preview.');
     const { error } = await supabase.functions.invoke('delete-account', { method: 'POST' });
     if (error) throw error;
     // The server account is gone: wipe its rows (and unsent changes) from this device,

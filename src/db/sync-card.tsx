@@ -3,12 +3,9 @@ import { useQuery, useStatus } from '@powersync/react';
 import { count, eq, isNull } from 'drizzle-orm';
 import * as React from 'react';
 import { View } from 'react-native';
-
-import { Icon, type IconName } from '@/components/icon';
-import { GlassCard } from '@/components/glass/glass-card';
-import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { useSession } from '@/features/auth/auth-provider';
+import { ProfileDisclosure, ProfileSection } from '@/features/profile/profile-section';
 
 import { POWERSYNC_URL } from './connector';
 import { bodyWeights, db, exercises } from './index';
@@ -45,43 +42,33 @@ export function SyncCard() {
     return () => clearInterval(id);
   }, []);
 
-  let icon: IconName;
   let title: string;
   let description: string;
 
   if (!POWERSYNC_URL) {
-    icon = 'sync-off';
     title = 'This device only';
     description = 'Sync isn’t set up in this build. Everything is saved on this phone.';
   } else if (!status.connected) {
-    icon = 'offline';
     title = 'Offline';
     description = pending
       ? `${plural(pending, 'change')} saved on this phone, waiting to upload when you’re back online.`
       : 'Everything is saved on this phone and syncs when you’re back online.';
   } else if (pending || status.dataFlowStatus.uploading || status.dataFlowStatus.downloading) {
-    icon = 'syncing';
     title = 'Syncing…';
     description = pending ? `Uploading ${plural(pending, 'change')}.` : 'Getting the latest changes.';
   } else {
-    icon = 'synced';
     title = 'Up to date';
     description = status.lastSyncedAt ? `Last synced ${timeAgo(status.lastSyncedAt)}.` : 'All changes are saved.';
   }
 
   return (
-    <GlassCard testID="sync-card">
-      <CardHeader>
-        <View className="flex-row items-center gap-3">
-          <Icon name={icon} size={32} color="muted-foreground" />
-          <View className="flex-1">
-            <CardTitle testID="sync-title">{title}</CardTitle>
-            <CardDescription>{description}</CardDescription>
-          </View>
-        </View>
-      </CardHeader>
+    <ProfileSection testID="sync-card" icon={POWERSYNC_URL && status.connected ? 'synced' : 'sync-off'} title="Sync">
+      <View className="gap-1">
+        <Text testID="sync-title" className="text-xl font-semibold">{title}</Text>
+        <Text className="text-muted-foreground text-sm">{description}</Text>
+      </View>
       {__DEV__ ? <SyncDevTools /> : null}
-    </GlassCard>
+    </ProfileSection>
   );
 }
 
@@ -98,10 +85,10 @@ function SyncDevTools() {
   );
 
   return (
-    <CardContent>
-      <Text testID="sync-dev-counts" className="text-muted-foreground text-xs">
-        Dev · on this device: {plural(library[0]?.n ?? 0, 'library exercise')} · {plural(weights[0]?.n ?? 0, 'weigh-in')}
-      </Text>
-    </CardContent>
+    <ProfileDisclosure label="Device details">
+        <Text testID="sync-dev-counts" className="text-muted-foreground text-xs">
+          {plural(library[0]?.n ?? 0, 'library exercise')} · {plural(weights[0]?.n ?? 0, 'weigh-in')}
+        </Text>
+    </ProfileDisclosure>
   );
 }

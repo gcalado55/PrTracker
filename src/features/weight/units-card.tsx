@@ -1,9 +1,8 @@
+import * as React from 'react';
 import { View } from 'react-native';
 
-import { Button } from '@/components/ui/button';
-import { GlassCard } from '@/components/glass/glass-card';
-import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
+import { ProfileChoice, ProfileDisclosure, ProfileSection } from '@/features/profile/profile-section';
 import type { WeightUnit } from '@/lib/units';
 
 import { useWeightUnit } from './use-weight-unit';
@@ -16,30 +15,45 @@ const UNITS: { unit: WeightUnit; label: string }[] = [
 /** Profile → Units. Weights are always stored in kg; this only changes what's shown. */
 export function UnitsCard() {
   const { unit, canChange, setUnit } = useWeightUnit();
+  const [saving, setSaving] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+
+  async function chooseUnit(next: WeightUnit) {
+    if (next === unit || saving) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await setUnit(next);
+    } catch {
+      setError('Couldn’t save your unit. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
-    <GlassCard testID="units-card">
-      <CardHeader>
-        <CardTitle>Units</CardTitle>
-        <CardDescription>
-          {canChange ? 'For body weight and lifts.' : 'Available once your profile has synced to this phone.'}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <View className="flex-row gap-2">
+    <ProfileSection
+      testID="units-card"
+      icon="weight"
+      title="Units"
+      description={canChange ? 'For body weight and lifts.' : 'Available once your profile has synced to this phone.'}>
+        <View className="flex-row flex-wrap gap-2">
           {UNITS.map(({ unit: u, label }) => (
-            <Button
+            <ProfileChoice
               key={u}
               testID={`unit-${u}`}
-              size="sm"
-              variant={unit === u ? 'default' : 'secondary'}
-              disabled={!canChange}
-              onPress={() => setUnit(u)}>
-              <Text>{label}</Text>
-            </Button>
+              label={label}
+              selected={unit === u}
+              disabled={!canChange || saving}
+              onPress={() => { void chooseUnit(u); }}
+            />
           ))}
         </View>
-      </CardContent>
-    </GlassCard>
+        {saving ? <Text accessibilityLiveRegion="polite" className="text-sm text-muted-foreground">Saving unit…</Text> : null}
+        {error ? <Text accessibilityLiveRegion="polite" className="text-sm text-destructive">{error}</Text> : null}
+        <ProfileDisclosure label="About units">
+          <Text className="text-sm text-muted-foreground">Weights are stored in kilograms. Changing units updates how body weight and lifts are displayed.</Text>
+        </ProfileDisclosure>
+    </ProfileSection>
   );
 }

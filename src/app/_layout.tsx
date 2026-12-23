@@ -13,7 +13,6 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useUniwind } from 'uniwind';
 
 import { GlassBackdropProvider } from '@/components/glass/glass-backdrop';
-import { useTopoDrift } from '@/components/topo/topo-backdrop';
 import { SyncProvider } from '@/db/sync-provider';
 import { AuthProvider, useAuth } from '@/features/auth/auth-provider';
 import { StartupError } from '@/features/auth/startup-error';
@@ -46,33 +45,29 @@ export default function RootLayout() {
   const fontsReady = fontsLoaded || !!fontError;
 
   return (
-    // Gesture Handler needs a root view for its gestures (the Progress page swipe, the chart's touch).
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <ThemeProvider value={theme === 'dark' ? DarkTheme : DefaultTheme}>
-        {/* Follow the app theme (not the OS), so icons stay readable when the user forces light/dark. */}
-        <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
-        <AuthProvider>{fontsReady ? <AppShell /> : null}</AuthProvider>
-      </ThemeProvider>
-    </GestureHandlerRootView>
+    <ThemeProvider value={theme === 'dark' ? DarkTheme : DefaultTheme}>
+      {/* Follow the app theme (not the OS), so icons stay readable when the user forces light/dark. */}
+      <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+      <AuthProvider>{fontsReady ? <AppShell /> : null}</AuthProvider>
+    </ThemeProvider>
   );
 }
 
-/** Keeps the splash screen up until we know who the user is and the saved appearance is applied. */
+/** Keeps the splash screen up until we know who the user is. */
 function AppShell() {
   const auth = useAuth();
   const appearanceRestored = useRestoredAppearance();
   const ready = auth.status !== 'loading' && appearanceRestored;
-  // One drift clock for the topographic lines behind every screen.
-  useTopoDrift();
 
   React.useEffect(() => {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
 
-  if (!ready) return null;
+  if (auth.status === 'loading') return null;
   if (auth.status === 'error') return <StartupError problem={auth.problem} onRetry={auth.retry} />;
 
   return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <SyncProvider>
       <GlassBackdropProvider>
         <Stack screenOptions={{ headerShown: false }}>
@@ -84,5 +79,6 @@ function AppShell() {
         <PortalHost />
       </GlassBackdropProvider>
     </SyncProvider>
+    </GestureHandlerRootView>
   );
 }

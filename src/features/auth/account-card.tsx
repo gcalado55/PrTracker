@@ -1,7 +1,6 @@
 import * as React from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 
-import { Icon } from '@/components/icon';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -13,21 +12,36 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { GlassCard } from '@/components/glass/glass-card';
-import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
+import { ProfileSection } from '@/features/profile/profile-section';
 
 import { useAuth, useSession } from './auth-provider';
 
-/** Profile → Account: who you are, and permanent account deletion (required by the App Store). */
+/** Profile → Account: the current identity. */
 export function AccountCard() {
   const session = useSession();
+  const isGuest = session.user.is_anonymous ?? false;
+
+  return (
+    <ProfileSection
+      testID="account-card"
+      icon="profile"
+      title="Account"
+      description={isGuest ? 'No sign-up needed to use PrTracker.' : 'Signed in.'}>
+      <Text className="text-2xl font-bold" selectable>{isGuest ? 'Guest account' : (session.user.email ?? 'Signed in')}</Text>
+      <Text className="text-muted-foreground text-xs" selectable>
+        Account ID {session.user.id.slice(0, 8)}
+      </Text>
+    </ProfileSection>
+  );
+}
+
+/** Keep permanent account actions separate from identity and routine settings. */
+export function AccountActions() {
   const { deleteAccount } = useAuth();
   const [open, setOpen] = React.useState(false);
   const [deleting, setDeleting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-
-  const isGuest = session.user.is_anonymous ?? false;
 
   async function confirmDelete() {
     setDeleting(true);
@@ -43,25 +57,13 @@ export function AccountCard() {
   }
 
   return (
-    <GlassCard testID="account-card">
-      <CardHeader>
-        <View className="flex-row items-center gap-3">
-          <Icon name={isGuest ? 'guest' : 'profile'} size={32} color="muted-foreground" />
-          <View className="flex-1">
-            <CardTitle>{isGuest ? 'Guest account' : (session.user.email ?? 'Signed in')}</CardTitle>
-            <CardDescription>
-              {isGuest
-                ? 'No sign-up needed. Signing in with Apple, Google or email is coming soon.'
-                : 'Signed in.'}
-            </CardDescription>
-          </View>
-        </View>
-      </CardHeader>
-      <CardContent className="gap-3">
+    <ProfileSection
+      testID="account-actions"
+      icon="delete"
+      title="Account actions">
         <AlertDialog open={open} onOpenChange={(next) => !deleting && setOpen(next)}>
           <AlertDialogTrigger asChild>
-            <Button testID="delete-account" variant="outline" className="border-destructive/40">
-              <Icon name="delete" size={18} color="destructive" />
+            <Button testID="delete-account" variant="destructive-outline" size="sm" className="self-start">
               <Text className="text-destructive">Delete account</Text>
             </Button>
           </AlertDialogTrigger>
@@ -88,10 +90,6 @@ export function AccountCard() {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-        <Text className="text-muted-foreground text-xs" selectable>
-          Account ID {session.user.id.slice(0, 8)}
-        </Text>
-      </CardContent>
-    </GlassCard>
+    </ProfileSection>
   );
 }

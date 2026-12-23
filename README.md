@@ -14,6 +14,12 @@ npx expo start       # dev server; press w for web, i for iOS, a for Android
 - **iOS / Android** need a development build, because the fonts and the native glass are compiled in: `npx expo run:ios` / `npx expo run:android`.
 - **TypeScript:** run the dev server once first, so Uniwind generates `src/uniwind-types.d.ts`. Then run `npx tsc --noEmit`.
 
+### Configuration
+
+Copy `.env.example` to `.env.local` and supply the Supabase project URL and publishable key. Enable anonymous sign-ins in Supabase Auth. PowerSync is optional and enables cloud sync when its service URL is set. See [sign-in](docs/auth.md) and [offline sync](docs/sync.md) for backend setup.
+
+For a local visual preview without a backend, set `EXPO_PUBLIC_LOCAL_PREVIEW=1` in your shell before starting Expo for web. This development-only mode uses a separate browser database and disables cloud sync and account deletion. Remove the flag to use normal sign-in.
+
 ## Docs
 - [Tech stack plan](docs/tech-stack-plan.md)
 - [UI resources](docs/ui-resources.md): fonts, icons, components, glass, licenses, test status

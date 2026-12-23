@@ -1,4 +1,4 @@
-import { PagedScreen } from '@/components/screen';
+import { PagedScreen } from '@/components/progress-paged-screen';
 import { GoalSection, WeekSection } from '@/features/weight/log-sections';
 import { useGoalWeight } from '@/features/weight/use-goal-weight';
 import { useWeighInHistory, useWeighIns } from '@/features/weight/use-weigh-ins';
@@ -21,6 +21,7 @@ export default function ProgressScreen() {
       title="Progress"
       subtitle="Body weight and personal records."
       backdrop="faded"
+      elastic
       pages={[
         {
           key: 'log',

@@ -9,6 +9,8 @@ import { type GlassTargetRef, useGlassBackdrop } from './glass-backdrop';
 export type GlassProps = ViewProps & {
   /** Corner radius; glass needs it on the view itself to clip the effect. */
   radius?: number;
+  /** Draw the bright outline on fallback glass. */
+  showEdge?: boolean;
   /** iOS 26: makes the glass react to touches (press highlight). */
   interactive?: boolean;
   /** Force the fallback, e.g. to compare both looks side by side in the Design Lab. */
@@ -37,6 +39,7 @@ const LIQUID_GLASS = isLiquidGlassAvailable();
  */
 export function Glass({
   radius = 24,
+  showEdge = true,
   interactive,
   forceFallback,
   variant = 'regular',
@@ -66,14 +69,17 @@ export function Glass({
     );
   }
 
+  // Web can composite the backdrop filter outside the parent's rounded clip.
+  const surfaceFill = Platform.OS === 'web'
+    ? [StyleSheet.absoluteFill, { borderRadius: radius }]
+    : StyleSheet.absoluteFill;
+
   return (
     <View style={[{ borderRadius: radius, overflow: 'hidden' }, style]} {...props}>
       <BlurView
-        style={StyleSheet.absoluteFill}
-        // 'clear' blurs much less, so the background stays recognisable. Android's
-        // blur is stronger at the same intensity, so its clear glass goes lower
-        // to match iOS clear glass, where the topo lines stay readable.
-        intensity={clear ? (Platform.OS === 'android' ? 8 : 14) : Platform.OS === 'android' ? 60 : 40}
+        style={surfaceFill}
+        // 'clear' blurs much less, so the background stays recognisable.
+        intensity={(Platform.OS === 'android' ? 60 : 40) * (clear ? 0.35 : 1)}
         tint={isDark ? 'systemThinMaterialDark' : 'systemThinMaterialLight'}
         // Android blurs only a <GlassTarget>; until one is known (first
         // render), use the plain tint so the real blur isn't disabled.
@@ -84,22 +90,23 @@ export function Glass({
       <View
         pointerEvents="none"
         style={[
-          StyleSheet.absoluteFill,
+          surfaceFill,
           { backgroundColor: typeof tint === 'string' ? tint : undefined, opacity: clear ? 0.35 : 1 },
         ]}
       />
-      {/* Bright hairline edge. */}
-      <View
-        pointerEvents="none"
-        style={[
-          StyleSheet.absoluteFill,
-          {
-            borderRadius: radius,
-            borderWidth: StyleSheet.hairlineWidth * 2,
-            borderColor: typeof edge === 'string' ? edge : undefined,
-          },
-        ]}
-      />
+      {showEdge && (
+        <View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              borderRadius: radius,
+              borderWidth: StyleSheet.hairlineWidth * 2,
+              borderColor: typeof edge === 'string' ? edge : undefined,
+            },
+          ]}
+        />
+      )}
       {children}
     </View>
   );

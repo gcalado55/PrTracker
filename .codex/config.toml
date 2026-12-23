@@ -1,0 +1,27 @@
+[agents]
+enabled = true
+
+[agents.sdd-specify]
+description = "Turn a feature idea into a testable product specification."
+config_file = "roles/sdd-specify.toml"
+
+[agents.sdd-clarify]
+description = "Resolve specification gaps through questions relayed by the orchestrator."
+config_file = "roles/sdd-clarify.toml"
+
+[agents.sdd-plan]
+description = "Map an approved specification to a technical plan."
+config_file = "roles/sdd-plan.toml"
+
+[agents.sdd-tasks]
+description = "Break an approved plan into ordered, testable tasks."
+config_file = "roles/sdd-tasks.toml"
+
+[agents.sdd-implement]
+description = "Implement and verify only assigned tasks from the approved task list."
+config_file = "roles/sdd-implement.toml"
+
+[agents.sdd-validate]
+description = "Audit the implementation against every approved acceptance criterion."
+config_file = "roles/sdd-validate.toml"
+

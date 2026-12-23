@@ -1,8 +1,10 @@
 import * as React from 'react';
-import { View, type ViewProps } from 'react-native';
+import type { ViewProps } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useResolveClassNames } from 'uniwind';
 
 import { Card } from '@/components/ui/card';
+import { useRubberCardMotion } from '@/components/rubber-card-motion';
 import { TextClassContext } from '@/components/ui/text';
 
 import { Glass } from './glass';
@@ -29,6 +31,7 @@ export function GlassCard({
   variant = 'clear',
   className,
   style,
+  onLayout,
   children,
   ...props
 }: ViewProps & {
@@ -44,6 +47,7 @@ export function GlassCard({
   variant?: 'regular' | 'clear' | 'none';
 }) {
   const target = useInScreenGlassTarget();
+  const motion = useRubberCardMotion(onLayout);
   // The native glass view ignores className, so resolve it to a style here.
   const contentStyle = useResolveClassNames(className ?? '');
   if (variant === 'none') {
@@ -51,34 +55,36 @@ export function GlassCard({
       <TextClassContext.Provider value="text-card-foreground">
         <OnGlassProvider value>
           {/* CardHeader / CardContent pad 24 px on the sides; pull them back to the screen's edge. */}
-          <View style={[{ paddingVertical: 24, gap: 24, marginHorizontal: -24 }, contentStyle, style]} {...props}>
+          <Animated.View onLayout={motion.onLayout} style={[{ paddingVertical: 24, gap: 24, marginHorizontal: -24 }, contentStyle, style, motion.style]} {...props}>
             {children}
-          </View>
+          </Animated.View>
         </OnGlassProvider>
       </TextClassContext.Provider>
     );
   }
   if (!target) {
     return (
-      <Card className={className} style={style} {...props}>
-        {children}
-      </Card>
+        <Animated.View onLayout={motion.onLayout} style={motion.style}>
+          <Card className={className} style={style} {...props}>
+            {children}
+          </Card>
+        </Animated.View>
     );
   }
   return (
     <TextClassContext.Provider value="text-card-foreground">
       <OnGlassProvider value>
-        {/*
-          Light mode: glass over a white page has almost no edge of its own, so a
-          hairline outline and the same soft shadow as <Card> keep its shape.
-          Dark glass already shows its edge, so neither is drawn there.
-        */}
-        <View className="rounded-xl shadow-sm shadow-black/5 dark:shadow-none" style={style}>
-          <Glass radius={RADIUS} variant={variant} blurTarget={target} style={[{ paddingVertical: 24, gap: 24 }, contentStyle]} {...props}>
+        <Animated.View onLayout={motion.onLayout} className="rounded-xl shadow-sm shadow-black/5 dark:shadow-none" style={[style, motion.style]}>
+          <Glass
+            radius={RADIUS}
+            showEdge={false}
+            variant={variant}
+            blurTarget={target}
+            style={[{ paddingVertical: 24, gap: 24 }, contentStyle]}
+            {...props}>
             {children}
           </Glass>
-          <View pointerEvents="none" className="absolute inset-0 rounded-xl border border-foreground/10 dark:border-transparent" />
-        </View>
+        </Animated.View>
       </OnGlassProvider>
     </TextClassContext.Provider>
   );

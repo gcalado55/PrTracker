@@ -1,0 +1,27 @@
+import * as React from 'react';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
+
+import { Icon, type IconName } from '@/components/icon';
+import { useRubberCardMotion } from '@/components/rubber-card-motion';
+import { Text } from '@/components/ui/text';
+
+/** An open section, aligned with the screen title and responsive to the shared page pull. */
+export function TodaySection({ title, icon, detail, children }: {
+  title: string;
+  icon: IconName;
+  detail?: string;
+  children: React.ReactNode;
+}) {
+  const motion = useRubberCardMotion();
+  return <Animated.View onLayout={motion.onLayout} style={motion.style} className="gap-3 py-2">
+    <View className="flex-row items-center justify-between gap-2">
+      <View className="flex-1 flex-row items-center gap-2">
+        <Icon name={icon} size={20} color="muted-foreground" />
+        <Text className="text-base font-semibold">{title}</Text>
+      </View>
+      {detail ? <Text className="text-xs text-muted-foreground">{detail}</Text> : null}
+    </View>
+    {children}
+  </Animated.View>;
+}

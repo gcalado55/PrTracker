@@ -1,8 +1,10 @@
 import * as Haptics from 'expo-haptics';
 import * as React from 'react';
 import { Platform, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { GlassCard } from '@/components/glass/glass-card';
+import { useRubberCardMotion } from '@/components/rubber-card-motion';
 import { Icon } from '@/components/icon';
 import { Button } from '@/components/ui/button';
 import { CardContent } from '@/components/ui/card';
@@ -168,14 +170,15 @@ export function WeightTrend({ weighIns, isLoading, unit, goalKg = null }: Props)
 }
 
 export function Stat({ label, value, testID }: { label: string; value: string; testID?: string }) {
+  const motion = useRubberCardMotion();
   return (
-    <View className="bg-foreground/5 flex-1 rounded-xl px-4 py-3">
+    <Animated.View onLayout={motion.onLayout} style={motion.style} className="bg-foreground/5 flex-1 rounded-xl px-4 py-3">
       <Text className="text-muted-foreground text-sm" numberOfLines={1}>
         {label}
       </Text>
       <Text testID={testID} className="font-bold text-2xl" numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </Text>
-    </View>
+    </Animated.View>
   );
 }

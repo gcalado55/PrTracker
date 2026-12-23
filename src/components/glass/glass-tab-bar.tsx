@@ -22,7 +22,7 @@ export const TAB_BAR_HEIGHT = 64;
 
 /**
  * Floating glass tab bar, identical on iOS and Android.
- * Idle tabs use the Regular icon weight, the active tab uses Fill.
+ * Idle tabs use bold outlines, the active tab uses Fill.
  */
 export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
@@ -57,7 +57,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Bott
                 accessibilityLabel={label}
                 onPress={onPress}
                 className="flex-1 items-center justify-center gap-0.5 py-2">
-                <Icon name={icon} size={24} weight={focused ? 'fill' : 'regular'} color={focused ? 'foreground' : 'muted-foreground'} />
+                <Icon name={icon} size={20} weight={focused ? 'fill' : 'bold'} color={focused ? 'foreground' : 'muted-foreground'} />
                 <Text className={cn('text-[11px]', focused ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground')}>
                   {label}
                 </Text>

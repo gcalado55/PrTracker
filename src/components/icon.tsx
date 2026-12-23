@@ -5,22 +5,24 @@ import { CaretLeftIcon } from 'phosphor-react-native/src/icons/CaretLeft';
 import { CaretRightIcon } from 'phosphor-react-native/src/icons/CaretRight';
 import { ChartLineUpIcon } from 'phosphor-react-native/src/icons/ChartLineUp';
 import { CheckIcon } from 'phosphor-react-native/src/icons/Check';
-import { ClipboardTextIcon } from 'phosphor-react-native/src/icons/ClipboardText';
-import { FlameIcon } from 'phosphor-react-native/src/icons/Flame';
-import { HourglassMediumIcon } from 'phosphor-react-native/src/icons/HourglassMedium';
-import { TargetIcon } from 'phosphor-react-native/src/icons/Target';
-import { ClockCounterClockwiseIcon } from 'phosphor-react-native/src/icons/ClockCounterClockwise';
+import { ClipboardIcon } from 'phosphor-react-native/src/icons/Clipboard';
+import { ClockIcon } from 'phosphor-react-native/src/icons/Clock';
 import { CloudArrowUpIcon } from 'phosphor-react-native/src/icons/CloudArrowUp';
 import { CloudCheckIcon } from 'phosphor-react-native/src/icons/CloudCheck';
 import { CloudSlashIcon } from 'phosphor-react-native/src/icons/CloudSlash';
+import { FlameIcon } from 'phosphor-react-native/src/icons/Flame';
+import { HourglassMediumIcon } from 'phosphor-react-native/src/icons/HourglassMedium';
 import { ListBulletsIcon } from 'phosphor-react-native/src/icons/ListBullets';
 import { PaperPlaneTiltIcon } from 'phosphor-react-native/src/icons/PaperPlaneTilt';
 import { PlusIcon } from 'phosphor-react-native/src/icons/Plus';
+import { PlayIcon } from 'phosphor-react-native/src/icons/Play';
 import { ScalesIcon } from 'phosphor-react-native/src/icons/Scales';
+import { SunIcon } from 'phosphor-react-native/src/icons/Sun';
 import { TimerIcon } from 'phosphor-react-native/src/icons/Timer';
+import { TargetIcon } from 'phosphor-react-native/src/icons/Target';
 import { TrashIcon } from 'phosphor-react-native/src/icons/Trash';
 import { TrophyIcon } from 'phosphor-react-native/src/icons/Trophy';
-import { UserCircleIcon } from 'phosphor-react-native/src/icons/UserCircle';
+import { UserIcon } from 'phosphor-react-native/src/icons/User';
 import { UserCircleDashedIcon } from 'phosphor-react-native/src/icons/UserCircleDashed';
 import { UsersIcon } from 'phosphor-react-native/src/icons/Users';
 import { WifiSlashIcon } from 'phosphor-react-native/src/icons/WifiSlash';
@@ -34,14 +36,15 @@ import { useCSSVariable } from 'uniwind';
  */
 export const ICONS = {
   today: BarbellIcon,
-  plans: ClipboardTextIcon,
-  history: ClockCounterClockwiseIcon,
+  plans: ClipboardIcon,
+  history: ClockIcon,
   progress: ChartLineUpIcon,
-  profile: UserCircleIcon,
+  profile: UserIcon,
   timer: TimerIcon,
   weight: ScalesIcon,
   pr: TrophyIcon,
   add: PlusIcon,
+  play: PlayIcon,
   done: CheckIcon,
   back: CaretLeftIcon,
   next: CaretRightIcon,
@@ -55,6 +58,7 @@ export const ICONS = {
   goal: TargetIcon,
   streak: FlameIcon,
   pending: HourglassMediumIcon,
+  appearance: SunIcon,
   offline: WifiSlashIcon,
   synced: CloudCheckIcon,
   syncing: CloudArrowUpIcon,
@@ -71,7 +75,7 @@ export type IconProps = Omit<PhosphorIconProps, 'color' | 'weight'> & {
   name: IconName;
   /** Theme token; defaults to foreground. */
   color?: IconColor;
-  /** 'regular' for idle, 'fill' for active/selected. */
+  /** Use heavier weights for compact navigation and fill for selected tabs. */
   weight?: IconWeight;
 };
 

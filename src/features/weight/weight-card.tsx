@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import * as React from 'react';
-import { Keyboard, Platform, View } from 'react-native';
+import { ActivityIndicator, Keyboard, Platform, View } from 'react-native';
 
 import { GlassCard } from '@/components/glass/glass-card';
 import { Icon } from '@/components/icon';
@@ -47,6 +47,7 @@ export function WeightCard({ weighIns, unit, onLog }: Props) {
   const limits = `${formatWeightValue(BODY_WEIGHT_KG.min, unit, 0)} and ${formatWeightValue(BODY_WEIGHT_KG.max, unit, 0)} ${unit}`;
 
   async function log() {
+    if (saving || !text.trim()) return;
     const value = parseWeightInput(text);
     const kg = value === null ? null : toKg(value, unit);
     if (kg === null || kg < BODY_WEIGHT_KG.min || kg > BODY_WEIGHT_KG.max) {
@@ -60,6 +61,8 @@ export function WeightCard({ weighIns, unit, onLog }: Props) {
       setError(null);
       Keyboard.dismiss();
       if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } catch {
+      setError("Couldn't save this weigh-in. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -120,6 +123,7 @@ export function WeightCard({ weighIns, unit, onLog }: Props) {
                 testID="weight-input"
                 className="h-11 pr-10 font-semibold text-lg"
                 value={text}
+                editable={!saving}
                 onChangeText={(t) => {
                   setText(t);
                   if (error) setError(null);
@@ -132,9 +136,9 @@ export function WeightCard({ weighIns, unit, onLog }: Props) {
               />
               <Text className="text-muted-foreground absolute right-3 font-medium">{unit}</Text>
             </View>
-            <Button testID="weight-log" className="h-11 px-5" onPress={log} disabled={saving || !text.trim()}>
-              <Icon name="add" size={18} color="primary-foreground" />
-              <Text>Log</Text>
+            <Button testID="weight-log" size="icon" className="h-11 w-11" onPress={log} disabled={saving || !text.trim()}
+              accessibilityLabel="Save weigh-in" accessibilityState={{ busy: saving }}>
+              {saving ? <ActivityIndicator size="small" /> : <Icon name="done" size={22} weight="bold" color="primary-foreground" />}
             </Button>
           </View>
           {error ? (
@@ -147,4 +151,3 @@ export function WeightCard({ weighIns, unit, onLog }: Props) {
     </GlassCard>
   );
 }
-

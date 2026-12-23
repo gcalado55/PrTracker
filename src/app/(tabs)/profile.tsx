@@ -2,14 +2,13 @@ import { Link } from 'expo-router';
 import { View } from 'react-native';
 import { useUniwind } from 'uniwind';
 
-import { Icon } from '@/components/icon';
 import { Screen } from '@/components/screen';
 import { Button } from '@/components/ui/button';
-import { GlassCard } from '@/components/glass/glass-card';
-import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { SyncCard } from '@/db/sync-card';
-import { AccountCard } from '@/features/auth/account-card';
+import { AccountActions, AccountCard } from '@/features/auth/account-card';
+import { ProfileMotionProvider } from '@/features/profile/profile-motion';
+import { ProfileChoice, ProfileSection } from '@/features/profile/profile-section';
 import { UnitsCard } from '@/features/weight/units-card';
 import { APPEARANCES, setAppearance } from '@/lib/appearance';
 
@@ -18,35 +17,35 @@ export default function ProfileScreen() {
   const active = hasAdaptiveThemes ? 'system' : theme;
 
   return (
-    <Screen title="Profile" subtitle="Settings and trainer mode.">
-      <AccountCard />
-      <SyncCard />
-      <UnitsCard />
+    <ProfileMotionProvider>
+      <Screen title="Profile" backdropRoute="profile" backdrop="faded" collapsibleTitle subtitle="Account and app settings." contentMaxWidth={600}>
+        <AccountCard />
+        <SyncCard />
+        <UnitsCard />
 
-      <GlassCard>
-        <CardHeader>
-          <CardTitle>Appearance</CardTitle>
-          <CardDescription>Follow the phone, or force light or dark.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <View className="flex-row gap-2">
+        <ProfileSection icon="appearance" title="Appearance" description="Choose a theme or follow your phone.">
+          <View className="flex-row flex-wrap gap-2">
             {APPEARANCES.map((t) => (
-              <Button key={t} size="sm" variant={active === t ? 'default' : 'secondary'} onPress={() => setAppearance(t)}>
-                <Text className="capitalize">{t}</Text>
-              </Button>
+              <ProfileChoice
+                key={t}
+                label={t[0].toUpperCase() + t.slice(1)}
+                selected={active === t}
+                onPress={() => setAppearance(t)}
+              />
             ))}
           </View>
-        </CardContent>
-      </GlassCard>
+        </ProfileSection>
 
-      {__DEV__ ? (
-        <Link href="/lab" asChild>
-          <Button variant="outline">
-            <Icon name="next" size={18} />
-            <Text>Open Design Lab</Text>
-          </Button>
-        </Link>
-      ) : null}
-    </Screen>
+        <AccountActions />
+
+        {__DEV__ ? (
+          <Link href="/lab" asChild>
+            <Button variant="ghost" className="self-start">
+              <Text>Open Design Lab</Text>
+            </Button>
+          </Link>
+        ) : null}
+      </Screen>
+    </ProfileMotionProvider>
   );
 }

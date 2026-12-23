@@ -1,0 +1,55 @@
+{
+  "MOTION_CAPTURE": {
+    "frames": 828,
+    "spanMs": 25986.28271484375,
+    "maxGapMs": 249.989990234375,
+    "changedTopPixels": {
+      "min": 0,
+      "median": 0,
+      "p95": 7,
+      "max": 409
+    },
+    "keys": [
+      {
+        "name": "motion-0s.png",
+        "seconds": 0
+      },
+      {
+        "name": "motion-3s.png",
+        "seconds": 3.037200927734375
+      },
+      {
+        "name": "motion-6s.png",
+        "seconds": 6.003748779296875
+      },
+      {
+        "name": "motion-9s.png",
+        "seconds": 9.020294921875
+      },
+      {
+        "name": "motion-12s.png",
+        "seconds": 12.0035087890625
+      },
+      {
+        "name": "motion-15s.png",
+        "seconds": 15.0200546875
+      },
+      {
+        "name": "motion-18s.png",
+        "seconds": 18.003268798828124
+      },
+      {
+        "name": "motion-21s.png",
+        "seconds": 21.003148681640624
+      },
+      {
+        "name": "motion-24s.png",
+        "seconds": 24.00302880859375
+      },
+      {
+        "name": "motion-25s.png",
+        "seconds": 25.00298876953125
+      }
+    ]
+  }
+}

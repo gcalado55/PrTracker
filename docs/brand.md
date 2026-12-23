@@ -27,15 +27,14 @@ Contour lines, like a hiking map, sit behind most screens. They fit the idea of 
   - thin lines (`topo-minor`), with every 4th line heavier (`topo-major`)
   - drawn in the text colour at low strength, never in lime
 - **Movement:**
-  - the lines drift slowly
-  - with Reduce Motion on, they hold still
-  - they pause when the app is in the background
-  - it's one background for the whole app: every screen shows the lines in the same place, so switching screens doesn't move them
+  - the contours bend and change spacing in staggered waves
+  - with Reduce Motion or Battery Saver on, they hold still
+  - they pause when the app loses focus or the backdrop is covered
+  - screens share the wave phase so navigation preserves the motion
 - **Fading:** behind dense data (the set grid while logging, charts), the lines fade out from the top third down, so numbers always sit on a plain background.
 - **How it's built:**
   - a build-time script (`scripts/generate-backdrops.mts`) generates the contour lines as SVG paths. They're drawn with `react-native-svg` in the theme colours.
-  - the drift moves the whole drawing in a slow figure-of-eight with Reanimated, on the UI thread, so the lines are never redrawn. The code is the same on iOS and Android. The lines sit inside the screen's blur target, so the Android glass blurs them too (checked on iOS and on the Android emulator).
-  - the lines don't change shape as they move. If that's wanted later, it could become a Skia shader (Skia is already planned for the Phase 3 charts).
+  - generated geometry includes displacement coefficients. Reanimated updates the visible SVG paths at up to 24 frames per second. The lines sit inside the screen's blur target so glass can blur them.
 
 The thermal gradients were explored and set aside. They may come back for one-off moments, such as the splash screen or a PR celebration.
 

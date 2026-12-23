@@ -72,6 +72,7 @@ From tweakcn's `--radius: 0.5rem` (8px): `--radius-sm` 4 · `md` 6 · `lg` 8 · 
 | `history` | ClockCounterClockwise | History tab |
 | `progress` | ChartLineUp | Progress tab |
 | `profile` | UserCircle | Profile tab |
+| `appearance` | Sun | Appearance settings |
 | `timer` | Timer | Rest timer |
 | `weight` | Scales | Body weight |
 | `pr` | Trophy | Personal record |
