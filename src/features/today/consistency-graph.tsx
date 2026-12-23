@@ -1,6 +1,6 @@
 import { useWindowDimensions, View } from 'react-native';
-import { GlassCard } from '@/components/glass/glass-card';
 import { Text } from '@/components/ui/text';
+import { TodaySection } from './today-section';
 import { activityStatus, activityWeeks, type ActivityDay } from './today-model';
 
 const STATUS_STYLE = {
@@ -23,11 +23,7 @@ export function ConsistencyGraph({ days, unavailable }: { days: ActivityDay[]; u
   const gap = 4;
   const cell = Math.min(18, Math.max(8, Math.floor((width - 72 - 18 - gap * Math.max(0, weeks.length - 1)) / Math.max(1, weeks.length))));
   const empty = !days.some(day => day.completed || day.partial || day.missed);
-  return <GlassCard className="gap-3 px-4 py-4">
-    <View className="flex-row items-center justify-between">
-      <Text className="text-base font-semibold">Consistency</Text>
-      <Text className="text-xs text-muted-foreground">Last {weeks.length || 12} weeks</Text>
-    </View>
+  return <TodaySection icon="progress" title="Consistency" detail={`Last ${weeks.length || 12} weeks`}>
     {unavailable ? <Text className="text-muted-foreground">Activity history unavailable.</Text> : <>
       <View className="flex-row" style={{ gap }}>
         <View style={{ width: 12, gap }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -45,5 +41,5 @@ export function ConsistencyGraph({ days, unavailable }: { days: ActivityDay[]; u
       </View>
       {empty ? <Text className="text-sm text-muted-foreground">No recorded activity in this period.</Text> : null}
     </>}
-  </GlassCard>;
+  </TodaySection>;
 }
