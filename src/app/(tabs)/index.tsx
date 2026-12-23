@@ -4,7 +4,7 @@ import { CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function TodayScreen() {
   return (
-    <Screen title="Today" backdropRoute="index" subtitle="Start a workout or pick today's plan.">
+    <Screen title="Today" backdropRoute="index" collapsibleTitle subtitle="Start a workout or pick today's plan.">
       <GlassCard>
         <CardHeader>
           <CardTitle>Coming soon</CardTitle>

@@ -5,11 +5,10 @@ import { Uniwind, useUniwind } from 'uniwind';
 import { Icon } from '@/components/icon';
 import { Screen } from '@/components/screen';
 import { Button } from '@/components/ui/button';
-import { GlassCard } from '@/components/glass/glass-card';
-import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { SyncCard } from '@/db/sync-card';
 import { AccountCard } from '@/features/auth/account-card';
+import { ProfileChoice, ProfileSection } from '@/features/profile/profile-section';
 import { UnitsCard } from '@/features/weight/units-card';
 
 const THEMES = ['system', 'light', 'dark'] as const;
@@ -19,30 +18,27 @@ export default function ProfileScreen() {
   const active = hasAdaptiveThemes ? 'system' : theme;
 
   return (
-    <Screen title="Profile" backdropRoute="profile" subtitle="Settings and trainer mode.">
+    <Screen title="Profile" backdropRoute="profile" collapsibleTitle subtitle="Account and app settings." contentMaxWidth={600}>
       <AccountCard />
       <SyncCard />
       <UnitsCard />
 
-      <GlassCard>
-        <CardHeader>
-          <CardTitle>Appearance</CardTitle>
-          <CardDescription>Follow the phone, or force light or dark.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <View className="flex-row gap-2">
-            {THEMES.map((t) => (
-              <Button key={t} size="sm" variant={active === t ? 'default' : 'secondary'} onPress={() => Uniwind.setTheme(t)}>
-                <Text className="capitalize">{t}</Text>
-              </Button>
-            ))}
-          </View>
-        </CardContent>
-      </GlassCard>
+      <ProfileSection title="Appearance" description="Choose a theme or follow your phone.">
+        <View className="flex-row flex-wrap gap-2">
+          {THEMES.map((t) => (
+            <ProfileChoice
+              key={t}
+              label={t[0].toUpperCase() + t.slice(1)}
+              selected={active === t}
+              onPress={() => Uniwind.setTheme(t)}
+            />
+          ))}
+        </View>
+      </ProfileSection>
 
       {__DEV__ ? (
         <Link href="/lab" asChild>
-          <Button variant="outline">
+          <Button variant="ghost" className="self-start">
             <Icon name="next" size={18} />
             <Text>Open Design Lab</Text>
           </Button>

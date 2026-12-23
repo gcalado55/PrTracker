@@ -1,9 +1,6 @@
 import { View } from 'react-native';
 
-import { Button } from '@/components/ui/button';
-import { GlassCard } from '@/components/glass/glass-card';
-import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Text } from '@/components/ui/text';
+import { ProfileChoice, ProfileSection } from '@/features/profile/profile-section';
 import type { WeightUnit } from '@/lib/units';
 
 import { useWeightUnit } from './use-weight-unit';
@@ -18,28 +15,22 @@ export function UnitsCard() {
   const { unit, canChange, setUnit } = useWeightUnit();
 
   return (
-    <GlassCard testID="units-card">
-      <CardHeader>
-        <CardTitle>Units</CardTitle>
-        <CardDescription>
-          {canChange ? 'For body weight and lifts.' : 'Available once your profile has synced to this phone.'}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <View className="flex-row gap-2">
+    <ProfileSection
+      testID="units-card"
+      title="Units"
+      description={canChange ? 'For body weight and lifts.' : 'Available once your profile has synced to this phone.'}>
+        <View className="flex-row flex-wrap gap-2">
           {UNITS.map(({ unit: u, label }) => (
-            <Button
+            <ProfileChoice
               key={u}
               testID={`unit-${u}`}
-              size="sm"
-              variant={unit === u ? 'default' : 'secondary'}
+              label={label}
+              selected={unit === u}
               disabled={!canChange}
-              onPress={() => setUnit(u)}>
-              <Text>{label}</Text>
-            </Button>
+              onPress={() => { void setUnit(u); }}
+            />
           ))}
         </View>
-      </CardContent>
-    </GlassCard>
+    </ProfileSection>
   );
 }

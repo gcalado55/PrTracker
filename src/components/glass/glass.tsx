@@ -69,10 +69,15 @@ export function Glass({
     );
   }
 
+  // Web can composite the backdrop filter outside the parent's rounded clip.
+  const surfaceFill = Platform.OS === 'web'
+    ? [StyleSheet.absoluteFill, { borderRadius: radius }]
+    : StyleSheet.absoluteFill;
+
   return (
     <View style={[{ borderRadius: radius, overflow: 'hidden' }, style]} {...props}>
       <BlurView
-        style={StyleSheet.absoluteFill}
+        style={surfaceFill}
         // 'clear' blurs much less, so the background stays recognisable.
         intensity={(Platform.OS === 'android' ? 60 : 40) * (clear ? 0.35 : 1)}
         tint={isDark ? 'systemThinMaterialDark' : 'systemThinMaterialLight'}
@@ -85,7 +90,7 @@ export function Glass({
       <View
         pointerEvents="none"
         style={[
-          StyleSheet.absoluteFill,
+          surfaceFill,
           { backgroundColor: typeof tint === 'string' ? tint : undefined, opacity: clear ? 0.35 : 1 },
         ]}
       />

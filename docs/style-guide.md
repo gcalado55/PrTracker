@@ -12,6 +12,37 @@ This is the practical guide for adding a feature. Read it before you build any U
 4. **Start from the existing pieces:** `<Screen>`, `<GlassCard>`, `<Button>`, `<Text>`, `<Icon>`. Don't restyle them per screen.
 5. **Check both themes** in the Design Lab before you open a PR.
 
+## Design priorities for every new screen
+
+1. **Established PrTracker rules come first.** Preserve `GlassCard`, the topographic backdrop, Switzer, theme tokens, restrained lime accents, and the spacing and component patterns in this guide. Follow the documented exceptions for summaries and dense screens.
+2. **Apply the mobile UX guidance below where relevant.** Adapt each idea to the screen and the platform. If it conflicts with an established rule, keep the established rule and omit or adapt the idea.
+3. **Verify the result.** Check both themes, touch interaction, readability, and reduced motion. Review the screen in the Design Lab or the phone preview where available.
+
+### Mobile interaction and layout
+
+- Keep the primary action in a predictable place across related flows. Use specific, short verb labels such as “Save workout”. Reserve the lime action for the main action.
+- Keep input labels visible while typing. Show formats and requirements before submission, and place actionable errors beside the relevant field.
+- Show the current step and remaining steps in multistep flows. Preserve scroll position, filters, and selections when returning to a list where practical.
+- Make selected and disabled states clear. Explain an unavailable action near the control when the requirement is not obvious.
+- Separate destructive actions from routine actions. Keep the existing confirmation for consequential deletion. Consider Undo for safely reversible changes when recovery is supported.
+- Explain empty states and offer a useful next action. Present dense comparisons as labeled rows or stacked cards on small screens.
+- Check contrast in both themes and with larger text, including placeholders, errors, and selected and disabled states. Prefer touch targets of at least 48 × 48 dp; retain the existing minimum and hit slop guidance below for compact controls.
+
+### Motion and scrolling
+
+- **Rubber band effect** is the preferred new interaction. Let the platform provide natural overscroll and spring-back at list boundaries where supported. Avoid adding a custom bounce to cards or routine actions. Android may show an edge stretch or glow instead of iOS-style spring-back.
+- Give immediate pressed or loading feedback. A subtle, brief pulse can confirm a successful action when useful; preserve the existing success haptic and avoid delaying the next action.
+- Where expansion or navigation benefits from continuity, animate the same card or panel into its expanded state. Gentle icon crossfades and selective masked reveals can clarify a change. Use them sparingly.
+- Dim the background behind a focused dialog. Keep common actions fast and avoid repeatedly animating frequent interactions. Respect Reduce Motion and use immediate state changes when motion is reduced.
+
+### Buttons and icons
+
+- Prefer text alone when the label already communicates the action. Use an icon when it adds recognition or meaning, such as a plus for adding or a check for completion.
+- Keep Phosphor through the shared `<Icon>` component. Use regular outlines for idle states and fill for selected states. Choose simple, recognizable shapes with consistent visual weight.
+- Start with the existing 18 px button icon size. Balance label spacing and padding, and check optical alignment. Keep the touch target generous even when the glyph is small. Give icon-only controls an accessible label.
+- Use the appropriate theme token for contrast. Keep destructive icons distinct and retain confirmation for deletion. Consider a brief crossfade when the icon changes state, subject to Reduce Motion.
+- Review variations in the Design Lab before changing shared icon styling across the app.
+
 ## Where code goes
 | What | Where |
 |---|---|

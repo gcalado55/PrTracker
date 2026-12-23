@@ -1,15 +1,23 @@
 import * as React from 'react';
 import { useRootNavigationState } from 'expo-router';
 import { Keyboard, PanResponder, Platform, Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { useResolveClassNames } from 'uniwind';
 import Animated, {
   cancelAnimation,
   clamp,
+  interpolate,
+  type SharedValue,
+  useAnimatedStyle,
+  useReducedMotion,
   scrollTo,
   useAnimatedReaction,
   useAnimatedRef,
+  useDerivedValue,
   useScrollOffset,
   useSharedValue,
   withDecay,
+  withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -26,10 +34,13 @@ import { Icon } from '@/components/icon';
 import { TopoBackdrop } from '@/components/topo/topo-backdrop';
 import { Text } from '@/components/ui/text';
 
+const TITLE_FADE_END = 48;
+
 type ScreenProps = {
+  /** Navigator route name used to pause the backdrop when covered. */
   backdropRoute?: string;
-  backdropOpacity?: number;
   title: string;
+  collapsibleTitle?: boolean;
   subtitle?: string;
   /** Element shown on the right of the title row (e.g. an add button). */
   action?: React.ReactNode;
@@ -38,6 +49,10 @@ type ScreenProps = {
    * top third down; use it on data-heavy screens (logging sets, charts).
    */
   backdrop?: 'lines' | 'faded' | 'none';
+  /** Optional readable column width for data screens on larger displays. */
+  contentMaxWidth?: number;
+  /** Reduce the backdrop's visual weight on data-heavy screens. */
+  backdropOpacity?: number;
   /**
    * For screens pushed on top of the tabs: shows a round glass back button
    * above the title, and drops the space kept for the tab bar.
@@ -58,13 +73,15 @@ type ScreenProps = {
  * topographic backdrop, scrollable content, and bottom padding so nothing
  * hides under the floating glass tab bar.
  */
-export function Screen({ title, subtitle, action, backdrop = 'lines', backdropRoute, backdropOpacity = 1, onBack, pinned, children }: ScreenProps) {
+export function Screen({ title, subtitle, action, backdrop = 'lines', backdropRoute, contentMaxWidth, backdropOpacity = 1, onBack, pinned, collapsibleTitle, children }: ScreenProps) {
   const navigation = useRootNavigationState();
   const stack = navigation?.routes.find(route => route.name === '__root')?.state ?? navigation;
   const tabs = stack?.routes.find(route => route.name === '(tabs)');
   const tabState = tabs?.state;
   const selectedTab = tabState?.routes[tabState.index ?? 0]?.name;
   const topRoute = stack?.routes[stack.index ?? 0]?.name;
+  // The native iOS modal can leave the underlying screen exposed; the
+  // Android/web modal and the weight history screen cover it completely.
   const tabsExposed = topRoute === '(tabs)' || (topRoute === 'lab' && Platform.OS === 'ios');
   const routeName = backdropRoute?.replace(/^\//, '');
   const backdropVisible = backdropOpacity > 0 && (!routeName ||
@@ -73,6 +90,11 @@ export function Screen({ title, subtitle, action, backdrop = 'lines', backdropRo
   const behindContent = React.useRef<GlassTargetElement>(null);
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const drag = useDragToScroll(scrollRef);
+  const scrollOffset = drag.offset;
+  const scrollingHeader = useAnimatedStyle(() => ({
+    opacity: interpolate(scrollOffset.get(), [16, 36], [1, 0], 'clamp'),
+  }));
+  const [viewportHeight, setViewportHeight] = React.useState(0);
   const header = (
     <ScreenHeader title={title} subtitle={subtitle} action={action} onBack={onBack} blurTarget={behindContent} />
   );
@@ -95,7 +117,13 @@ export function Screen({ title, subtitle, action, backdrop = 'lines', backdropRo
         {pinned ? (
           <View
             testID="screen-pinned"
-            style={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 16, gap: 16 }}
+            style={{
+              paddingTop: insets.top + 12,
+              paddingHorizontal: 20,
+              paddingBottom: 16,
+              gap: 16,
+              ...(contentMaxWidth ? { width: '100%', maxWidth: contentMaxWidth, alignSelf: 'center' } : {}),
+            }}
             {...drag.pinnedHandlers}>
             {header}
             {pinned}
@@ -103,22 +131,89 @@ export function Screen({ title, subtitle, action, backdrop = 'lines', backdropRo
         ) : null}
         <Animated.ScrollView
           ref={scrollRef}
+          scrollEventThrottle={collapsibleTitle ? 16 : undefined}
+          showsVerticalScrollIndicator={false}
           // Taps on buttons work while the keyboard is open (e.g. "Log" right after typing a weight);
           // tapping empty space still closes the keyboard.
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           {...drag.scrollProps}
+          onLayout={(event) => {
+            drag.scrollProps.onLayout(event);
+            if (collapsibleTitle && !pinned) setViewportHeight(event.nativeEvent.layout.height);
+          }}
           contentContainerStyle={{
+            // Short tabs still need enough travel to finish the header transition.
+            minHeight: viewportHeight ? viewportHeight + TITLE_FADE_END : undefined,
+            ...(contentMaxWidth ? { width: '100%', maxWidth: contentMaxWidth, alignSelf: 'center' } : {}),
             paddingTop: pinned ? 0 : insets.top + 12,
             paddingBottom: insets.bottom + (onBack ? 0 : TAB_BAR_HEIGHT) + 32,
             paddingHorizontal: 20,
             gap: 16,
           }}>
-          {pinned ? null : header}
+          {pinned ? null : collapsibleTitle ? (
+            <Animated.View style={scrollingHeader}>{header}</Animated.View>
+          ) : header}
           {children}
         </Animated.ScrollView>
+        {collapsibleTitle && !pinned ? (
+          <CompactTitle title={title} offset={drag.offset} top={insets.top} />
+        ) : null}
       </InScreenGlassTargetProvider>
     </GlassScreen>
+  );
+}
+
+function CompactTitle({ title, offset, top }: { title: string; offset: SharedValue<number>; top: number }) {
+  const fadeId = 'title-fade-' + React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const background = useResolveClassNames('bg-background').backgroundColor as string;
+  const reduced = useReducedMotion();
+  // A single wheel event or fast fling can cross the entire header in one frame.
+  const collapsed = useDerivedValue(() => offset.get() >= 34);
+  const reveal = useDerivedValue(() =>
+    withTiming(collapsed.get() ? 1 : 0, { duration: collapsed.get() ? 420 : 200 })
+  );
+  // Cover the scrolling heading before the compact caption starts to appear.
+  // Keeping the mask separate avoids showing the old subtitle through it.
+  const veil = useAnimatedStyle(() => ({
+    opacity: interpolate(offset.get(), [0, 24], [0, 1], 'clamp'),
+  }));
+  const caption = useAnimatedStyle(() => {
+    const progress = reveal.get();
+    const remaining = reduced ? 0 : 1 - progress;
+    const blur = remaining * 5;
+    return {
+      opacity: Math.min(progress, interpolate(offset.get(), [24, 34], [0, 1], 'clamp')),
+      transform: [{ translateY: remaining * 12 }, { scale: 1 + remaining * 0.1 }],
+      ...(Platform.OS === 'web' ? { filter: `blur(${blur}px)` } :
+        Platform.OS === 'android' && Platform.Version >= 31 ? { filter: blur > 0 ? [{ blur }] : [] } : {}),
+    };
+  });
+
+  return (
+    <View
+      pointerEvents="none"
+      aria-hidden
+      style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top + 96, zIndex: 10 }}>
+      <Animated.View style={[StyleSheet.absoluteFill, veil]}>
+        <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
+          <Defs>
+            <LinearGradient id={fadeId} x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={background} />
+              <Stop offset={(top + 44) / (top + 96)} stopColor={background} />
+              <Stop offset={(top + 70) / (top + 96)} stopColor={background} stopOpacity={0.72} />
+              <Stop offset="1" stopColor={background} stopOpacity={0} />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill={`url(#${fadeId})`} />
+        </Svg>
+        {/* A solid view also covers the scroll compositor's clipped text pixels on web. */}
+        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top + 44, backgroundColor: background }} />
+      </Animated.View>
+      <Animated.View style={[{ paddingTop: top + 12 }, caption]}>
+        <Text className="text-center text-base font-semibold">{title}</Text>
+      </Animated.View>
+    </View>
   );
 }
 
@@ -188,6 +283,7 @@ function useDragToScroll(scrollRef: ReturnType<typeof useAnimatedRef<Animated.Sc
   }
 
   return {
+    offset,
     pinnedHandlers: pan.panHandlers,
     scrollProps: {
       // Touching the list itself stops a flick that started on the pinned part.

@@ -1,0 +1,1051 @@
+{
+  "ROUTES": [
+    {
+      "name": "Today",
+      "a": {
+        "url": "/",
+        "focus": true,
+        "visibility": "visible",
+        "reduced": false,
+        "layers": [
+          {
+            "visible": true,
+            "hash": [
+              -1504287546,
+              1253947653
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -532769127,
+              178642043
+            ]
+          }
+        ]
+      },
+      "b": {
+        "url": "/",
+        "focus": true,
+        "visibility": "visible",
+        "reduced": false,
+        "layers": [
+          {
+            "visible": true,
+            "hash": [
+              1673190270,
+              1835505099
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -532769127,
+              178642043
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Plans",
+      "a": {
+        "url": "/plans",
+        "focus": true,
+        "visibility": "visible",
+        "reduced": false,
+        "layers": [
+          {
+            "visible": true,
+            "hash": [
+              -1332755329,
+              1664936967
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1131604670,
+              1984673658
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -532769127,
+              178642043
+            ]
+          }
+        ]
+      },
+      "b": {
+        "url": "/plans",
+        "focus": true,
+        "visibility": "visible",
+        "reduced": false,
+        "layers": [
+          {
+            "visible": true,
+            "hash": [
+              -1332755329,
+              1664936967
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -728878750,
+              -1696869782
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -532769127,
+              178642043
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "History",
+      "a": {
+        "url": "/history",
+        "focus": true,
+        "visibility": "visible",
+        "reduced": false,
+        "layers": [
+          {
+            "visible": true,
+            "hash": [
+              -1332755329,
+              1664936967
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              974376216,
+              1311531139
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1196057987,
+              -1790508740
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -532769127,
+              178642043
+            ]
+          }
+        ]
+      },
+      "b": {
+        "url": "/history",
+        "focus": true,
+        "visibility": "visible",
+        "reduced": false,
+        "layers": [
+          {
+            "visible": true,
+            "hash": [
+              -1332755329,
+              1664936967
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              974376216,
+              1311531139
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1500803093,
+              -1319737360
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -532769127,
+              178642043
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Profile",
+      "a": {
+        "url": "/profile",
+        "focus": true,
+        "visibility": "visible",
+        "reduced": false,
+        "layers": [
+          {
+            "visible": true,
+            "hash": [
+              -1332755329,
+              1664936967
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              974376216,
+              1311531139
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              1384563486,
+              1195299305
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -532769127,
+              178642043
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1770041089,
+              -859928761
+            ]
+          }
+        ]
+      },
+      "b": {
+        "url": "/profile",
+        "focus": true,
+        "visibility": "visible",
+        "reduced": false,
+        "layers": [
+          {
+            "visible": true,
+            "hash": [
+              -1332755329,
+              1664936967
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              974376216,
+              1311531139
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              1384563486,
+              1195299305
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -532769127,
+              178642043
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              2100598420,
+              1367733679
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Progress",
+      "a": {
+        "url": "/progress",
+        "focus": true,
+        "visibility": "visible",
+        "reduced": false,
+        "layers": [
+          {
+            "visible": true,
+            "hash": [
+              -1332755329,
+              1664936967
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              974376216,
+              1311531139
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              1384563486,
+              1195299305
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -60836427,
+              -1008944937
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              422048655,
+              -1833991835
+            ]
+          }
+        ]
+      },
+      "b": {
+        "url": "/progress",
+        "focus": true,
+        "visibility": "visible",
+        "reduced": false,
+        "layers": [
+          {
+            "visible": true,
+            "hash": [
+              -1332755329,
+              1664936967
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              974376216,
+              1311531139
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              1384563486,
+              1195299305
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -890847197,
+              879037102
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              422048655,
+              -1833991835
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Full trend",
+      "text": "Body weight\nYour weigh-ins over time.\nDay\nWeek\nMonth\nYear\nNov 23, 2026 – Dec 22, 2026\nAverage\n82.4\nk"
+    },
+    {
+      "name": "Back",
+      "state": {
+        "url": "/progress",
+        "focus": true,
+        "visibility": "visible",
+        "reduced": false,
+        "layers": [
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              1675478548,
+              1896590175
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "REDUCED_MOTION": [
+    {
+      "value": "no-preference",
+      "a": {
+        "url": "/progress",
+        "focus": true,
+        "visibility": "visible",
+        "reduced": false,
+        "layers": [
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1517267075,
+              593305986
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          }
+        ]
+      },
+      "b": {
+        "url": "/progress",
+        "focus": true,
+        "visibility": "visible",
+        "reduced": false,
+        "layers": [
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              1863368930,
+              1843013812
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": "reduce",
+      "a": {
+        "url": "/progress",
+        "focus": true,
+        "visibility": "visible",
+        "reduced": true,
+        "layers": [
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              1578331470,
+              -1113323862
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          }
+        ]
+      },
+      "b": {
+        "url": "/progress",
+        "focus": true,
+        "visibility": "visible",
+        "reduced": true,
+        "layers": [
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              1578331470,
+              -1113323862
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": "no-preference",
+      "a": {
+        "url": "/progress",
+        "focus": true,
+        "visibility": "visible",
+        "reduced": false,
+        "layers": [
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -153435698,
+              -206545674
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          }
+        ]
+      },
+      "b": {
+        "url": "/progress",
+        "focus": true,
+        "visibility": "visible",
+        "reduced": false,
+        "layers": [
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -285368066,
+              1149689279
+            ]
+          },
+          {
+            "visible": true,
+            "hash": [
+              -1583150584,
+              745749327
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "VISIBILITY_TEST": {
+    "hiddenA": {
+      "url": "/progress",
+      "focus": true,
+      "visibility": "hidden",
+      "reduced": false,
+      "layers": [
+        {
+          "visible": true,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        },
+        {
+          "visible": true,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        },
+        {
+          "visible": true,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        },
+        {
+          "visible": true,
+          "hash": [
+            -1046610584,
+            1663171518
+          ]
+        },
+        {
+          "visible": true,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        }
+      ]
+    },
+    "hiddenB": {
+      "url": "/progress",
+      "focus": true,
+      "visibility": "hidden",
+      "reduced": false,
+      "layers": [
+        {
+          "visible": true,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        },
+        {
+          "visible": true,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        },
+        {
+          "visible": true,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        },
+        {
+          "visible": true,
+          "hash": [
+            -1046610584,
+            1663171518
+          ]
+        },
+        {
+          "visible": true,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        }
+      ]
+    },
+    "restored": {
+      "url": "/progress",
+      "focus": true,
+      "visibility": "visible",
+      "reduced": false,
+      "layers": [
+        {
+          "visible": true,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        },
+        {
+          "visible": true,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        },
+        {
+          "visible": true,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        },
+        {
+          "visible": true,
+          "hash": [
+            -1187128616,
+            -1108665138
+          ]
+        },
+        {
+          "visible": true,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        }
+      ]
+    },
+    "resumed": {
+      "url": "/progress",
+      "focus": true,
+      "visibility": "visible",
+      "reduced": false,
+      "layers": [
+        {
+          "visible": true,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        },
+        {
+          "visible": true,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        },
+        {
+          "visible": true,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        },
+        {
+          "visible": true,
+          "hash": [
+            -1824616956,
+            917279174
+          ]
+        },
+        {
+          "visible": true,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        }
+      ]
+    }
+  },
+  "PARTIAL_OVERLAY": {
+    "open": {
+      "url": "/progress",
+      "focus": true,
+      "visibility": "visible",
+      "reduced": false,
+      "layers": [
+        {
+          "visible": false,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        },
+        {
+          "visible": false,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        },
+        {
+          "visible": false,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        },
+        {
+          "visible": false,
+          "hash": [
+            475225221,
+            2046810583
+          ]
+        },
+        {
+          "visible": false,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        }
+      ]
+    },
+    "stillOpen": {
+      "url": "/progress",
+      "focus": true,
+      "visibility": "visible",
+      "reduced": false,
+      "layers": [
+        {
+          "visible": false,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        },
+        {
+          "visible": false,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        },
+        {
+          "visible": false,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        },
+        {
+          "visible": false,
+          "hash": [
+            1015330652,
+            -618784350
+          ]
+        },
+        {
+          "visible": false,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        }
+      ]
+    },
+    "closed": {
+      "url": "/progress",
+      "focus": true,
+      "visibility": "visible",
+      "reduced": false,
+      "layers": [
+        {
+          "visible": true,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        },
+        {
+          "visible": true,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        },
+        {
+          "visible": true,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        },
+        {
+          "visible": true,
+          "hash": [
+            1272290165,
+            195480396
+          ]
+        },
+        {
+          "visible": true,
+          "hash": [
+            -1583150584,
+            745749327
+          ]
+        }
+      ]
+    }
+  },
+  "REDUCED_STARTUP": {
+    "startA": {
+      "url": "/progress",
+      "focus": true,
+      "visibility": "visible",
+      "reduced": true,
+      "layers": [
+        {
+          "visible": true,
+          "hash": [
+            474003695,
+            -1825763207
+          ]
+        }
+      ]
+    },
+    "startB": {
+      "url": "/progress",
+      "focus": true,
+      "visibility": "visible",
+      "reduced": true,
+      "layers": [
+        {
+          "visible": true,
+          "hash": [
+            474003695,
+            -1825763207
+          ]
+        }
+      ]
+    },
+    "startC": {
+      "url": "/progress",
+      "focus": true,
+      "visibility": "visible",
+      "reduced": false,
+      "layers": [
+        {
+          "visible": true,
+          "hash": [
+            -966140369,
+            693604221
+          ]
+        }
+      ]
+    },
+    "startD": {
+      "url": "/progress",
+      "focus": true,
+      "visibility": "visible",
+      "reduced": false,
+      "layers": [
+        {
+          "visible": true,
+          "hash": [
+            -1834048295,
+            -236377659
+          ]
+        }
+      ]
+    }
+  }
+}

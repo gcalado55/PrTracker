@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 
 import { Icon } from '@/components/icon';
 import {
@@ -13,9 +13,8 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { GlassCard } from '@/components/glass/glass-card';
-import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
+import { ProfileSection } from '@/features/profile/profile-section';
 
 import { useAuth, useSession } from './auth-provider';
 
@@ -43,24 +42,17 @@ export function AccountCard() {
   }
 
   return (
-    <GlassCard testID="account-card">
-      <CardHeader>
-        <View className="flex-row items-center gap-3">
-          <Icon name={isGuest ? 'guest' : 'profile'} size={32} color="muted-foreground" />
-          <View className="flex-1">
-            <CardTitle>{isGuest ? 'Guest account' : (session.user.email ?? 'Signed in')}</CardTitle>
-            <CardDescription>
-              {isGuest
-                ? 'No sign-up needed. Signing in with Apple, Google or email is coming soon.'
-                : 'Signed in.'}
-            </CardDescription>
-          </View>
-        </View>
-      </CardHeader>
-      <CardContent className="gap-3">
+    <ProfileSection
+      testID="account-card"
+      icon={isGuest ? 'guest' : 'profile'}
+      title={isGuest ? 'Guest account' : (session.user.email ?? 'Signed in')}
+      description={isGuest ? 'No sign-up needed to use PrTracker.' : 'Signed in.'}>
+        <Text className="text-muted-foreground text-xs" selectable>
+          Account ID {session.user.id.slice(0, 8)}
+        </Text>
         <AlertDialog open={open} onOpenChange={(next) => !deleting && setOpen(next)}>
           <AlertDialogTrigger asChild>
-            <Button testID="delete-account" variant="outline" className="border-destructive/40">
+            <Button testID="delete-account" variant="outline" size="sm" className="self-start border-destructive/30">
               <Icon name="delete" size={18} color="destructive" />
               <Text className="text-destructive">Delete account</Text>
             </Button>
@@ -88,10 +80,6 @@ export function AccountCard() {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-        <Text className="text-muted-foreground text-xs" selectable>
-          Account ID {session.user.id.slice(0, 8)}
-        </Text>
-      </CardContent>
-    </GlassCard>
+    </ProfileSection>
   );
 }

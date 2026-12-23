@@ -1,0 +1,302 @@
+[
+  {
+    "label": "chart-press",
+    "feedbackMs": 46.760986328125,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "chart-drag",
+    "feedbackMs": 66.72705078125,
+    "maxScrollGapMs": null,
+    "valid": false
+  },
+  {
+    "label": "typing",
+    "feedbackMs": 24.029052734375,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "typing",
+    "feedbackMs": 22.01904296875,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "typing",
+    "feedbackMs": 28.0087890625,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "typing",
+    "feedbackMs": 22.3330078125,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "save",
+    "feedbackMs": 8.31103515625,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "scroll",
+    "feedbackMs": 47.277099609375,
+    "maxScrollGapMs": 265.73291015625,
+    "valid": {
+      "before": 230,
+      "after": 372
+    }
+  },
+  {
+    "label": "scroll",
+    "feedbackMs": 49.2451171875,
+    "maxScrollGapMs": 99.99609375,
+    "valid": {
+      "before": 372,
+      "after": 144
+    }
+  },
+  {
+    "label": "chart-press",
+    "feedbackMs": 31.52294921875,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "chart-drag",
+    "feedbackMs": 29.822998046875,
+    "maxScrollGapMs": null,
+    "valid": false
+  },
+  {
+    "label": "typing",
+    "feedbackMs": 16.45703125,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "typing",
+    "feedbackMs": 25.447021484375,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "typing",
+    "feedbackMs": 24.43701171875,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "typing",
+    "feedbackMs": 25.427001953125,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "save",
+    "feedbackMs": 8.405029296875,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "scroll",
+    "feedbackMs": 45.036865234375,
+    "maxScrollGapMs": 99.99609375,
+    "valid": {
+      "before": 230,
+      "after": 429
+    }
+  },
+  {
+    "label": "scroll",
+    "feedbackMs": 50.0048828125,
+    "maxScrollGapMs": 99.99609375,
+    "valid": {
+      "before": 429,
+      "after": 201
+    }
+  },
+  {
+    "label": "chart-press",
+    "feedbackMs": 27.616943359375,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "chart-drag",
+    "feedbackMs": 33.9169921875,
+    "maxScrollGapMs": null,
+    "valid": false
+  },
+  {
+    "label": "typing",
+    "feedbackMs": 24.551025390625,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "typing",
+    "feedbackMs": 22.541015625,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "typing",
+    "feedbackMs": 32.531005859375,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "typing",
+    "feedbackMs": 23.85498046875,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "save",
+    "feedbackMs": 12.8330078125,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "scroll",
+    "feedbackMs": 36.799072265625,
+    "maxScrollGapMs": 99.99609375,
+    "valid": {
+      "before": 230,
+      "after": 458
+    }
+  },
+  {
+    "label": "scroll",
+    "feedbackMs": 23.76904296875,
+    "maxScrollGapMs": 99.99609375,
+    "valid": {
+      "before": 458,
+      "after": 230
+    }
+  },
+  {
+    "label": "chart-press",
+    "feedbackMs": 30.046875,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "chart-drag",
+    "feedbackMs": 30.346923828125,
+    "maxScrollGapMs": null,
+    "valid": false
+  },
+  {
+    "label": "typing",
+    "feedbackMs": 16.64697265625,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "typing",
+    "feedbackMs": 20.63720703125,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "typing",
+    "feedbackMs": 20.627197265625,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "typing",
+    "feedbackMs": 20.6171875,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "save",
+    "feedbackMs": 13.59521484375,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "scroll",
+    "feedbackMs": 45.560791015625,
+    "maxScrollGapMs": 99.99609375,
+    "valid": {
+      "before": 230,
+      "after": 458
+    }
+  },
+  {
+    "label": "scroll",
+    "feedbackMs": 34.197021484375,
+    "maxScrollGapMs": 99.99609375,
+    "valid": {
+      "before": 458,
+      "after": 230
+    }
+  },
+  {
+    "label": "chart-press",
+    "feedbackMs": 25.474853515625,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "chart-drag",
+    "feedbackMs": 32.775146484375,
+    "maxScrollGapMs": null,
+    "valid": false
+  },
+  {
+    "label": "typing",
+    "feedbackMs": 25.074951171875,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "typing",
+    "feedbackMs": 23.06494140625,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "typing",
+    "feedbackMs": 32.054931640625,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "typing",
+    "feedbackMs": 21.37890625,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "save",
+    "feedbackMs": 29.02294921875,
+    "maxScrollGapMs": null,
+    "valid": true
+  },
+  {
+    "label": "scroll",
+    "feedbackMs": 49.322998046875,
+    "maxScrollGapMs": 99.99609375,
+    "valid": {
+      "before": 230,
+      "after": 458
+    }
+  },
+  {
+    "label": "scroll",
+    "feedbackMs": 33.9580078125,
+    "maxScrollGapMs": 99.995849609375,
+    "valid": {
+      "before": 458,
+      "after": 230
+    }
+  }
+]

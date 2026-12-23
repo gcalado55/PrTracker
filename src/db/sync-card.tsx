@@ -2,13 +2,12 @@ import { toCompilableQuery } from '@powersync/drizzle-driver';
 import { useQuery, useStatus } from '@powersync/react';
 import { count, eq, isNull } from 'drizzle-orm';
 import * as React from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/icon';
-import { GlassCard } from '@/components/glass/glass-card';
-import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { useSession } from '@/features/auth/auth-provider';
+import { ProfileSection } from '@/features/profile/profile-section';
 
 import { POWERSYNC_URL } from './connector';
 import { bodyWeights, db, exercises } from './index';
@@ -70,23 +69,15 @@ export function SyncCard() {
   }
 
   return (
-    <GlassCard testID="sync-card">
-      <CardHeader>
-        <View className="flex-row items-center gap-3">
-          <Icon name={icon} size={32} color="muted-foreground" />
-          <View className="flex-1">
-            <CardTitle testID="sync-title">{title}</CardTitle>
-            <CardDescription>{description}</CardDescription>
-          </View>
-        </View>
-      </CardHeader>
+    <ProfileSection testID="sync-card" titleTestID="sync-title" icon={icon} title={title} description={description}>
       {__DEV__ ? <SyncDevTools /> : null}
-    </GlassCard>
+    </ProfileSection>
   );
 }
 
 /** Dev builds only: what's in the on-device database, to check sync at a glance. */
 function SyncDevTools() {
+  const [expanded, setExpanded] = React.useState(false);
   const session = useSession();
   const userId = session.user.id;
 
@@ -98,10 +89,25 @@ function SyncDevTools() {
   );
 
   return (
-    <CardContent>
-      <Text testID="sync-dev-counts" className="text-muted-foreground text-xs">
-        Dev · on this device: {plural(library[0]?.n ?? 0, 'library exercise')} · {plural(weights[0]?.n ?? 0, 'weigh-in')}
-      </Text>
-    </CardContent>
+    <View className="gap-1">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
+        onPress={() => setExpanded(!expanded)}
+        className="min-h-11 flex-row items-center gap-1 self-start">
+        <Text className="text-muted-foreground text-sm">Device details</Text>
+        <Icon
+          name="next"
+          size={16}
+          color="muted-foreground"
+          style={{ transform: [{ rotate: expanded ? '90deg' : '0deg' }] }}
+        />
+      </Pressable>
+      {expanded ? (
+        <Text testID="sync-dev-counts" className="text-muted-foreground text-xs">
+          {plural(library[0]?.n ?? 0, 'library exercise')} · {plural(weights[0]?.n ?? 0, 'weigh-in')}
+        </Text>
+      ) : null}
+    </View>
   );
 }
