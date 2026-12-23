@@ -11,6 +11,7 @@ import { CloudCheckIcon } from 'phosphor-react-native/src/icons/CloudCheck';
 import { CloudSlashIcon } from 'phosphor-react-native/src/icons/CloudSlash';
 import { PaperPlaneTiltIcon } from 'phosphor-react-native/src/icons/PaperPlaneTilt';
 import { PlusIcon } from 'phosphor-react-native/src/icons/Plus';
+import { PlayIcon } from 'phosphor-react-native/src/icons/Play';
 import { ScalesIcon } from 'phosphor-react-native/src/icons/Scales';
 import { TimerIcon } from 'phosphor-react-native/src/icons/Timer';
 import { TrashIcon } from 'phosphor-react-native/src/icons/Trash';
@@ -37,6 +38,7 @@ export const ICONS = {
   weight: ScalesIcon,
   pr: TrophyIcon,
   add: PlusIcon,
+  play: PlayIcon,
   done: CheckIcon,
   back: CaretLeftIcon,
   next: CaretRightIcon,
