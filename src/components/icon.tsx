@@ -4,8 +4,8 @@ import { CaretLeftIcon } from 'phosphor-react-native/src/icons/CaretLeft';
 import { CaretRightIcon } from 'phosphor-react-native/src/icons/CaretRight';
 import { ChartLineUpIcon } from 'phosphor-react-native/src/icons/ChartLineUp';
 import { CheckIcon } from 'phosphor-react-native/src/icons/Check';
-import { ClipboardTextIcon } from 'phosphor-react-native/src/icons/ClipboardText';
-import { ClockCounterClockwiseIcon } from 'phosphor-react-native/src/icons/ClockCounterClockwise';
+import { ClipboardIcon } from 'phosphor-react-native/src/icons/Clipboard';
+import { ClockIcon } from 'phosphor-react-native/src/icons/Clock';
 import { CloudArrowUpIcon } from 'phosphor-react-native/src/icons/CloudArrowUp';
 import { CloudCheckIcon } from 'phosphor-react-native/src/icons/CloudCheck';
 import { CloudSlashIcon } from 'phosphor-react-native/src/icons/CloudSlash';
@@ -15,7 +15,7 @@ import { ScalesIcon } from 'phosphor-react-native/src/icons/Scales';
 import { TimerIcon } from 'phosphor-react-native/src/icons/Timer';
 import { TrashIcon } from 'phosphor-react-native/src/icons/Trash';
 import { TrophyIcon } from 'phosphor-react-native/src/icons/Trophy';
-import { UserCircleIcon } from 'phosphor-react-native/src/icons/UserCircle';
+import { UserIcon } from 'phosphor-react-native/src/icons/User';
 import { UserCircleDashedIcon } from 'phosphor-react-native/src/icons/UserCircleDashed';
 import { UsersIcon } from 'phosphor-react-native/src/icons/Users';
 import { WifiSlashIcon } from 'phosphor-react-native/src/icons/WifiSlash';
@@ -29,10 +29,10 @@ import { useCSSVariable } from 'uniwind';
  */
 export const ICONS = {
   today: BarbellIcon,
-  plans: ClipboardTextIcon,
-  history: ClockCounterClockwiseIcon,
+  plans: ClipboardIcon,
+  history: ClockIcon,
   progress: ChartLineUpIcon,
-  profile: UserCircleIcon,
+  profile: UserIcon,
   timer: TimerIcon,
   weight: ScalesIcon,
   pr: TrophyIcon,
@@ -61,7 +61,7 @@ export type IconProps = Omit<PhosphorIconProps, 'color' | 'weight'> & {
   name: IconName;
   /** Theme token; defaults to foreground. */
   color?: IconColor;
-  /** 'regular' for idle, 'fill' for active/selected. */
+  /** Use heavier weights for compact navigation and fill for selected tabs. */
   weight?: IconWeight;
 };
 

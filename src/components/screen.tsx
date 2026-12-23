@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { useRootNavigationState } from 'expo-router';
 import { Keyboard, PanResponder, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useResolveClassNames } from 'uniwind';
 import Animated, {
@@ -33,8 +34,11 @@ import { TAB_BAR_HEIGHT } from '@/components/glass/glass-tab-bar';
 import { Icon } from '@/components/icon';
 import { TopoBackdrop } from '@/components/topo/topo-backdrop';
 import { Text } from '@/components/ui/text';
+import { RubberCardMotion } from '@/components/rubber-card-motion';
+import { useRubberBand } from '@/components/use-rubber-band';
 
 const TITLE_FADE_END = 48;
+const WEB_TOP_CLIP = 8;
 
 type ScreenProps = {
   /** Navigator route name used to pause the backdrop when covered. */
@@ -87,9 +91,11 @@ export function Screen({ title, subtitle, action, backdrop = 'lines', backdropRo
   const backdropVisible = backdropOpacity > 0 && (!routeName ||
     (tabsExposed && selectedTab === routeName) || topRoute === routeName);
   const insets = useSafeAreaInsets();
+  const background = useResolveClassNames('bg-background').backgroundColor as string;
   const behindContent = React.useRef<GlassTargetElement>(null);
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const drag = useDragToScroll(scrollRef);
+  const rubber = useRubberBand(scrollRef, drag.offset);
   const scrollOffset = drag.offset;
   const scrollingHeader = useAnimatedStyle(() => ({
     opacity: interpolate(scrollOffset.get(), [16, 36], [1, 0], 'clamp'),
@@ -114,6 +120,7 @@ export function Screen({ title, subtitle, action, backdrop = 'lines', backdropRo
         ) : null}
       </GlassTarget>
       <InScreenGlassTargetProvider value={behindContent}>
+        <RubberCardMotion.Provider value={rubber.cardPull}>
         {pinned ? (
           <View
             testID="screen-pinned"
@@ -129,39 +136,73 @@ export function Screen({ title, subtitle, action, backdrop = 'lines', backdropRo
             {pinned}
           </View>
         ) : null}
+        <RubberGesture gesture={rubber.gestures.pan} enabled={Platform.OS === 'android' && !rubber.reduced}>
+        <View collapsable={false} style={{ flex: 1, overflow: 'hidden', marginTop: Platform.OS === 'web' && !pinned ? WEB_TOP_CLIP : 0 }} {...rubber.touchProps}>
+        <RubberGesture gesture={rubber.gestures.native} enabled={Platform.OS === 'android' && !rubber.reduced}>
         <Animated.ScrollView
           ref={scrollRef}
           scrollEventThrottle={collapsibleTitle ? 16 : undefined}
           showsVerticalScrollIndicator={false}
+          bounces={!rubber.reduced}
+          overScrollMode="never"
           // Taps on buttons work while the keyboard is open (e.g. "Log" right after typing a weight);
           // tapping empty space still closes the keyboard.
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           {...drag.scrollProps}
+          onContentSizeChange={(width, height) => {
+            rubber.setContentHeight(height);
+            drag.scrollProps.onContentSizeChange(width, height);
+          }}
           onLayout={(event) => {
+            rubber.setViewHeight(event.nativeEvent.layout.height);
             drag.scrollProps.onLayout(event);
             if (collapsibleTitle && !pinned) setViewportHeight(event.nativeEvent.layout.height);
           }}
-          contentContainerStyle={{
+          contentContainerStyle={{ flexGrow: 1 }}>
+          <Animated.View style={[{
+            flexGrow: 1,
             // Short tabs still need enough travel to finish the header transition.
             minHeight: viewportHeight ? viewportHeight + TITLE_FADE_END : undefined,
             ...(contentMaxWidth ? { width: '100%', maxWidth: contentMaxWidth, alignSelf: 'center' } : {}),
-            paddingTop: pinned ? 0 : insets.top + 12,
+            paddingTop: pinned ? 0 : insets.top + 12 - (Platform.OS === 'web' ? WEB_TOP_CLIP : 0),
             paddingBottom: insets.bottom + (onBack ? 0 : TAB_BAR_HEIGHT) + 32,
             paddingHorizontal: 20,
             gap: 16,
-          }}>
+          }, rubber.style]}>
           {pinned ? null : collapsibleTitle ? (
             <Animated.View style={scrollingHeader}>{header}</Animated.View>
           ) : header}
           {children}
+          </Animated.View>
         </Animated.ScrollView>
+        </RubberGesture>
+        </View>
+        </RubberGesture>
         {collapsibleTitle && !pinned ? (
           <CompactTitle title={title} offset={drag.offset} top={insets.top} />
         ) : null}
+        {/* Keep the web scroll compositor from painting clipped content along
+            the top edge. This layer stays opaque throughout title transitions. */}
+        {Platform.OS === 'web' ? (
+          <View
+            pointerEvents="none"
+            aria-hidden
+            style={{ position: 'absolute', top: 0, left: 0, right: 0, height: WEB_TOP_CLIP, backgroundColor: background, zIndex: 11 }}
+          />
+        ) : null}
+        </RubberCardMotion.Provider>
       </InScreenGlassTargetProvider>
     </GlassScreen>
   );
+}
+
+function RubberGesture({ gesture, enabled, children }: {
+  gesture: ReturnType<typeof useRubberBand>['gestures']['pan' | 'native'];
+  enabled: boolean;
+  children: React.ReactElement;
+}) {
+  return enabled ? <GestureDetector gesture={gesture}>{children}</GestureDetector> : children;
 }
 
 function CompactTitle({ title, offset, top }: { title: string; offset: SharedValue<number>; top: number }) {

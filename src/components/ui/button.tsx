@@ -14,30 +14,22 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: cn(
-          'bg-primary active:bg-primary/90 shadow-sm shadow-black/5',
-          Platform.select({ web: 'hover:bg-primary/90' })
-        ),
+        default: 'bg-primary active:bg-primary/90 shadow-sm shadow-black/5',
         destructive: cn(
           'bg-destructive active:bg-destructive/90 dark:bg-destructive/60 shadow-sm shadow-black/5',
           Platform.select({
-            web: 'hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40',
+            web: 'focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40',
           })
         ),
-        outline: cn(
-          'border-border bg-background active:bg-accent dark:bg-input/30 dark:border-input dark:active:bg-input/50 border shadow-sm shadow-black/5',
+        'destructive-outline': cn(
+          'border border-destructive/30 bg-transparent active:bg-destructive/15 dark:active:bg-destructive/15',
           Platform.select({
-            web: 'hover:bg-accent dark:hover:bg-input/50',
+            web: 'focus-visible:border-destructive focus-visible:ring-destructive/30 dark:focus-visible:ring-destructive/40',
           })
         ),
-        secondary: cn(
-          'bg-secondary active:bg-secondary/80 shadow-sm shadow-black/5',
-          Platform.select({ web: 'hover:bg-secondary/80' })
-        ),
-        ghost: cn(
-          'active:bg-accent dark:active:bg-accent/50',
-          Platform.select({ web: 'hover:bg-accent dark:hover:bg-accent/50' })
-        ),
+        outline: 'border-border bg-background active:bg-accent dark:bg-input/30 dark:border-input dark:active:bg-input/50 border shadow-sm shadow-black/5',
+        secondary: 'bg-secondary active:bg-secondary/80 shadow-sm shadow-black/5',
+        ghost: 'active:bg-accent dark:active:bg-accent/50',
         link: '',
       },
       size: {
@@ -64,15 +56,13 @@ const buttonTextVariants = cva(
       variant: {
         default: 'text-primary-foreground',
         destructive: 'text-white',
-        outline: cn(
-          'group-active:text-accent-foreground',
-          Platform.select({ web: 'group-hover:text-accent-foreground' })
-        ),
+        'destructive-outline': 'text-destructive',
+        outline: 'group-active:text-accent-foreground',
         secondary: 'text-secondary-foreground',
         ghost: 'group-active:text-accent-foreground',
         link: cn(
           'text-primary-text group-active:underline',
-          Platform.select({ web: 'underline-offset-4 hover:underline group-hover:underline' })
+          Platform.select({ web: 'underline-offset-4 underline' })
         ),
       },
       size: {

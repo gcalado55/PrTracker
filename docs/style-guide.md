@@ -30,15 +30,18 @@ This is the practical guide for adding a feature. Read it before you build any U
 
 ### Motion and scrolling
 
-- **Rubber band effect** is the preferred new interaction. Let the platform provide natural overscroll and spring-back at list boundaries where supported. Avoid adding a custom bounce to cards or routine actions. Android may show an edge stretch or glow instead of iOS-style spring-back.
+- **Rubber band scrolling** is a shared page interaction. Pulling beyond either page boundary should meet increasing resistance and spring back on release. Cards can follow the pull with a restrained spring delay. Keep the topographic lines unchanged, respect Reduce Motion, and avoid bouncing routine actions.
 - Give immediate pressed or loading feedback. A subtle, brief pulse can confirm a successful action when useful; preserve the existing success haptic and avoid delaying the next action.
 - Where expansion or navigation benefits from continuity, animate the same card or panel into its expanded state. Gentle icon crossfades and selective masked reveals can clarify a change. Use them sparingly.
 - Dim the background behind a focused dialog. Keep common actions fast and avoid repeatedly animating frequent interactions. Respect Reduce Motion and use immediate state changes when motion is reduced.
 
 ### Buttons and icons
 
-- Prefer text alone when the label already communicates the action. Use an icon when it adds recognition or meaning, such as a plus for adding or a check for completion.
-- Keep Phosphor through the shared `<Icon>` component. Use regular outlines for idle states and fill for selected states. Choose simple, recognizable shapes with consistent visual weight.
+- **Use a check for familiar, unambiguous inline confirmation actions**, such as saving a weigh-in. Give icon-only buttons an accessible action label and a generous touch target. Keep descriptive labels for actions such as “Start workout”. Use lime for the main action.
+- **Navigation to a named destination keeps its label.** Pair it with a recognizable icon when useful, such as the chart icon beside “Full trend”. Keep simple text labels where an icon adds little.
+- **Add actions may use a simple plus**, such as “Add exercise”. A check can communicate completion. Keep these icons visually secondary to the label.
+- **Navigation uses simple Phosphor shapes with bold outlines for idle tabs and filled icons for the selected tab**, with visible labels. Keep icon-only controls for familiar actions and give them an accessible label.
+- Keep Phosphor through the shared `<Icon>` component. Use regular outlines for other idle states and fill for selected states. Choose simple, recognizable shapes with consistent visual weight.
 - Start with the existing 18 px button icon size. Balance label spacing and padding, and check optical alignment. Keep the touch target generous even when the glyph is small. Give icon-only controls an accessible label.
 - Use the appropriate theme token for contrast. Keep destructive icons distinct and retain confirmation for deletion. Consider a brief crossfade when the icon changes state, subject to Reduce Motion.
 - Review variations in the Design Lab before changing shared icon styling across the app.
@@ -176,7 +179,7 @@ These already exist in `src/features/weight/`; reuse their shape.
 
 **Input and action on one line** (`weight-card.tsx`)
 - the input is `h-11`
-- the button is `h-11 px-5`, with an icon and a one-word label
+- the button is `h-11 px-5`, with a short text label and an icon only when useful
 - an inline error goes underneath in `text-destructive text-sm`
 
 **List in a card** (`weigh-in-list.tsx`)
@@ -207,7 +210,7 @@ These already exist in `src/features/weight/`; reuse their shape.
 - a screen opened on top of the tabs still uses `<Screen>`, and passes `onBack`
 - that gives it a round glass back button above the title, and drops the space kept for the tab bar
 - register it in the root `Stack` in `src/app/_layout.tsx`, so it slides in and the iOS edge swipe goes back
-- open it from a card with an `outline` `size="sm"` button: an icon plus one word ("Trend")
+- open it from a card with an `outline` `size="sm"` button and a clear label ("Trend")
 
 **Chart** (`weight-chart.tsx`)
 - drawn with `react-native-svg`, inside a `<GlassCard>`, on a screen with `backdrop="faded"`

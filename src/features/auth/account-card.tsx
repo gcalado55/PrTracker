@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { ActivityIndicator } from 'react-native';
 
-import { Icon } from '@/components/icon';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -44,7 +43,6 @@ export function AccountCard() {
   return (
     <ProfileSection
       testID="account-card"
-      icon={isGuest ? 'guest' : 'profile'}
       title={isGuest ? 'Guest account' : (session.user.email ?? 'Signed in')}
       description={isGuest ? 'No sign-up needed to use PrTracker.' : 'Signed in.'}>
         <Text className="text-muted-foreground text-xs" selectable>
@@ -52,8 +50,7 @@ export function AccountCard() {
         </Text>
         <AlertDialog open={open} onOpenChange={(next) => !deleting && setOpen(next)}>
           <AlertDialogTrigger asChild>
-            <Button testID="delete-account" variant="outline" size="sm" className="self-start border-destructive/30">
-              <Icon name="delete" size={18} color="destructive" />
+            <Button testID="delete-account" variant="destructive-outline" size="sm" className="self-start">
               <Text className="text-destructive">Delete account</Text>
             </Button>
           </AlertDialogTrigger>

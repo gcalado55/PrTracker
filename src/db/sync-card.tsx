@@ -2,12 +2,9 @@ import { toCompilableQuery } from '@powersync/drizzle-driver';
 import { useQuery, useStatus } from '@powersync/react';
 import { count, eq, isNull } from 'drizzle-orm';
 import * as React from 'react';
-import { Pressable, View } from 'react-native';
-
-import { Icon, type IconName } from '@/components/icon';
 import { Text } from '@/components/ui/text';
 import { useSession } from '@/features/auth/auth-provider';
-import { ProfileSection } from '@/features/profile/profile-section';
+import { ProfileDisclosure, ProfileSection } from '@/features/profile/profile-section';
 
 import { POWERSYNC_URL } from './connector';
 import { bodyWeights, db, exercises } from './index';
@@ -44,32 +41,27 @@ export function SyncCard() {
     return () => clearInterval(id);
   }, []);
 
-  let icon: IconName;
   let title: string;
   let description: string;
 
   if (!POWERSYNC_URL) {
-    icon = 'sync-off';
     title = 'This device only';
     description = 'Sync isn’t set up in this build. Everything is saved on this phone.';
   } else if (!status.connected) {
-    icon = 'offline';
     title = 'Offline';
     description = pending
       ? `${plural(pending, 'change')} saved on this phone, waiting to upload when you’re back online.`
       : 'Everything is saved on this phone and syncs when you’re back online.';
   } else if (pending || status.dataFlowStatus.uploading || status.dataFlowStatus.downloading) {
-    icon = 'syncing';
     title = 'Syncing…';
     description = pending ? `Uploading ${plural(pending, 'change')}.` : 'Getting the latest changes.';
   } else {
-    icon = 'synced';
     title = 'Up to date';
     description = status.lastSyncedAt ? `Last synced ${timeAgo(status.lastSyncedAt)}.` : 'All changes are saved.';
   }
 
   return (
-    <ProfileSection testID="sync-card" titleTestID="sync-title" icon={icon} title={title} description={description}>
+    <ProfileSection testID="sync-card" titleTestID="sync-title" title={title} description={description}>
       {__DEV__ ? <SyncDevTools /> : null}
     </ProfileSection>
   );
@@ -77,7 +69,6 @@ export function SyncCard() {
 
 /** Dev builds only: what's in the on-device database, to check sync at a glance. */
 function SyncDevTools() {
-  const [expanded, setExpanded] = React.useState(false);
   const session = useSession();
   const userId = session.user.id;
 
@@ -89,25 +80,10 @@ function SyncDevTools() {
   );
 
   return (
-    <View className="gap-1">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded }}
-        onPress={() => setExpanded(!expanded)}
-        className="min-h-11 flex-row items-center gap-1 self-start">
-        <Text className="text-muted-foreground text-sm">Device details</Text>
-        <Icon
-          name="next"
-          size={16}
-          color="muted-foreground"
-          style={{ transform: [{ rotate: expanded ? '90deg' : '0deg' }] }}
-        />
-      </Pressable>
-      {expanded ? (
+    <ProfileDisclosure label="Device details">
         <Text testID="sync-dev-counts" className="text-muted-foreground text-xs">
           {plural(library[0]?.n ?? 0, 'library exercise')} · {plural(weights[0]?.n ?? 0, 'weigh-in')}
         </Text>
-      ) : null}
-    </View>
+    </ProfileDisclosure>
   );
 }

@@ -1,8 +1,9 @@
 import * as Haptics from 'expo-haptics';
 import * as React from 'react';
-import { Keyboard, Platform, View } from 'react-native';
+import { ActivityIndicator, Keyboard, Platform, View } from 'react-native';
 
 import { GlassCard } from '@/components/glass/glass-card';
+import { Icon } from '@/components/icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
@@ -75,8 +76,8 @@ export function WeightLogCard({ unit, onLog }: Props) {
           />
           <Text className="text-muted-foreground absolute right-3 font-medium">{unit}</Text>
         </View>
-        <Button testID="weight-log" className="h-11 px-5" onPress={log} disabled={saving || !text.trim()}>
-          <Text>{saving ? 'Saving…' : 'Log'}</Text>
+        <Button testID="weight-log" size="icon" className="h-11 w-11" onPress={log} disabled={saving || !text.trim()} accessibilityLabel="Save weigh-in" accessibilityState={{ busy: saving }}>
+          {saving ? <ActivityIndicator size="small" /> : <Icon name="done" size={22} weight="bold" color="primary-foreground" />}
         </Button>
       </View>
       {error ? <Text testID="weight-error" className="text-destructive text-sm">{error}</Text> : null}

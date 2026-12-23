@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import * as React from 'react';
 import { View } from 'react-native';
 
-import { Icon } from '@/components/icon';
 import { GlassCard } from '@/components/glass/glass-card';
+import { Icon } from '@/components/icon';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { formatWeight, formatWeightChange, formatWeightValue, type WeightUnit } from '@/lib/units';
@@ -45,11 +45,11 @@ export function WeightCard({ weighIns, unit }: Props) {
           <Button
             testID="weight-trend"
             variant="ghost"
-            className="h-11 -mr-2 gap-2 px-2"
+            className="h-11 -mr-2 px-2"
             size="sm"
             onPress={() => router.push('/weight-history')}
             accessibilityLabel="See full weight trend">
-            <Icon name="progress" size={16} color="foreground" />
+            <Icon name="progress" size={18} color="foreground" />
             <Text>Full trend</Text>
           </Button>
         ) : null}

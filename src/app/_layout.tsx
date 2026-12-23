@@ -9,6 +9,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as React from 'react';
 import { Platform } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useUniwind } from 'uniwind';
 
 import { GlassBackdropProvider } from '@/components/glass/glass-backdrop';
@@ -64,6 +65,7 @@ function AppShell() {
   if (auth.status === 'error') return <StartupError problem={auth.problem} onRetry={auth.retry} />;
 
   return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <SyncProvider>
       <GlassBackdropProvider>
         <Stack screenOptions={{ headerShown: false }}>
@@ -75,5 +77,6 @@ function AppShell() {
         <PortalHost />
       </GlassBackdropProvider>
     </SyncProvider>
+    </GestureHandlerRootView>
   );
 }
