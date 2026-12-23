@@ -2,10 +2,10 @@
 
 ### Branch decision gate
 
-After a new plan or a material plan revision, the orchestrator must complete the following read-only
-assessment before presenting the Plan report. Refresh live evidence if relevant Git or GitHub state changes, scope changes
+Before specification, the orchestrator must complete the following read-only
+assessment. Revisit it after planning or a material plan revision. Refresh live evidence if relevant Git or GitHub state changes, scope changes
 materially, or the approved branch becomes unsuitable. Reuse verified findings
-for editorial revisions when still current. No additional agent runs.
+for editorial revisions when still current.
 
 1. **Local Git** - Inspect the current branch, HEAD, upstream, remotes, local
    branches, staged, unstaged and untracked work. Compare the planned files
@@ -31,15 +31,18 @@ verified base appropriate to the target release. Name new branches with a short
 kebab-case slug under `feat/`, `fix/`, `refactor/`, `design/`, `hotfix/` or `chore/`.
 
 Include the current branch, local changes, GitHub findings, synchronization,
-conflict risk and rationale in the Plan report. Recommend staying, switching
+conflict risk and rationale in the initial report. Recommend staying, switching
 or creating, with the exact target, base and proposed publication/upstream.
-Stop before `sdd-tasks` until the user approves both plan and branch choice.
-One reply can approve both. Plan approval alone grants no Git permissions.
+Before specification, ask for approval of the branch choice and any proposed
+commit, push, upstream or PR operations. If no mutation is needed, report the
+decision. Before `sdd-tasks`, obtain plan approval and reconfirm the branch only
+if the decision changed. Plan approval alone grants no Git permissions.
 
 ### Git safety and commit proposals
 
-- Only the orchestrator may perform Git operations that change state, and only
-  as explicitly authorized. Distinguish creating or switching locally from
+- The orchestrator coordinates Git operations. Assigned workflow agents may
+  perform explicitly authorized, scoped Git operations and must report commands,
+  results and resulting branch state for the orchestrator to verify. Distinguish creating or switching locally from
   publishing and setting upstream. Never stage, push, merge, delete branches,
   open PRs, stash, discard or move work without permission. If switching would
   carry or endanger edits, explain the affected files and wait for direction.

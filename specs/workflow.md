@@ -1,6 +1,9 @@
 # SDD workflow
 
-Start with the user's feature idea and explicit setup approval. Create artifacts
+Start with the user's feature idea and explicit setup approval. Before specification,
+run the initial branch assessment in specs/branch-gate.md. Ask about any needed
+commit, push, branch creation or pull request separately, and carry out only the
+operations the user approves. Create artifacts
 under specs/<slug>/ as phases run. Preserve existing work.
 
 Run one named agent at a time in order: sdd-specify, sdd-clarify, sdd-plan,
@@ -15,8 +18,9 @@ recommended defaults per round. Answers alone do not approve the spec.
 Record resolved ambiguities or explicitly accepted uncertainties. Obtain
 approval before planning.
 
-After Plan, apply specs/branch-gate.md. Obtain both plan and branch approval
-before Tasks. The plan approval grants no Git permissions.
+After Plan, refresh the branch assessment if scope or Git state materially changed.
+Obtain plan and branch approval before Tasks. Reuse an unchanged approved branch
+decision. Plan approval grants no additional Git permissions.
 
 Tasks may suggest coherent batches with dependencies, AC references and
 individual done checks. The user must explicitly approve a batch or all tasks.

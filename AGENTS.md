@@ -58,9 +58,10 @@ or meaningful handoffs, with authorization for external writes.
 For requested or resumed SDD, follow specs/workflow.md. Use the six named
 agents sequentially, with explicit user approval at each phase or approved
 implementation batch. Preserve stable AC IDs, task checks and decisions.
-After planning, follow specs/branch-gate.md and obtain plan and branch approval
-before Tasks. Preserve existing work and require explicit permission for Git
-mutations. Read specs/branch-gate.md before any Git mutation, including outside
+Assess the branch at the start using specs/branch-gate.md. Recheck after planning
+when scope or Git state changes. The orchestrator coordinates Git and assigned
+agents execute explicitly approved operations. Preserve existing work and require
+explicit permission for Git mutations. Read specs/branch-gate.md before any Git mutation, including outside
 SDD. Failed validation returns to the user for a decision.
 
 ## Context and checks
