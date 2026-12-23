@@ -162,7 +162,8 @@ export function WeekSection({ weighIns }: { weighIns: WeighIn[] }) {
       title="This week"
       action={
         <View className="flex-row items-center gap-1">
-          {inARow > 0 ? <Icon name="streak" size={16} color="primary-text" weight="fill" /> : null}
+          <Icon name="streak" size={16} color={inARow >= 3 ? 'primary-text' : 'muted-foreground'}
+            weight={inARow >= 3 ? 'fill' : 'regular'} />
           <Text testID="streak" className="text-muted-foreground text-sm">
             {inARow > 1 ? `${inARow} days in a row` : inARow === 1 ? '1 day in a row' : 'No streak yet'}
           </Text>
