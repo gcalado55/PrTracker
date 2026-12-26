@@ -58,7 +58,7 @@ This is the practical guide for adding a feature. Read it before you build any U
 
 ## A new screen
 
-Use `<Screen>` for the title, subtitle, topographic backdrop, scrolling, 20 px page padding, tab bar clearance and Android glass target. Use `collapsibleTitle` for the centered title on scroll. Use `backdrop="faded"` for dense data and `backdropOpacity` when lines compete with content.
+Use `<Screen>` for the title, subtitle, topographic backdrop, scrolling, 20 px page padding, tab bar clearance and Android glass target. Use `collapsibleTitle` for the centered title on scroll. Tabs keep the default full-page lines. Use `backdrop="faded"` only for dense pushed screens, such as Weigh-ins, and `backdropOpacity` when lines compete with content.
 
 ### Open sections
 
@@ -177,7 +177,7 @@ Use `<Icon>` from `@/components/icon`. Don't import Phosphor directly.
 - Use `<Screen onBack={…}>` for a round glass back button and register the route in the root stack.
 
 **Charts**
-- Use the faded backdrop, muted grid lines and labels, and a clear value summary.
+- Use muted grid lines and labels, and a clear value summary.
 - A chart can use lime for the data line and goal marker. Touch and drag to inspect a point; release to clear it.
 
 **Empty states**
@@ -185,7 +185,8 @@ Use `<Icon>` from `@/components/icon`. Don't import Phosphor directly.
 
 ## Background: topographic lines
 - **Built in:** `<Screen>` draws it (`src/components/topo/topo-backdrop.tsx`), so every screen gets it without extra work.
-- **Data-heavy screens** (logging sets, charts) pass `backdrop="faded"`, so the lines fade out from the top third down and numbers sit on a plain background. `backdrop="none"` turns it off; only use that for a real reason.
+- **Tabs** (Today, Plans, Exercises, Progress, Profile) show the lines from top to bottom, so the background stays the same when switching tabs.
+- **Dense pushed screens** (logging sets, Weigh-ins) pass `backdrop="faded"`, so the lines fade out from the top third down and numbers sit on a plain background. `backdrop="none"` turns it off; only use that for a real reason.
 - **One background for the whole app:** screens share the wave phase, so switching tabs preserves the motion.
 - **Motion:** staggered waves bend the contours and change their spacing over a 60-second loop. Motion pauses with Reduce Motion or Battery Saver on, while unfocused, or when the backdrop is covered.
 - **Colours:** the lines use `topo-minor` and `topo-major`, never lime.
