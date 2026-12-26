@@ -4,6 +4,7 @@ import { Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/icon';
+import { prepareBackdrop } from '@/components/topo/topo-wave';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
 
@@ -55,6 +56,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Bott
                 accessibilityRole="tab"
                 accessibilityState={{ selected: focused }}
                 accessibilityLabel={label}
+                onPressIn={focused ? undefined : () => prepareBackdrop(route.name)}
                 onPress={onPress}
                 className="flex-1 items-center justify-center gap-0.5 py-2">
                 <Icon name={icon} size={20} weight={focused ? 'fill' : 'bold'} color={focused ? 'foreground' : 'muted-foreground'} />

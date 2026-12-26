@@ -87,7 +87,7 @@ export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backd
   return (
     <GlassScreen className="bg-background">
       <GlassTarget ref={behindContent} pointerEvents="none" className="bg-background" style={StyleSheet.absoluteFill}>
-        {backdrop !== 'none' ? <TopoBackdrop fade={backdrop === 'faded'} visible={backdropVisible} /> : null}
+        {backdrop !== 'none' ? <TopoBackdrop route={backdropRoute} fade={backdrop === 'faded'} visible={backdropVisible} /> : null}
       </GlassTarget>
       <InScreenGlassTargetProvider value={behindContent}>
         <GestureDetector gesture={swipe}>

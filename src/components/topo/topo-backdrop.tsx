@@ -5,13 +5,15 @@ import { useResolveClassNames } from 'uniwind';
 import { TopoWave } from './topo-wave';
 
 type Props = {
+  /** Route these lines sit behind, so `prepareBackdrop` can find them. */
+  route?: string;
   visible?: boolean;
   /** Fade the lines out from the top third down, so dense data (set grid, charts) sits on a plain background. */
   fade?: boolean;
 };
 
 /** Topographic waves with an optional stationary fade. */
-export function TopoBackdrop({ fade, visible = true }: Props) {
+export function TopoBackdrop({ route, fade, visible = true }: Props) {
   // Read through class names, not useCSSVariable: Uniwind only ships a theme
   // variable that some className uses, and nothing else uses these tokens.
   const minor = useResolveClassNames('text-topo-minor').color;
@@ -22,7 +24,7 @@ export function TopoBackdrop({ fade, visible = true }: Props) {
 
   return (
     <View pointerEvents="none" style={styles.fill} testID="topo-backdrop">
-      <TopoWave minor={color(minor)} major={color(major)} fade={fade} visible={visible} />
+      <TopoWave route={route} minor={color(minor)} major={color(major)} fade={fade} visible={visible} />
       {fade ? (
         <Svg style={styles.fill} width="100%" height="100%">
           <Defs>

@@ -108,10 +108,10 @@ export function Screen({ title, subtitle, action, backdrop = 'lines', backdropRo
         glass target, so glass cards in the content blur it on Android.
       */}
       <GlassTarget ref={behindContent} pointerEvents="none" className="bg-background" style={StyleSheet.absoluteFill}>
-        {backdrop !== 'none' && backdropOpacity === 1 ? <TopoBackdrop fade={backdrop === 'faded'} visible={backdropVisible} /> : null}
+        {backdrop !== 'none' && backdropOpacity === 1 ? <TopoBackdrop route={backdropRoute} fade={backdrop === 'faded'} visible={backdropVisible} /> : null}
         {backdrop !== 'none' && backdropOpacity !== 1 ? (
           <View className="flex-1" style={{ opacity: backdropOpacity }}>
-            <TopoBackdrop fade={backdrop === 'faded'} visible={backdropVisible} />
+            <TopoBackdrop route={backdropRoute} fade={backdrop === 'faded'} visible={backdropVisible} />
           </View>
         ) : null}
       </GlassTarget>
