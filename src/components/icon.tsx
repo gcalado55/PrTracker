@@ -1,6 +1,7 @@
 import type { IconProps as PhosphorIconProps, IconWeight } from 'phosphor-react-native';
 import * as React from 'react';
 import { BarbellIcon } from 'phosphor-react-native/src/icons/Barbell';
+import { BellIcon } from 'phosphor-react-native/src/icons/Bell';
 import { CalendarBlankIcon } from 'phosphor-react-native/src/icons/CalendarBlank';
 import { CaretLeftIcon } from 'phosphor-react-native/src/icons/CaretLeft';
 import { CaretRightIcon } from 'phosphor-react-native/src/icons/CaretRight';
@@ -42,6 +43,7 @@ export const ICONS = {
   history: ClockCounterClockwiseIcon,
   exercises: BarbellIcon,
   water: DropIcon,
+  reminder: BellIcon,
   progress: ChartLineUpIcon,
   profile: UserIcon,
   timer: TimerIcon,

@@ -1,4 +1,4 @@
-import { useFocusEffect, useNavigation } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import * as React from 'react';
 
 import { PagedScreen } from '@/components/progress-paged-screen';
@@ -16,11 +16,14 @@ export default function WaterScreen() {
   // Changing tab starts Water over, so it always opens on Log, today. Opening Drinks
   // on top doesn't: coming back shows the same day.
   const navigation = useNavigation();
-  const [visit, setVisit] = React.useState(0);
+  const [visits, setVisits] = React.useState(0);
   useFocusEffect(React.useCallback(() => () => {
     const tabs = navigation.getState();
-    if (tabs && tabs.routes[tabs.index]?.name !== 'water') setVisit((count) => count + 1);
+    if (tabs && tabs.routes[tabs.index]?.name !== 'water') setVisits((count) => count + 1);
   }, [navigation]));
+  // A tapped reminder brings a new `from`, which starts it over too.
+  const { from } = useLocalSearchParams<{ from?: string }>();
+  const visit = `${visits}:${from ?? ''}`;
 
   return (
     <PagedScreen
@@ -30,8 +33,8 @@ export default function WaterScreen() {
       elastic
       resetKey={visit}
       pages={[
-        { key: 'log', label: 'Log', content: <WaterLog key={visit} now={now} unit={unit} goalRead={goals} goals={goals.goals} firstRead={first} first={first.first} /> },
-        { key: 'trend', label: 'Trend', content: <WaterTrend key={visit} now={now} unit={unit} goalRead={goals} goals={goals.goals} firstRead={first} first={first.first} /> },
+        { key: 'log', label: 'Log', content: <WaterLog now={now} unit={unit} goalRead={goals} goals={goals.goals} firstRead={first} first={first.first} /> },
+        { key: 'trend', label: 'Trend', content: <WaterTrend now={now} unit={unit} goalRead={goals} goals={goals.goals} firstRead={first} first={first.first} /> },
       ]}
     />
   );

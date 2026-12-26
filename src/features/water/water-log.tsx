@@ -13,6 +13,7 @@ import { DaySwitcher } from './day-switcher';
 import { EntryDialog } from './entry-dialog';
 import { GoalWeek } from './goal-week';
 import { QuickAdd } from './quick-add';
+import { ReminderSettingsSection } from './reminder-settings';
 import { WaterReadError } from './read-status';
 import { type Read, useWaterActions, useWaterEntries } from './use-water';
 import { WaterGoalDialog } from './water-goal-dialog';
@@ -101,6 +102,8 @@ export function WaterLog({ now, unit, goalRead, goals, firstRead, first }: {
           )}
         </TodaySection>
       ) : null}
+
+      <ReminderSettingsSection hasGoal={currentGoal !== null} />
 
       <EntryDialog target={adding ? { day } : null} now={now} unit={unit} onClose={() => setAdding(false)} onSave={(ml, at) => actions.add(ml, at)} onDelete={actions.remove} />
       <WaterGoalDialog open={editingGoal} onOpenChange={setEditingGoal} goalMl={currentGoal} unit={unit} onSave={actions.setGoal} />

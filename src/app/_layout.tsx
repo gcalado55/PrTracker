@@ -16,6 +16,7 @@ import { GlassBackdropProvider } from '@/components/glass/glass-backdrop';
 import { SyncProvider } from '@/db/sync-provider';
 import { AuthProvider, useAuth } from '@/features/auth/auth-provider';
 import { StartupError } from '@/features/auth/startup-error';
+import { ReminderHost } from '@/features/water/reminder-host';
 import { useRestoredAppearance } from '@/lib/appearance';
 
 SplashScreen.preventAutoHideAsync();
@@ -79,6 +80,7 @@ function AppShell() {
           <Stack.Screen name="drinks" />
           <Stack.Screen name="lab" options={{ presentation: 'modal' }} />
         </Stack>
+        <ReminderHost />
         {/* Dialogs (React Native Reusables) render here, above every screen. */}
         <PortalHost />
       </GlassBackdropProvider>

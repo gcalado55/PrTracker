@@ -76,6 +76,14 @@
             ]
           }
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/android-icon-monochrome.png",
+          "color": "#4e7a12",
+          "enableRemoteNotifications": false
+        }
       ]
     ],
     "experiments": {

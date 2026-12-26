@@ -26,7 +26,8 @@ export function TimeField({ label, value, onChange, testID }: {
     />
   );
   return (
-    <View className="gap-1.5">
+    // Label and time share a line, so a form with two of these fits above the keyboard on a small phone.
+    <View className="flex-row flex-wrap items-center justify-between gap-2">
       <Text className="text-muted-foreground text-sm">{label}</Text>
       <View className="flex-row items-center gap-2">
         {field('hours')}

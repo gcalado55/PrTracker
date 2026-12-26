@@ -101,8 +101,9 @@ Run `npx expo lint` and `npx tsc --noEmit` at the end of every batch. Tick a tas
   - **Files:** modify `app.json`, `package.json` and `package-lock.json`. Create `reminders.ts` and `reminders.web.ts` in `src/features/water/`.
   - **Dependencies:** T14.
   - **Done when:** `expo-notifications` is installed with `npx expo install`, following the registry rule, and `npx expo-doctor` reports no new problem. Development builds start on iOS and Android. Scheduled lists show no duplicates or leftovers after changes, and notifications not created by Water are left alone.
+  - **So far:** the iOS part passes in the simulator (iPhone 17e, iOS 27.2). Android is not run. `expo-doctor` lists `expo-notifications` 58.1.11 as one patch behind, because the company registry does not have 58.1.12 yet.
 
-- [ ] **T16: Add the reminder settings.** AC-31, AC-32, AC-36, AC-37, AC-43
+- [x] **T16: Add the reminder settings.** AC-31, AC-32, AC-36, AC-37, AC-43
   - **Files:** create `src/features/water/reminder-settings.tsx`. Modify `water-log.tsx`.
   - **Dependencies:** T08, T09, T15.
   - **Done when:** permission is requested only on turning reminders on. Invalid times and more than 15 reminders are explained. Blocked, withdrawn and restored permission are shown correctly. The web version says that reminders are not supported.
@@ -111,6 +112,7 @@ Run `npx expo lint` and `npx tsc --noEmit` at the end of every batch. Tick a tas
   - **Files:** create `src/features/water/reminder-host.tsx`. Modify `src/app/_layout.tsx` and `src/features/auth/auth-provider.tsx`.
   - **Dependencies:** T11, T16.
   - **Done when:** entries from Log and Today, goal, unit, settings, day and time zone changes update the schedule. Tapping a reminder opens Water on Log with the app open, in the background and closed, and only once. Account change and account deletion remove the old account's reminders.
+  - **So far:** passes in the iOS simulator for drinks, settings, reaching the goal, blocked and restored permission, and taps with the app open, in the background and closed. Not run: goal and unit changes, a new day, a new time zone, account change and account deletion.
 
 - [ ] **T18: Check reminder delivery on both platforms.** AC-36 to AC-45
   - **Files:** evidence only.

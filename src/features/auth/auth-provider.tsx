@@ -2,6 +2,8 @@ import type { AuthError, Session } from '@supabase/supabase-js';
 import * as React from 'react';
 
 import { powersync } from '@/db/database';
+import { forgetReminderSettings } from '@/features/water/reminder-store';
+import { applyReminders } from '@/features/water/reminders';
 import { supabase } from '@/lib/supabase';
 import { LOCAL_PREVIEW, PREVIEW_USER_ID } from '@/lib/preview';
 
@@ -92,8 +94,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const deleteAccount = React.useCallback(async () => {
     if (LOCAL_PREVIEW) throw new Error('Account deletion is unavailable in the local preview.');
+    const { data } = await supabase.auth.getSession();
     const { error } = await supabase.functions.invoke('delete-account', { method: 'POST' });
     if (error) throw error;
+    // Stop water reminders first: the account is gone, whatever fails after this.
+    try {
+      if (data.session) await forgetReminderSettings(data.session.user.id);
+      await applyReminders([]);
+    } catch (reminderError) {
+      // The next account's scheduler removes any that are left.
+      console.warn('[water] Could not remove reminders', reminderError);
+    }
     // The server account is gone: wipe its rows (and unsent changes) from this device,
     // drop the local session and start a new guest account.
     await powersync.disconnectAndClear();

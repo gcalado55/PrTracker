@@ -1,0 +1,14 @@
+import type { Permission } from './reminder-permission';
+import type { Reminder } from './reminder-schedule';
+
+/** Browsers can't schedule notifications for later, so reminders only exist in the phone app. */
+export const REMINDERS_SUPPORTED = false;
+
+export async function readPermission(): Promise<Permission> {
+  return 'blocked';
+}
+export async function askPermission(): Promise<Permission> {
+  return 'blocked';
+}
+export async function applyReminders(_wanted: readonly Reminder[]): Promise<void> {}
+export function useReminderTap(_onTap: () => void) {}

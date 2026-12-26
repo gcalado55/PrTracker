@@ -16,6 +16,9 @@ export type Reminder = { id: string; at: Date; body: string };
 
 /** All of Water's notifications start with this, so nothing else is ever touched. */
 const PREFIX = 'water:';
+export function isWaterReminder(id: string): boolean {
+  return id.startsWith(PREFIX);
+}
 
 export function reminderTimes({ start, end, everyHours }: ReminderSettings): number[] {
   const times: number[] = [];
@@ -81,7 +84,7 @@ export function planChanges(
   const cancel: string[] = [];
   const byId = new Map(wanted.map((reminder) => [reminder.id, reminder]));
   for (const { id, at, body } of scheduled) {
-    if (!id.startsWith(PREFIX)) continue;
+    if (!isWaterReminder(id)) continue;
     const match = byId.get(id);
     if (match && match.at.getTime() === at && match.body === body) keep.add(id);
     else cancel.push(id);

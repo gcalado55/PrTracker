@@ -21,8 +21,8 @@ type PagedScreenProps = Pick<ScreenProps, 'title' | 'subtitle' | 'action' | 'bac
   backdropRoute?: string;
   /** Enable the elastic edge feedback and surface motion for each page. */
   elastic?: boolean;
-  /** Changing it goes back to the first page. */
-  resetKey?: number;
+  /** Changing it starts the pages over: the first one, scrolled to the top, with nothing remembered. */
+  resetKey?: string | number;
   /**
    * Two or more pages, side by side. Swipe between them, or tap their lines above the tab bar.
    * `label` isn't shown: it's what screen readers say for the page's line.
@@ -103,7 +103,7 @@ export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backd
           <View testID="pager" style={{ flex: 1, overflow: 'hidden' }}>
             <Animated.View style={[{ flex: 1, flexDirection: 'row', width: width * pages.length }, row]}>
               {pages.map((p, i) => (
-                <ElasticScrollPage key={p.key} width={width} active={i === index} elastic={elastic}
+                <ElasticScrollPage key={`${resetKey}:${p.key}`} width={width} active={i === index} elastic={elastic}
                   header={header} headerOffset={headerOffset} topPadding={insets.top + 12 - (Platform.OS === 'web' ? 8 : 0)}
                   bottomPadding={tabBarTop + PAGE_LINES_SPACE + 16}>
                   {p.content}

@@ -74,6 +74,8 @@ function AlertDialogOverlay({
           entering={FadeIn.duration(200).delay(50).reduceMotion(ReduceMotion.System)}
           exiting={FadeOut.duration(150).reduceMotion(ReduceMotion.System)}
           style={keyboardInset}
+          // A Pressable is one element for screen readers, which would hide every field and button inside.
+          accessible={false}
           as="Pressable">
           <>{children}</>
         </NativeOnlyAnimatedView>
