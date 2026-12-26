@@ -2,6 +2,22 @@ const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-di
 const dayThisYear = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 const dayOtherYear = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
+const weekday = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
+const monthLong = new Intl.DateTimeFormat(undefined, { month: 'long' });
+const monthShort = new Intl.DateTimeFormat(undefined, { month: 'short' });
+const monthYear = new Intl.DateTimeFormat(undefined, { month: 'short', year: 'numeric' });
+
+/** "08:18", in the phone's locale. */
+export const formatTime = (date: Date): string => time.format(date);
+/** "Wed" */
+export const formatWeekday = (date: Date): string => weekday.format(date);
+/** "December" */
+export const formatMonth = (date: Date): string => monthLong.format(date);
+/** "Dec" */
+export const formatMonthShort = (date: Date): string => monthShort.format(date);
+/** "Dec 2024" */
+export const formatMonthYear = (date: Date): string => monthYear.format(date);
+
 /** How far back "N days ago" goes; older weigh-ins show their date. */
 const DAYS_AGO_LIMIT = 60;
 

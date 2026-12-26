@@ -33,10 +33,22 @@ export function formatWeight(kg: number, unit: WeightUnit, decimals = 1): string
 
 /** "+0.4 kg" / "−1.2 lb" / "±0.0 kg", for changes. */
 export function formatWeightChange(kgDelta: number, unit: WeightUnit): string {
-  const value = fromKg(kgDelta, unit);
+  return `${signed(fromKg(kgDelta, unit))} ${unit}`;
+}
+
+/**
+ * "+0.4" / "−1.2" / "±0.0" (no unit) between two weights that are both on
+ * screen. Subtracts the rounded values, so it always matches what's shown:
+ * 81.8 after 82.3 is "−0.5", even if the exact difference rounds to 0.4.
+ */
+export function formatWeightDifference(kg: number, previousKg: number, unit: WeightUnit): string {
+  return signed(Number(formatWeightValue(kg, unit)) - Number(formatWeightValue(previousKg, unit)));
+}
+
+function signed(value: number): string {
   const rounded = Math.round(value * 10) / 10;
   const sign = rounded > 0 ? '+' : rounded < 0 ? '−' : '±';
-  return `${sign}${Math.abs(rounded).toFixed(1)} ${unit}`;
+  return `${sign}${Math.abs(rounded).toFixed(1)}`;
 }
 
 /**

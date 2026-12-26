@@ -68,6 +68,8 @@ type ScreenProps = {
    * pinned part scrolls the children as well, with momentum.
    */
   pinned?: React.ReactNode;
+  /** When this changes, the screen jumps back to the top (e.g. the list now shows another year). */
+  scrollKey?: string | number;
   children?: React.ReactNode;
 };
 
@@ -76,7 +78,7 @@ type ScreenProps = {
  * topographic backdrop, scrollable content, and bottom padding so nothing
  * hides under the floating glass tab bar.
  */
-export function Screen({ title, subtitle, action, backdrop = 'lines', backdropRoute, contentMaxWidth, backdropOpacity = 1, onBack, pinned, collapsibleTitle, children }: ScreenProps) {
+export function Screen({ title, subtitle, action, backdrop = 'lines', backdropRoute, contentMaxWidth, backdropOpacity = 1, onBack, pinned, collapsibleTitle, scrollKey, children }: ScreenProps) {
   const backdropVisible = useBackdropVisibility(backdropRoute, backdropOpacity > 0);
   const insets = useSafeAreaInsets();
   const background = useResolveClassNames('bg-background').backgroundColor as string;
@@ -89,6 +91,12 @@ export function Screen({ title, subtitle, action, backdrop = 'lines', backdropRo
     opacity: interpolate(scrollOffset.get(), [16, 36], [1, 0], 'clamp'),
   }));
   const [viewportHeight, setViewportHeight] = React.useState(0);
+  const lastScrollKey = React.useRef(scrollKey);
+  React.useEffect(() => {
+    if (lastScrollKey.current === scrollKey) return;
+    lastScrollKey.current = scrollKey;
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [scrollKey, scrollRef]);
   const header = (
     <ScreenHeader title={title} subtitle={subtitle} action={action} onBack={onBack} blurTarget={behindContent} />
   );

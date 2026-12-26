@@ -19,7 +19,12 @@ The Log page:
 
 ## Weigh-ins (the list)
 
-**Progress → Log → Weigh-ins** pushes a screen with every weigh-in, newest first: 50 at first, then **Show more** adds 50 at a time. Each can be deleted after a confirmation. Rows always show the date ("Wed, 16 Dec"; "16 Dec 2025" for other years), never "Today" or "Yesterday": relative times belong to the card only.
+**Progress → Log → Weigh-ins** pushes a screen with every weigh-in, grouped by month, straight on the background (no glass):
+
+- **Years:** buttons at the top show one year at a time, the newest first. The end of a year has a button to the year before ("See 2025"); changing year goes back to the top. With only one year of weigh-ins there are no buttons.
+- **Each month:** its average, and the change from the closest earlier month that has weigh-ins ("−0.5 kg vs Nov"), then its latest 5 weigh-ins. **Show all 13** opens the rest (a month of 6 shows all 6 right away).
+- **Each row:** the day, the weekday, the change since the weigh-in before it, and the weight. Changes are subtracted from the rounded numbers on screen (`formatWeightDifference`), so they always add up. They're grey with a sign, never green or red: whether up is good depends on the goal.
+- **Tap a row** to see the time, what the change is measured from ("−1.9 kg since Thu, 17 Dec"), and **Delete**, which asks first. One row is open at a time.
 
 ## The chart
 
@@ -75,13 +80,14 @@ To fill a **local** account with about two years of realistic weigh-ins (a cut, 
 | `supabase/migrations/20261220120000_goal_weight.sql` | The goal columns. |
 | `src/features/weight/weight-trend.tsx` | The Trend page: the dates and arrows, the touched point, the stat tiles (`Stat`, also used on Log). |
 | `src/features/weight/range-picker.tsx` | The calendar for picking the chart's dates. |
-| `src/app/weigh-ins.tsx` | The Weigh-ins screen (every weigh-in). |
+| `src/app/weigh-ins.tsx` | The Weigh-ins screen (every weigh-in, by month, one year at a time). |
 | `src/features/weight/use-weigh-ins.ts` | Reads weigh-ins (newest first), adds and deletes; `summarize()` computes the latest / 7-day average / weekly change. `useWeighInHistory()` reads all of them, oldest first for the chart or newest first for the list. `removeWeighIn()` deletes one. |
 | `src/features/weight/periods.ts` | Date ranges (moving them, the 2-year limit), grouping by day / week / month, per-range stats, date labels. |
 | `src/features/weight/weight-chart.tsx` | The SVG line chart and touch-to-read. |
 | `scripts/seed-weigh-ins.py` | Local test data (see above). |
 | `src/features/weight/use-weight-unit.ts` | The user's unit from the profile, and changing it. |
-| `src/features/weight/weight-card.tsx` / `weigh-in-list.tsx` | The summary + log form, and the list of every weigh-in. |
+| `src/features/weight/weight-card.tsx` / `weigh-in-list.tsx` | The summary + log form, and the Weigh-ins list by month. |
+| `src/features/weight/weigh-in-months.ts` | Groups weigh-ins into months with averages. Test: `node scripts/test-weigh-in-months.mts`. |
 | `src/features/weight/units-card.tsx` | Profile → Units. |
 | `src/lib/units.ts` | kg ↔ lb conversion, formatting, parsing what the user types. |
 | `src/db/time.ts` | Timestamps in the local database (ISO text) and parsing them safely on Hermes. |

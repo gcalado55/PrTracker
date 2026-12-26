@@ -164,6 +164,9 @@ Use `<Icon>` from `@/components/icon`. Don't import Phosphor directly.
 
 **Lists and deletion**
 - Separate compact rows with `<Separator />`. Use a muted icon for a row action.
+- Group a long history into months and show one year at a time (`src/features/weight/weigh-in-list.tsx`). Lead each month with its summary, preview a few rows, and offer "Show all".
+- Keep delete off the rows: tap a row to open its details, with Delete there.
+- When a filter swaps the whole list, pass it as `<Screen scrollKey>` so the screen goes back to the top.
 - Confirm deletion with an `AlertDialog` that names the item and uses a destructive confirm button.
 
 **Dates and success**
