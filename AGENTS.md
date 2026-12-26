@@ -53,6 +53,13 @@ self-contained tasks. Never access .obsidian/. Approved SDD artifacts live
 in specs/ in this repository. Update vault context only for durable decisions
 or meaningful handoffs, with authorization for external writes.
 
+## Design skills
+
+`animate-expo` and `impeccable` live in `.claude/skills/`. Where their advice
+conflicts with docs/style-guide.md or docs/brand.md, the project docs win: keep
+the one custom design on both platforms, including the custom glass tab bar,
+instead of switching to Material or system components.
+
 ## SDD
 
 For requested or resumed SDD, follow specs/workflow.md. Use the six named
