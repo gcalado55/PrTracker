@@ -92,7 +92,7 @@ Run `npx expo lint` and `npx tsc --noEmit` at the end of every batch. Tick a tas
 
 ## E. Reminders
 
-- [ ] **T14: Build the reminder schedule.** AC-37 to AC-40, AC-42, AC-44, AC-45
+- [x] **T14: Build the reminder schedule.** AC-37 to AC-40, AC-42, AC-44, AC-45
   - **Files:** create `src/features/water/reminder-schedule.ts` and `scripts/test-water-reminders.mts`.
   - **Dependencies:** T04.
   - **Done when:** `node scripts/test-water-reminders.mts` passes in the default time zone and with `TZ=America/New_York`. It covers the exact times in AC-37, 15 accepted and 16 refused, the remaining amount, goal reached and undone, the 14:20 and 14:40 cases, no goal, later days, at most 60 pending reminders, and three full following days at the daily limit.
