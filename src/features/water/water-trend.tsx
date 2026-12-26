@@ -3,13 +3,12 @@ import * as React from 'react';
 import { Platform, Pressable, View } from 'react-native';
 
 import { GlassCard } from '@/components/glass/glass-card';
-import { Icon } from '@/components/icon';
-import { Button } from '@/components/ui/button';
 import { CardContent } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { formatVolumeValue, type VolumeUnit, volumeLabel } from '@/lib/volume';
 
-import { barLabel, periodLabel } from './format';
+import { barLabel } from './format';
+import { PeriodSwitcher } from './period-switcher';
 import { WaterReadError } from './read-status';
 import { type Read, useWaterEntries } from './use-water';
 import { WaterChart } from './water-chart';
@@ -91,15 +90,7 @@ export function WaterTrend({ now, unit, goalRead, goals, firstRead, first }: Pro
           ))}
         </View>
 
-        <View className="flex-row items-center justify-between gap-1">
-          <Button testID="water-older" variant="ghost" size="icon" disabled={!older} onPress={() => move(-1)} accessibilityLabel={`Previous ${kind}`}>
-            <Icon name="back" size={18} color={older ? 'foreground' : 'muted-foreground'} />
-          </Button>
-          <Text testID="water-period" accessibilityLiveRegion="polite" className="font-medium text-sm">{periodLabel(period)}</Text>
-          <Button testID="water-newer" variant="ghost" size="icon" disabled={!newer} onPress={() => move(1)} accessibilityLabel={`Next ${kind}`}>
-            <Icon name="next" size={18} color={newer ? 'foreground' : 'muted-foreground'} />
-          </Button>
-        </View>
+        <PeriodSwitcher period={period} older={older} newer={newer} onMove={move} />
 
         {/* The touched bar, or the period's average when nothing is touched. */}
         <View>

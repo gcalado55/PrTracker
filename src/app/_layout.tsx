@@ -76,6 +76,7 @@ function AppShell() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="history" />
           <Stack.Screen name="weigh-ins" />
+          <Stack.Screen name="drinks" />
           <Stack.Screen name="lab" options={{ presentation: 'modal' }} />
         </Stack>
         {/* Dialogs (React Native Reusables) render here, above every screen. */}

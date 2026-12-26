@@ -2,6 +2,8 @@
 
 Status: approved by the user on 2026-12-26. Items marked **(default)** were proposed by Claude and confirmed by that approval.
 
+Changed at the user's request on 2026-12-26: individual drinks are on their own Drinks screen, opened from Log, instead of being listed on Log. This changes AC-9 to AC-11.
+
 ## Problem
 
 PrTracker has no way to record water intake. People who want to drink enough have to use another app, and cannot see whether their intake is improving. Drinks are recorded several times a day, so logging must be quick, but charts and history on Today would clutter a screen meant to summarize the app.
@@ -64,8 +66,8 @@ PrTracker has no way to record water intake. People who want to drink enough hav
 - Lead with the day's total and a visual that fills in proportion to the goal. At or above the goal the visual is full, while the number keeps showing the real total.
 - Offer quick amounts of 250 ml and 500 ml, or 8 and 16 fl oz, and a custom amount **(default)**.
 - Every addition creates its own entry at the current time **(default)**. Repeated taps create repeated entries.
-- List the day's entries, newest first, with time and amount. An entry's amount and time can be changed. An entry can be deleted after a confirmation.
-- Opening Water shows the current day. The person can step back to earlier days to view, add, change or delete entries, and forward again up to the current day **(default)**. An entry added to an earlier day requires a chosen time. Entries cannot be in the future.
+- Do not list individual entries on Log. A Drinks button opens a separate screen with one month at a time: a row per logged day with its total and whether that day's goal was reached. Opening a day lists its entries, newest first, with time and amount. An entry's amount and time can be changed. An entry can be deleted after a confirmation.
+- Opening Water shows the current day. The person can step back to earlier days to see their result or add an entry, and forward again up to the current day **(default)**. An entry added to an earlier day requires a chosen time. Entries cannot be in the future.
 - Accept entries from 10 ml to 3,000 ml, or the equivalent. Accept a decimal point or a decimal comma. Explain an invalid amount beside the field and save nothing.
 
 ### Goal
@@ -133,9 +135,9 @@ PrTracker has no way to record water intake. People who want to drink enough hav
 
 - **AC-7:** Each quick amount on Log creates one entry of that amount. Three activations create three entries, and the total increases by exactly their sum.
 - **AC-8:** A valid custom amount, typed with a decimal point or comma, creates one entry. An empty, non-numeric or out-of-range amount shows an explanation beside the field and creates nothing. The limits, 10 ml and 3,000 ml, are accepted.
-- **AC-9:** Log lists the shown day's entries newest first, with time and amount.
-- **AC-10:** Changing an entry's amount or time updates the list, totals and graph. If a changed time belongs to another day, the entry moves to that day. A future time is refused with an explanation.
-- **AC-11:** Deleting an entry asks for confirmation naming its amount and time. Confirming removes it and updates the totals. Cancelling changes nothing.
+- **AC-9:** Log shows no individual entries. Its Drinks button opens the Drinks screen with the shown day open. Days are listed newest first with their total and a non-color mark when that day's goal was reached, and an open day lists its entries newest first with time and amount. Going back returns to Log on the same day.
+- **AC-10:** On the Drinks screen, changing an entry's amount or time updates the list, totals and graph. If a changed time belongs to another day, the entry moves to that day. A future time is refused with an explanation.
+- **AC-11:** On the Drinks screen, deleting an entry asks for confirmation naming its amount and time. Confirming removes it and updates the totals. Cancelling changes nothing.
 - **AC-12:** From Log, the person can step to earlier days and back to the current day, but not beyond it. Adding on an earlier day asks for a time and records the entry on that day. The shown date is always identified.
 
 ### Visual and goal

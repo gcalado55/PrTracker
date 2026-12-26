@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { parseTimestamp } from '../src/db/time.ts';
 import { clockText, parseClock } from '../src/features/water/clock.ts';
 import {
-  addDays, barsIn, dayKey, entriesOn, fillOf, goalOn, goalReached, hasNewer, hasOlder, periodOf, shiftPeriod, startOfDay,
+  addDays, barsIn, dayKey, drinkDays, entriesOn, fillOf, goalOn, goalReached, hasNewer, hasOlder, parseDayKey, periodOf, shiftPeriod, startOfDay,
   sumMl, summarizePeriod, timeOn, totalsByDay,
 } from '../src/features/water/water-model.ts';
 import type { GoalChange, WaterEntry } from '../src/features/water/water-model.ts';
@@ -154,5 +154,19 @@ for (const wrong of [['24', '0', null], ['9', '60', null], ['', '10', null], ['1
 for (let hour = 0; hour < 24; hour++) {
   for (const twelve of [true, false]) assert.deepEqual(parseClock(clockText(hour, 5, twelve)), { hours: hour, minutes: 5 });
 }
+
+// The Drinks screen: days newest first, each measured against its own goal.
+const drank = (id: string, at: Date, ml: number) => ({ id, at, ml });
+const listed = drinkDays(
+  [drank('a', new Date(2026, 5, 9, 9), 1000), drank('b', new Date(2026, 5, 9, 12), 500), drank('c', new Date(2026, 5, 11, 23, 59), 1500)],
+  [{ id: 'g1', effectiveOn: '2026-06-01', ml: 1500, setAt: new Date(2026, 5, 1) }, { id: 'g2', effectiveOn: '2026-06-10', ml: 2000, setAt: new Date(2026, 5, 10) }]
+);
+assert.deepEqual(listed.map((d) => [d.key, d.totalMl, d.reached, d.entries.map((e) => e.id)]), [
+  ['2026-06-11', 1500, false, ['c']],
+  ['2026-06-09', 1500, true, ['b', 'a']],
+]);
+assert.equal(parseDayKey('2026-02-30'), null);
+assert.equal(parseDayKey(undefined), null);
+assert.equal(dayKey(parseDayKey('2026-12-26')!), '2026-12-26');
 
 console.log('water calculations ok');

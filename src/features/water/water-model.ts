@@ -71,6 +71,27 @@ export function totalsByDay(entries: readonly WaterEntry[]): Map<string, number>
   return totals;
 }
 
+export type DrinkDay = { key: string; date: Date; entries: WaterEntry[]; totalMl: number; reached: boolean };
+
+/** The days with drinks, newest first, each with its drinks (newest first) and whether that day's goal was reached. */
+export function drinkDays(entries: readonly WaterEntry[], goals: readonly GoalChange[]): DrinkDay[] {
+  return [...totalsByDay(entries)]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([key, totalMl]) => {
+      const date = parseDayKey(key)!;
+      const goal = goalOn(goals, key);
+      return { key, date, entries: entriesOn(entries, date), totalMl, reached: goal !== null && goalReached(totalMl, goal) };
+    });
+}
+
+/** Local midnight of a "2026-12-26" key, or null when it isn't a real day. */
+export function parseDayKey(key: string | undefined): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key ?? '');
+  if (!match) return null;
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  return dayKey(date) === key ? date : null;
+}
+
 /** A clock time on a day, or null when it's not a real time. */
 export function timeOn(day: Date, hours: number, minutes: number): Date | null {
   if (!Number.isInteger(hours) || !Number.isInteger(minutes)) return null;

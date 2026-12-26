@@ -1,29 +1,28 @@
+import { router } from 'expo-router';
 import * as React from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import { TodaySection } from '@/features/today/today-section';
 import { formatVolume, formatVolumeLeft, formatVolumeValue, type VolumeUnit, volumeLabel } from '@/lib/volume';
 
 import { confirmAdded } from './announce';
 import { DaySwitcher } from './day-switcher';
-import { EntryDialog, type EntryTarget } from './entry-dialog';
-import { formatTime } from './format';
+import { EntryDialog } from './entry-dialog';
 import { QuickAdd } from './quick-add';
 import { WaterReadError } from './read-status';
 import { type Read, useWaterActions, useWaterEntries } from './use-water';
 import { WaterGoalDialog } from './water-goal-dialog';
-import { addDays, dayKey, entriesOn, fillOf, type GoalChange, goalOn, goalReached, startOfDay, sumMl } from './water-model';
+import { addDays, dayKey, fillOf, type GoalChange, goalOn, goalReached, startOfDay, sumMl } from './water-model';
 import { WaterVisual } from './water-visual';
 
-/** Water → Log: one day's total, adding drinks, the day's drinks and the goal. */
+/** Water → Log: one day's total against the goal, and adding drinks. The drinks themselves are on their own screen. */
 export function WaterLog({ now, unit, goalRead, goals }: { now: Date; unit: VolumeUnit; goalRead: Read; goals: GoalChange[] }) {
   // null = today, so an open screen moves on by itself at midnight.
   const [picked, setPicked] = React.useState<Date | null>(null);
-  const [target, setTarget] = React.useState<EntryTarget | null>(null);
+  const [adding, setAdding] = React.useState(false);
   const [editingGoal, setEditingGoal] = React.useState(false);
   const today = startOfDay(now);
   const day = picked ?? today;
@@ -31,8 +30,7 @@ export function WaterLog({ now, unit, goalRead, goals }: { now: Date; unit: Volu
   const read = useWaterEntries(day, addDays(day, 1));
   const actions = useWaterActions();
 
-  const entries = entriesOn(read.entries, day);
-  const total = read.ready ? sumMl(entries) : null;
+  const total = read.ready ? sumMl(read.entries) : null;
   const goal = goalRead.ready ? goalOn(goals, dayKey(day)) : null;
   const currentGoal = goalRead.ready ? goalOn(goals, dayKey(today)) : null;
 
@@ -45,11 +43,6 @@ export function WaterLog({ now, unit, goalRead, goals }: { now: Date; unit: Volu
     confirmAdded((total ?? 0) + ml, unit);
   }
 
-  async function save(ml: number, at: Date, id: string | null) {
-    if (id) await actions.update(id, ml, at);
-    else await actions.add(ml, at);
-  }
-
   return (
     <>
       <DaySwitcher day={day} now={now} onDay={show} />
@@ -58,44 +51,30 @@ export function WaterLog({ now, unit, goalRead, goals }: { now: Date; unit: Volu
 
       <View className="flex-row items-center gap-6">
         <WaterVisual fill={total === null ? 0 : goalRead.ready ? fillOf(total, goal) : 0} />
-        <DayTotal total={total} failed={read.error} goal={goal} goalKnown={goalRead.ready} unit={unit} />
+        <View className="flex-1 items-start gap-3">
+          <DayTotal total={total} failed={read.error} goal={goal} goalKnown={goalRead.ready} unit={unit} />
+          <Button testID="water-drinks" variant="outline" size="sm" accessibilityLabel="See every drink"
+            onPress={() => router.push({ pathname: '/drinks', params: { day: dayKey(day) } })}>
+            <Icon name="list" size={18} />
+            <Text>Drinks</Text>
+          </Button>
+        </View>
       </View>
+
+      {read.ready && !read.entries.length ? (
+        <Text testID="water-empty" className="text-muted-foreground">
+          {isToday ? 'Nothing logged yet today. Tap an amount after your next glass.' : 'Nothing logged this day.'}
+        </Text>
+      ) : null}
 
       {isToday ? (
         <QuickAdd key={unit} unit={unit} onAdd={add} />
       ) : (
-        <Button testID="water-add-earlier" variant="secondary" onPress={() => setTarget({ day })}>
+        <Button testID="water-add-earlier" variant="secondary" onPress={() => setAdding(true)}>
           <Icon name="add" size={18} />
           <Text>Add a drink</Text>
         </Button>
       )}
-
-      <TodaySection icon="list" title="Drinks" detail={entries.length ? `${entries.length} ${entries.length === 1 ? 'drink' : 'drinks'}` : undefined}>
-        {read.ready && !entries.length ? (
-          <Text testID="water-empty" className="text-muted-foreground">
-            {isToday ? 'Nothing logged yet today. Tap an amount above after your next glass.' : 'Nothing logged this day.'}
-          </Text>
-        ) : null}
-        <View>
-          {entries.map((entry, index) => (
-            <View key={entry.id}>
-              {index ? <Separator /> : null}
-              <Pressable
-                testID="water-entry"
-                accessibilityRole="button"
-                accessibilityLabel={`${formatVolume(entry.ml, unit)} at ${formatTime(entry.at)}. Edit`}
-                onPress={() => setTarget({ entry })}
-                className="min-h-12 flex-row items-center justify-between gap-3 active:opacity-70">
-                <Text className="text-muted-foreground">{formatTime(entry.at)}</Text>
-                <View className="flex-row items-center gap-3">
-                  <Text className="font-semibold">{formatVolume(entry.ml, unit)}</Text>
-                  <Icon name="next" size={16} color="muted-foreground" />
-                </View>
-              </Pressable>
-            </View>
-          ))}
-        </View>
-      </TodaySection>
 
       {goalRead.ready ? (
         <TodaySection icon="goal" title="Daily goal">
@@ -118,7 +97,7 @@ export function WaterLog({ now, unit, goalRead, goals }: { now: Date; unit: Volu
         </TodaySection>
       ) : null}
 
-      <EntryDialog target={target} now={now} unit={unit} onClose={() => setTarget(null)} onSave={save} onDelete={actions.remove} />
+      <EntryDialog target={adding ? { day } : null} now={now} unit={unit} onClose={() => setAdding(false)} onSave={(ml, at) => actions.add(ml, at)} onDelete={actions.remove} />
       <WaterGoalDialog open={editingGoal} onOpenChange={setEditingGoal} goalMl={currentGoal} unit={unit} onSave={actions.setGoal} />
     </>
   );
@@ -129,7 +108,7 @@ function DayTotal({ total, failed, goal, goalKnown, unit }: {
 }) {
   const reached = total !== null && goal !== null && goalReached(total, goal);
   return (
-    <View accessible accessibilityLiveRegion={Platform.OS === 'web' ? 'polite' : undefined} className="flex-1 gap-1">
+    <View accessible accessibilityLiveRegion={Platform.OS === 'web' ? 'polite' : undefined} className="gap-1">
       <View className="flex-row flex-wrap items-baseline gap-x-1.5">
         <Text testID="water-total" className="text-primary-text font-bold text-[44px] leading-[52px]">
           {total === null ? '–' : formatVolumeValue(total, unit)}

@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useNavigation } from 'expo-router';
 import * as React from 'react';
 
 import { PagedScreen } from '@/components/progress-paged-screen';
@@ -13,9 +13,14 @@ export default function WaterScreen() {
   const { unit } = useVolumeUnit();
   const goals = useWaterGoals();
   const first = useFirstEntry();
-  // Leaving the tab starts it over, so Water always opens on Log, today.
+  // Changing tab starts Water over, so it always opens on Log, today. Opening Drinks
+  // on top doesn't: coming back shows the same day.
+  const navigation = useNavigation();
   const [visit, setVisit] = React.useState(0);
-  useFocusEffect(React.useCallback(() => () => setVisit((count) => count + 1), []));
+  useFocusEffect(React.useCallback(() => () => {
+    const tabs = navigation.getState();
+    if (tabs && tabs.routes[tabs.index]?.name !== 'water') setVisit((count) => count + 1);
+  }, [navigation]));
 
   return (
     <PagedScreen

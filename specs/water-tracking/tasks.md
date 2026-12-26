@@ -57,7 +57,7 @@ Run `npx expo lint` and `npx tsc --noEmit` at the end of every batch. Tick a tas
   - **Done when:** the four totals in AC-13 show the correct fill and number. Repeated quick taps are all recorded. Invalid custom amounts explain the problem and save nothing. A forced save failure keeps the typed amount. The new total is announced, and reduced motion removes the fill animation.
 
 - [x] **T08: Add the entry list, editing and earlier days.** AC-9 to AC-12, AC-23
-  - **Files:** create `day-switcher.tsx`, `entry-list.tsx`, `entry-dialog.tsx` and `time-field.tsx` in `src/features/water/`.
+  - **Files:** create `day-switcher.tsx`, `drink-list.tsx`, `period-switcher.tsx`, `entry-dialog.tsx` and `time-field.tsx` in `src/features/water/`, and `src/app/drinks.tsx`. Modify `src/app/_layout.tsx`.
   - **Dependencies:** T07.
   - **Done when:** entries can be added to an earlier day, changed, moved to another day and deleted after confirmation, with correct totals each time. Future times are refused. Time entry works in 12 and 24 hour styles.
 
