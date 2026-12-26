@@ -1,0 +1,88 @@
+import * as React from 'react';
+import { View } from 'react-native';
+
+import {
+  AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Text } from '@/components/ui/text';
+import { editableVolume, GOAL_ML, limitsLabel, parseVolume, SUGGESTED_GOAL, type VolumeUnit, volumeLabel } from '@/lib/volume';
+
+type Props = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  goalMl: number | null;
+  unit: VolumeUnit;
+  onSave: (ml: number | null) => Promise<void>;
+};
+
+/** Set, change or remove the daily goal. */
+export function WaterGoalDialog({ open, onOpenChange, ...rest }: Props) {
+  return (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent className="w-[340px] max-w-full">
+        {open ? <GoalForm {...rest} onDone={() => onOpenChange(false)} /> : null}
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+function GoalForm({ goalMl, unit, onSave, onDone }: Omit<Props, 'open' | 'onOpenChange'> & { onDone: () => void }) {
+  const [text, setText] = React.useState(goalMl === null ? String(SUGGESTED_GOAL[unit]) : editableVolume(goalMl, unit));
+  const [error, setError] = React.useState<string | null>(null);
+
+  async function run(ml: number | null) {
+    try {
+      await onSave(ml);
+      onDone();
+    } catch {
+      setError('Couldn’t save your goal. Please try again.');
+    }
+  }
+
+  function save() {
+    const ml = parseVolume(text, unit, GOAL_ML);
+    if (ml === null) setError(`Enter a goal ${limitsLabel(GOAL_ML, unit)}.`);
+    else void run(ml);
+  }
+
+  return (
+    <>
+      <AlertDialogHeader>
+        <AlertDialogTitle>Daily goal</AlertDialogTitle>
+        <AlertDialogDescription>
+          {goalMl === null
+            ? 'How much water you want to drink each day. The amount here is only a starting point.'
+            : 'The new goal counts from today. Earlier days keep the goal they had.'}
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+      <View className="gap-1.5">
+        <View className="flex-row items-center">
+          <Input
+            testID="water-goal-input"
+            className="h-11 flex-1 pr-14 font-semibold text-lg"
+            value={text}
+            onChangeText={(next) => { setText(next); setError(null); }}
+            keyboardType="decimal-pad"
+            returnKeyType="done"
+            onSubmitEditing={save}
+            selectTextOnFocus
+            accessibilityLabel={`Daily goal in ${volumeLabel(unit)}`}
+          />
+          <Text className="text-muted-foreground absolute right-3 font-medium">{volumeLabel(unit)}</Text>
+        </View>
+        {error ? <Text testID="water-goal-error" accessibilityLiveRegion="polite" className="text-destructive text-sm">{error}</Text> : null}
+      </View>
+      <AlertDialogFooter>
+        <Button testID="water-goal-save" onPress={save}><Text>Save</Text></Button>
+        {goalMl !== null ? (
+          <Button testID="water-goal-remove" variant="ghost" onPress={() => { void run(null); }}>
+            <Text className="text-destructive">Remove goal</Text>
+          </Button>
+        ) : null}
+        <AlertDialogCancel><Text>Cancel</Text></AlertDialogCancel>
+      </AlertDialogFooter>
+    </>
+  );
+}

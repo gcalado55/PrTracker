@@ -19,22 +19,22 @@ Run `npx expo lint` and `npx tsc --noEmit` at the end of every batch. Tick a tas
 
 ## A. Data
 
-- [ ] **T01: Prepare the worktree.** Supports all ACs
+- [x] **T01: Prepare the worktree.** Supports all ACs
   - **Files:** none tracked. Installs `node_modules` in this worktree.
   - **Dependencies:** none.
   - **Done when:** dependencies are installed from the lockfile, following the organization's registry rule. Lint, typecheck and `node scripts/test-today.mts` results are recorded as the baseline. `package.json` and `package-lock.json` are unchanged.
 
-- [ ] **T02: Add the water tables, volume preference and security rules.** AC-8, AC-15, AC-16, AC-24, AC-27, AC-28
+- [x] **T02: Add the water tables, volume preference and security rules.** AC-8, AC-15, AC-16, AC-24, AC-27, AC-28
   - **Files:** create `supabase/migrations/<timestamp>_water_tracking.sql` and `supabase/tests/database/05_water.test.sql`.
   - **Dependencies:** T01.
   - **Done when:** `supabase test db` passes on the local stack. Tests cover amount and goal limits, a removed goal, several goal rows for one day, upserts by the owner, and account deletion. They show that a stranger, an active trainer and an active client cannot read or change another user's entries or goals.
 
-- [ ] **T03: Sync the water data.** AC-25, AC-26, AC-27
+- [x] **T03: Sync the water data.** AC-25, AC-26, AC-27
   - **Files:** modify `powersync/sync-config.yaml`, `src/db/schema.ts`, `src/lib/database.types.ts` and `scripts/test-sync-streams.py`.
   - **Dependencies:** T02.
   - **Done when:** `./scripts/test-sync-streams.py` passes with entries and goals for all four test users. Each user downloads only their own, before and after a link ends.
 
-- [ ] **T04: Build the volume and water calculations.** AC-7, AC-8, AC-10, AC-13, AC-16 to AC-20, AC-22 to AC-24
+- [x] **T04: Build the volume and water calculations.** AC-7, AC-8, AC-10, AC-13, AC-16 to AC-20, AC-22 to AC-24
   - **Files:** create `src/lib/volume.ts`, `src/features/water/water-model.ts` and `scripts/test-water.mts`.
   - **Dependencies:** T01.
   - **Done when:** `node scripts/test-water.mts` passes in the default time zone and with `TZ=America/New_York`. It covers the exact examples in AC-13, AC-16 and AC-22, week, month and year periods, goal history, unit round trips, eight 8 fl oz drinks reaching 64 fl oz, input limits, midnight in both timestamp forms, and both daylight saving changes.
@@ -46,7 +46,7 @@ Run `npx expo lint` and `npx tsc --noEmit` at the end of every batch. Tick a tas
 
 ## B. Water tab
 
-- [ ] **T06: Add the Water tab and its two pages.** AC-1, AC-2, AC-35
+- [x] **T06: Add the Water tab and its two pages.** AC-1, AC-2, AC-35
   - **Files:** create `src/app/(tabs)/water.tsx`. Modify `src/app/(tabs)/_layout.tsx`, `src/components/glass/glass-tab-bar.tsx`, `src/components/icon.tsx` and `src/components/progress-paged-screen.tsx`.
   - **Dependencies:** T05.
   - **Done when:** Water sits directly before Progress with the correct idle and selected icons. Leaving on Trend and returning opens Log on the current day. Progress keeps its current page behavior. Trend shows its empty state until T13.
@@ -56,17 +56,17 @@ Run `npx expo lint` and `npx tsc --noEmit` at the end of every batch. Tick a tas
   - **Dependencies:** T06.
   - **Done when:** the four totals in AC-13 show the correct fill and number. Repeated quick taps are all recorded. Invalid custom amounts explain the problem and save nothing. A forced save failure keeps the typed amount. The new total is announced, and reduced motion removes the fill animation.
 
-- [ ] **T08: Add the entry list, editing and earlier days.** AC-9 to AC-12, AC-23
+- [x] **T08: Add the entry list, editing and earlier days.** AC-9 to AC-12, AC-23
   - **Files:** create `day-switcher.tsx`, `entry-list.tsx`, `entry-dialog.tsx` and `time-field.tsx` in `src/features/water/`.
   - **Dependencies:** T07.
   - **Done when:** entries can be added to an earlier day, changed, moved to another day and deleted after confirmation, with correct totals each time. Future times are refused. Time entry works in 12 and 24 hour styles.
 
-- [ ] **T09: Add the goal form.** AC-14 to AC-16
+- [x] **T09: Add the goal form.** AC-14 to AC-16
   - **Files:** create `src/features/water/water-goal-dialog.tsx`. Modify `water-log.tsx`.
   - **Dependencies:** T07.
   - **Done when:** the form suggests 2,000 ml or 64 fl oz and saves nothing until confirmed. Setting, changing and removing the goal work. Earlier days keep their results.
 
-- [ ] **T10: Add the volume setting to Profile.** AC-24
+- [x] **T10: Add the volume setting to Profile.** AC-24
   - **Files:** modify `src/features/weight/units-card.tsx` and `src/features/auth/account-card.tsx`.
   - **Dependencies:** T07.
   - **Done when:** the volume unit follows kg or lb until chosen, then stays independent. Every water amount and quick amount updates. The account deletion text mentions water.
@@ -80,12 +80,12 @@ Run `npx expo lint` and `npx tsc --noEmit` at the end of every batch. Tick a tas
 
 ## D. Trend
 
-- [ ] **T12: Build the bar graph.** AC-17 to AC-19, AC-21, AC-32 to AC-34
+- [x] **T12: Build the bar graph.** AC-17 to AC-19, AC-21, AC-32 to AC-34
   - **Files:** create `src/features/water/water-chart.tsx`.
   - **Dependencies:** T06.
   - **Done when:** week, month and year show the correct bars, empty positions and goal line. Dragging across bars shows their values without changing page. Every bar has an accessible period and value. Reached goals are marked without relying on color.
 
-- [ ] **T13: Build the Trend page.** AC-17 to AC-22, AC-30
+- [x] **T13: Build the Trend page.** AC-17 to AC-22, AC-30
   - **Files:** create `src/features/water/water-trend.tsx`. Modify `src/app/(tabs)/water.tsx`.
   - **Dependencies:** T09, T12.
   - **Done when:** Trend opens on the current week, moves by exact periods and stops at the correct limits. The average and goal days match AC-22. New users see the empty state without invented values.

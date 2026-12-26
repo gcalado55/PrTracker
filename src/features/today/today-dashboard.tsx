@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Pressable, View } from 'react-native';
 import { useRootNavigationState } from 'expo-router';
 import { Text } from '@/components/ui/text';
+import { WaterCard } from '@/features/water/water-card';
 import { ConsistencyGraph } from './consistency-graph';
 import { EmptyToday } from './empty-today';
 import { dayKey, futureItems, itemsOn, plannedAhead, selectedDay, templatesOn, weekDays, workoutStatus, type DayPick } from './today-model';
@@ -49,10 +50,10 @@ export function TodayDashboard() {
   const hasActivity = data.activity.some(day => day.completed || day.partial || day.missed);
   // The first read is one line for the whole page, so sections that turn out empty never flash by.
   if ([...data.historyReads, ...data.planReads].some(read => read.isLoading && !read.error)) {
-    return <View>{data.readers}<Text accessibilityLiveRegion="polite" className="text-muted-foreground">Loading…</Text></View>;
+    return <View>{data.readers}<Text accessibilityLiveRegion="polite" className="text-muted-foreground">Loading…</Text><WaterCard /></View>;
   }
   if (!historyFailed && !plansFailed && !data.plans.length && !data.sessions.length) {
-    return <View className="gap-4">{data.readers}<EmptyToday /></View>;
+    return <View className="gap-4">{data.readers}<EmptyToday /><WaterCard /></View>;
   }
   return <View className="gap-4">
     {data.readers}
@@ -81,6 +82,7 @@ export function TodayDashboard() {
       {templates.length ? <Text role="heading" aria-level={3} className="font-semibold">Weekday plans</Text> : null}
       {templates.map(item => <View key={item.id} className="gap-3"><Text className="text-2xl font-bold">{item.name}</Text>{data.planReads[1].error && !item.exercises.length ? <Text className="text-sm text-muted-foreground">Plan details could not be read.</Text> : <WorkoutDetails workout={item} />}<UnavailableEntry label={`Start ${item.name}`} /></View>)}
     </TodaySection>
+    <WaterCard />
     <TodaySection icon="play" title="Start a workout">
       <UnavailableEntry label="Start empty workout" />
       {data.plans.length || plansFailed ? <Text role="heading" aria-level={3} className="font-semibold">Plans</Text> : null}

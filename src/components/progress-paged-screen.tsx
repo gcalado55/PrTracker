@@ -21,6 +21,8 @@ type PagedScreenProps = Pick<ScreenProps, 'title' | 'subtitle' | 'action' | 'bac
   backdropRoute?: string;
   /** Enable the elastic edge feedback and surface motion for each page. */
   elastic?: boolean;
+  /** Changing it goes back to the first page. */
+  resetKey?: number;
   /**
    * Two or more pages, side by side. Swipe between them, or tap their lines above the tab bar.
    * `label` isn't shown: it's what screen readers say for the page's line.
@@ -36,7 +38,7 @@ type PagedScreenProps = Pick<ScreenProps, 'title' | 'subtitle' | 'action' | 'bac
  * Gesture Handler pan, not a paging ScrollView, so a gesture inside a page (the
  * chart's touch) can win over it.
  */
-export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backdropRoute, pages, elastic = false }: PagedScreenProps) {
+export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backdropRoute, pages, elastic = false, resetKey = 0 }: PagedScreenProps) {
   const backdropVisible = useBackdropVisibility(backdropRoute);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -50,6 +52,13 @@ export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backd
   // How far the row of pages has moved left: 0 on the first page, width on the second…
   const offset = useSharedValue(0);
   const startOffset = useSharedValue(0);
+  // Reset during render: https://react.dev/learn/you-might-not-need-an-effect
+  const [lastReset, setLastReset] = React.useState(resetKey);
+  if (resetKey !== lastReset) {
+    setLastReset(resetKey);
+    setIndex(0);
+  }
+  React.useEffect(() => { offset.set(0); }, [resetKey, offset]);
   // Plain numbers for the gesture's UI-thread code: capturing `pages` would copy every page's props there.
   const count = pages.length;
   const last = (count - 1) * width;

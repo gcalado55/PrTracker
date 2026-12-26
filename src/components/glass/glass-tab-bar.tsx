@@ -15,6 +15,7 @@ const TAB_ICONS: Record<string, IconName> = {
   index: 'today',
   plans: 'plans',
   exercises: 'exercises',
+  water: 'water',
   progress: 'progress',
   profile: 'profile',
 };

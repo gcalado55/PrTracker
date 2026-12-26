@@ -71,7 +71,7 @@ export function AccountActions() {
             <AlertDialogHeader>
               <AlertDialogTitle>Delete your account?</AlertDialogTitle>
               <AlertDialogDescription>
-                This permanently deletes your workouts, plans, body weight log and trainer links. It can&apos;t be undone.
+                This permanently deletes your workouts, plans, body weight log, water log and trainer links. It can&apos;t be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
             {error ? <Text className="text-destructive text-sm">{error}</Text> : null}

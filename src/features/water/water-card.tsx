@@ -1,0 +1,82 @@
+import { router } from 'expo-router';
+import * as React from 'react';
+import { Pressable, View } from 'react-native';
+
+import { Icon } from '@/components/icon';
+import { prepareBackdrop } from '@/components/topo/topo-wave';
+import { Button } from '@/components/ui/button';
+import { Text } from '@/components/ui/text';
+import { TodaySection } from '@/features/today/today-section';
+import { formatVolume, formatVolumeValue, QUICK_AMOUNTS, toMl, volumeLabel } from '@/lib/volume';
+
+import { confirmAdded } from './announce';
+import { SAVE_FAILED } from './quick-add';
+import { WaterReadError } from './read-status';
+import { useNow, useWaterActions, useWaterEntries, useWaterGoals } from './use-water';
+import { useVolumeUnit } from './use-volume-unit';
+import { addDays, dayKey, fillOf, goalOn, goalReached, startOfDay, sumMl } from './water-model';
+
+/**
+ * Today → Water: the current day's total and one quick amount. Always about
+ * the current date, whichever day is picked above it. It reads its own data,
+ * so a problem with workouts doesn't touch it, nor the other way round.
+ */
+export function WaterCard() {
+  const now = useNow();
+  const { unit } = useVolumeUnit();
+  const today = startOfDay(now);
+  const read = useWaterEntries(today, addDays(today, 1));
+  const goalRead = useWaterGoals();
+  const { add } = useWaterActions();
+  const [error, setError] = React.useState(false);
+
+  const total = read.ready ? sumMl(read.entries) : null;
+  const goal = goalRead.ready ? goalOn(goalRead.goals, dayKey(today)) : null;
+  const fill = total === null ? null : fillOf(total, goal);
+  const reached = total !== null && goal !== null && goalReached(total, goal);
+  const quick = toMl(QUICK_AMOUNTS[unit][0], unit);
+  const summary = total === null ? 'Water'
+    : `Water: ${formatVolume(total, unit)}${goal === null ? '' : ` of ${formatVolume(goal, unit)}${reached ? ', goal reached' : ''}`}`;
+
+  async function addQuick() {
+    try {
+      await add(quick);
+      setError(false);
+      confirmAdded((total ?? 0) + quick, unit);
+    } catch {
+      setError(true);
+    }
+  }
+
+  return (
+    <TodaySection icon="water" title="Water">
+      <WaterReadError reads={[read, goalRead]} />
+      {/* Side by side, not one inside the other: screen readers couldn't reach a button inside a button. */}
+      <View testID="water-card" className="flex-row items-center gap-3">
+        <Pressable
+          testID="water-card-open"
+          accessibilityRole="button"
+          accessibilityLabel={`${summary}. Open Water`}
+          onPressIn={() => prepareBackdrop('water')}
+          onPress={() => router.navigate('/water')}
+          className="min-h-12 flex-1 justify-center gap-2 active:opacity-70">
+          <View className="flex-row flex-wrap items-baseline gap-x-1.5">
+            <Text testID="water-card-total" className="text-2xl font-bold">{total === null ? '–' : formatVolumeValue(total, unit)}</Text>
+            <Text className="text-muted-foreground text-sm">{goal === null ? volumeLabel(unit) : `of ${formatVolume(goal, unit)}`}</Text>
+            {reached ? <Icon name="done" size={16} weight="bold" color="primary-text" /> : null}
+          </View>
+          {fill === null ? null : (
+            <View className="bg-foreground/10 h-2 overflow-hidden" style={{ borderRadius: 4 }}>
+              <View testID="water-card-bar" className="bg-primary-text h-full" style={{ width: `${fill * 100}%`, borderRadius: 4 }} />
+            </View>
+          )}
+        </Pressable>
+        <Button testID="water-card-add" variant="secondary" accessibilityLabel={`Add ${formatVolume(quick, unit)} of water`} onPress={() => { void addQuick(); }}>
+          <Icon name="add" size={18} />
+          <Text>{formatVolume(quick, unit)}</Text>
+        </Button>
+      </View>
+      {error ? <Text accessibilityLiveRegion="polite" className="text-destructive text-sm">{SAVE_FAILED}</Text> : null}
+    </TodaySection>
+  );
+}
