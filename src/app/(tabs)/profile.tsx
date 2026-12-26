@@ -18,7 +18,7 @@ export default function ProfileScreen() {
 
   return (
     <ProfileMotionProvider>
-      <Screen title="Profile" backdropRoute="profile" backdrop="faded" collapsibleTitle subtitle="Account and app settings." contentMaxWidth={600}>
+      <Screen title="Profile" backdropRoute="profile" collapsibleTitle subtitle="Account and app settings." contentMaxWidth={600}>
         <AccountCard />
         <SyncCard />
         <UnitsCard />

@@ -54,7 +54,8 @@ type ScreenProps = {
   action?: React.ReactNode;
   /**
    * The topographic lines behind the screen. 'faded' fades them out from the
-   * top third down; use it on data-heavy screens (logging sets, charts).
+   * top third down; use it on dense pushed screens (logging sets, Weigh-ins).
+   * Tabs keep the full-page lines.
    */
   backdrop?: 'lines' | 'faded' | 'none';
   /** Optional readable column width for data screens on larger displays. */

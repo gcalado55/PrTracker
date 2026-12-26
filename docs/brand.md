@@ -31,7 +31,7 @@ Contour lines, like a hiking map, sit behind most screens. They fit the idea of 
   - with Reduce Motion or Battery Saver on, they hold still
   - they pause when the app loses focus or the backdrop is covered
   - screens share the wave phase so navigation preserves the motion
-- **Fading:** behind dense data (the set grid while logging, charts), the lines fade out from the top third down, so numbers always sit on a plain background.
+- **Fading:** tabs show the lines from top to bottom. On dense screens pushed over the tabs (the set grid while logging, Weigh-ins), they fade out from the top third down, so numbers sit on a plain background.
 - **How it's built:**
   - a build-time script (`scripts/generate-backdrops.mts`) generates the contour lines as SVG paths. They're drawn with `react-native-svg` in the theme colours.
   - generated geometry includes displacement coefficients. Reanimated updates the visible SVG paths at up to 24 frames per second. The lines sit inside the screen's blur target so glass can blur them.

@@ -20,7 +20,6 @@ export default function ProgressScreen() {
     <PagedScreen
       title="Progress"
       subtitle="Body weight and personal records."
-      backdrop="faded"
       backdropRoute="progress"
       elastic
       pages={[
