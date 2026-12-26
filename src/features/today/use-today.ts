@@ -5,7 +5,7 @@ import { useSession } from '@/features/auth/auth-provider';
 import { parseTimestamp } from '@/db/time';
 import { activityDays, addDays, planPreviews, sessionPreviews, watchCalendarClock, weekDays } from './today-model';
 
-type Plan = { id: string; owner_id: string; name: string; weekdays: number };
+type Plan = { id: string; owner_id: string; name: string; weekdays: number; created_at: string | null };
 type Detail = { id: string; owner_id: string; plan_id: string; position: number; name: string | null; target_sets: number | null };
 type Workout = { id: string; user_id: string; name: string; plan_id: string | null; started_at: string; ended_at: string | null };
 type SetRow = { id: string; user_id: string; workout_id: string; exercise_id: string; position: number; name: string | null; completed_at: string | null };
@@ -55,7 +55,7 @@ export function useToday() {
   const historyStart = addDays(now, -83);
   const weekStart = weekDays(now)[0];
   const from = new Date(Math.min(historyStart.getTime(), weekStart.getTime())).toISOString();
-  const [plans, plansReader] = useLocalRead<Plan>('plans', 'SELECT id, owner_id, name, weekdays FROM plans WHERE owner_id = ?', [owner], owner);
+  const [plans, plansReader] = useLocalRead<Plan>('plans', 'SELECT id, owner_id, name, weekdays, created_at FROM plans WHERE owner_id = ?', [owner], owner);
   const [details, detailsReader] = useLocalRead<Detail>('details', `SELECT pe.id, pe.owner_id, pe.plan_id, pe.position, pe.target_sets, e.name
     FROM plan_exercises pe JOIN plans p ON p.id = pe.plan_id AND p.owner_id = pe.owner_id
     LEFT JOIN exercises e ON e.id = pe.exercise_id AND (e.owner_id IS NULL OR e.owner_id = pe.owner_id)
@@ -73,7 +73,7 @@ export function useToday() {
     clearInterval: handle => clearInterval(handle as ReturnType<typeof setInterval>),
     onForeground: callback => { const listener = AppState.addEventListener('change', state => { if (state === 'active') callback(); }); return () => listener.remove(); },
   }, setNow), [owner]);
-  const planRows = plans.data.filter(row => row.owner_id === owner).map(row => ({ id: row.id, name: row.name, weekdays: row.weekdays }));
+  const planRows = plans.data.filter(row => row.owner_id === owner).map(row => ({ id: row.id, name: row.name, weekdays: row.weekdays, createdAt: row.created_at ? parseTimestamp(row.created_at) : null }));
   const planDetails = details.data.filter(row => row.owner_id === owner).map(row => ({ id: row.id, planId: row.plan_id, position: row.position, name: row.name, targetSets: row.target_sets }));
   const workoutRows = workouts.data.filter(row => row.user_id === owner).map(row => ({ id: row.id, name: row.name, planId: row.plan_id, startedAt: parseTimestamp(row.started_at), endedAt: row.ended_at ? parseTimestamp(row.ended_at) : null }));
   const setRows = sets.data.filter(row => row.user_id === owner).map(row => ({ id: row.id, workoutId: row.workout_id, exerciseId: row.exercise_id, position: row.position, name: row.name, completedAt: row.completed_at ? parseTimestamp(row.completed_at) : null }));

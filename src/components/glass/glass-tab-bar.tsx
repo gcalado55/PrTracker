@@ -20,6 +20,8 @@ const TAB_ICONS: Record<string, IconName> = {
 };
 
 export const TAB_BAR_HEIGHT = 64;
+/** Five labels share a fixed-height bar, so they grow only a little with the phone's text size. */
+const LABEL_MAX_SCALE = 1.2;
 
 /**
  * Floating glass tab bar, identical on iOS and Android.
@@ -60,7 +62,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Bott
                 onPress={onPress}
                 className="flex-1 items-center justify-center gap-0.5 py-2">
                 <Icon name={icon} size={20} weight={focused ? 'fill' : 'bold'} color={focused ? 'foreground' : 'muted-foreground'} />
-                <Text className={cn('text-[11px]', focused ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground')}>
+                <Text numberOfLines={1} maxFontSizeMultiplier={LABEL_MAX_SCALE} className={cn('text-[11px]', focused ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground')}>
                   {label}
                 </Text>
               </Pressable>

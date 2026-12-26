@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { activityDays, activityStatus, activityWeeks, addDays, dayKey, futureItems, itemsOn, planPreviews, sessionPreviews, templatesOn, watchCalendarClock, weekDays } from '../src/features/today/today-model.ts';
+import { activityDays, activityStatus, activityWeeks, addDays, dayKey, futureItems, itemsOn, plannedAhead, planPreviews, selectedDay, sessionPreviews, templatesOn, watchCalendarClock, weekDays, weekSummary, workoutStatus, workoutSummary } from '../src/features/today/today-model.ts';
 import type { Entry, Preview } from '../src/features/today/today-model.ts';
 
 const sunday = new Date(2026, 2, 8, 12);
@@ -14,7 +14,7 @@ if (Intl.DateTimeFormat().resolvedOptions().timeZone === 'America/New_York') {
 const items = [{ id: 'a', name: 'Same', date: sunday }, { id: 'b', name: 'Same', date: sunday }, { id: 'c', name: 'Other', date: addDays(sunday, 1) }];
 assert.deepEqual(itemsOn(items, sunday).map(item => item.id), ['a', 'b']);
 assert.deepEqual(templatesOn([{ id: 'a', name: 'Same', weekdays: 64 }, { id: 'b', name: 'Same', weekdays: 0 }], sunday).map(plan => plan.id), ['a']);
-const plans = planPreviews([{ id: 'p2', name: 'Same', weekdays: 0 }, { id: 'p1', name: 'Same', weekdays: 1 }], [
+const plans = planPreviews([{ id: 'p2', name: 'Same', weekdays: 0, createdAt: null }, { id: 'p1', name: 'Same', weekdays: 1, createdAt: null }], [
   { id: 'b', planId: 'p1', position: 1, name: null, targetSets: null }, { id: 'a', planId: 'p1', position: 0, name: 'Squat', targetSets: 3 },
 ]);
 assert.deepEqual(plans.map(p => p.id), ['p2', 'p1']);
@@ -43,7 +43,7 @@ const saturdayRange = activityDays(new Date(2026, 2, 7, 12), [], []);
 assert.equal(activityWeeks(saturdayRange).length, 12);
 assert.equal(activityWeeks(saturdayRange)[0][0]?.date.getDay(), 1);
 assert.equal(activityWeeks(saturdayRange).at(-1)?.at(-1)?.date.getDay(), 0);
-const scheduled = activityDays(now, workouts, sets, [{ id: 'p', name: 'Weekend', weekdays: 64 | 32 }]);
+const scheduled = activityDays(now, workouts, sets, [{ id: 'p', name: 'Weekend', weekdays: 64 | 32, createdAt: addDays(now, -90) }]);
 assert.equal(activityStatus(scheduled.find(day => dayKey(day.date) === dayKey(addDays(now, -1)))!), 'done');
 assert.equal(activityStatus(scheduled.find(day => dayKey(day.date) === dayKey(addDays(now, -8)))!), 'missed');
 assert.equal(activityStatus(scheduled.find(day => dayKey(day.date) === dayKey(addDays(now, -2)))!), 'none');
@@ -79,4 +79,43 @@ assert.equal(timers.size, 0);
 assert.equal(removed, true);
 foreground();
 assert.equal(updates.length, 3);
+// Screen reader summary: one sentence per week, naming only the days with a status.
+const monday = new Date(2026, 9, 5);
+const blank = Array.from({ length: 7 }, (_, i) => ({ date: addDays(monday, i), completed: 0, partial: 0, missed: false, future: false }));
+const long = (i: number) => addDays(monday, i).toLocaleDateString(undefined, { weekday: 'long' });
+const weekOf = `Week of ${monday.toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}`;
+assert.equal(weekSummary(blank), `${weekOf}: no recorded activity`);
+assert.equal(weekSummary(blank.map((day, i) => i === 0 || i === 2 ? { ...day, completed: 1 } : i === 3 ? { ...day, partial: 1 } : i === 4 ? { ...day, missed: true } : day)),
+  `${weekOf}: done ${long(0)}, ${long(2)}; partial ${long(3)}; missed ${long(4)}`);
+assert.equal(weekSummary([null, null]), '');
+// Missed days start the day after a plan was created; an unknown creation date never counts as missed.
+const missedWith = (createdAt: Date | null) => activityDays(now, [], [], [{ id: 'p', name: 'Daily', weekdays: 127, createdAt }]).filter(day => day.missed).map(day => dayKey(day.date));
+assert.deepEqual(missedWith(now), []);
+assert.deepEqual(missedWith(null), []);
+assert.deepEqual(missedWith(new Date(2026, 2, 5, 22)), ['2026-03-06', '2026-03-07']);
+// Upcoming plans: each weekday once over the next seven days, unless a dated workout already covers it.
+const [weekly] = planPreviews([{ id: 'w', name: 'Weekly', weekdays: 1 | 64, createdAt: null }], []);
+assert.deepEqual(plannedAhead([weekly], [], now).map(item => dayKey(item.date)), ['2026-03-09', '2026-03-15']);
+const covering: Preview = { ...supplied, planId: 'w', date: new Date(2026, 2, 9, 18) };
+assert.deepEqual(plannedAhead([weekly], [covering], now).map(item => dayKey(item.date)), ['2026-03-15']);
+assert.deepEqual(plannedAhead([weekly], [{ ...covering, planId: 'other' }], now).length, 2);
+// A picked day lasts for that date and owner only, so the page never reopens on yesterday.
+const pick = { owner: 'me', pickedOn: '2026-03-08', day: '2026-03-04' };
+assert.equal(selectedDay(null, 'me', now), '2026-03-08');
+assert.equal(selectedDay(pick, 'me', now), '2026-03-04');
+assert.equal(selectedDay(pick, 'me', addDays(now, 1)), '2026-03-09');
+assert.equal(selectedDay(pick, 'you', now), '2026-03-08');
+// Recorded workouts: finished ones report their time and sets, and only planned ones can be started.
+const at = (hour: number, minute = 0) => new Date(2026, 2, 8, hour, minute);
+const setRow = (id: string, workoutId: string, done: boolean) => ({ id, workoutId, exerciseId: 'e', name: 'Row', position: 0, completedAt: done ? at(9) : null });
+const [full, open, future, broken] = sessionPreviews([
+  { id: 'full', name: '', planId: null, startedAt: at(8), endedAt: at(9, 12) },
+  { id: 'open', name: '', planId: null, startedAt: at(10), endedAt: null },
+  { id: 'future', name: '', planId: null, startedAt: at(18), endedAt: null },
+  { id: 'broken', name: '', planId: null, startedAt: at(9), endedAt: at(8) },
+], [setRow('1', 'full', true), setRow('2', 'full', true), setRow('3', 'open', true), setRow('4', 'open', false)]);
+assert.deepEqual([full, open, future, plans[0]].map(item => workoutStatus(item, now)), ['done', 'unfinished', 'planned', 'planned']);
+assert.equal(workoutSummary(full, now), 'Done · 1 h 12 min · 2 sets');
+assert.equal(workoutSummary(open, now), 'Not finished · 1 of 2 sets');
+assert.equal(workoutSummary(broken, now), 'Done');
 console.log('Today calendar assertions passed');

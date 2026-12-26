@@ -15,10 +15,10 @@ export function TodaySection({ title, icon, detail, children }: {
 }) {
   const motion = useRubberCardMotion();
   return <Animated.View onLayout={motion.onLayout} style={motion.style} className="gap-3 py-2">
-    <View className="flex-row items-center justify-between gap-2">
-      <View className="flex-1 flex-row items-center gap-2">
+    <View className="flex-row flex-wrap items-center justify-between gap-x-2">
+      <View className="shrink flex-row items-center gap-2">
         <Icon name={icon} size={20} color="muted-foreground" />
-        <Text className="text-base font-semibold">{title}</Text>
+        <Text role="heading" aria-level={2} className="shrink text-base font-semibold">{title}</Text>
       </View>
       {detail ? <Text className="text-xs text-muted-foreground">{detail}</Text> : null}
     </View>
