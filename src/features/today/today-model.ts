@@ -59,17 +59,49 @@ export function templatesOn<T extends WeekdayPlan>(plans: readonly T[], date: Da
   return plans.filter(plan => (plan.weekdays & bit) !== 0);
 }
 
-export type ExerciseDetail = { id: string; name: string | null; sets: number | null; countKind: 'target' | 'recorded' };
-export type PlanRow = WeekdayPlan;
+export type ExerciseDetail = { id: string; name: string | null; sets: number | null; countKind: 'target' | 'recorded'; doneSets?: number };
+/** `createdAt` is null while unknown, e.g. a plan made on this phone that hasn't synced yet. */
+export type PlanRow = WeekdayPlan & { createdAt: Date | null };
 export type PlanExerciseRow = { id: string; planId: string; position: number; name: string | null; targetSets: number | null };
 export type WorkoutRow = { id: string; name: string; planId: string | null; startedAt: Date; endedAt: Date | null };
 export type WorkoutSetRow = { id: string; workoutId: string; exerciseId: string; name: string | null; position: number; completedAt: Date | null };
-export type Preview = { id: string; source: 'plan' | 'session'; planId: string | null; name: string; date: Date | null; exercises: ExerciseDetail[]; durationMinutes: number | null };
+export type Preview = { id: string; source: 'plan' | 'session'; planId: string | null; name: string; date: Date | null; exercises: ExerciseDetail[]; durationMinutes: number | null; endedAt?: Date | null };
 
-export function planPreviews(plans: readonly PlanRow[], details: readonly PlanExerciseRow[]): (Preview & WeekdayPlan)[] {
+/** Only a workout that hasn't begun can be started. */
+export function workoutStatus(workout: Preview, now: Date): 'planned' | 'done' | 'unfinished' {
+  if (workout.source === 'plan' || !workout.date || workout.date > now) return 'planned';
+  return workout.endedAt ? 'done' : 'unfinished';
+}
+
+export function formatMinutes(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  return [hours ? `${hours} h` : '', minutes % 60 || !hours ? `${minutes % 60} min` : ''].filter(Boolean).join(' ');
+}
+
+const plural = (count: number) => (count === 1 ? 'set' : 'sets');
+/** "3 sets", or "2 of 3 sets" when some were left undone. */
+export function setsLabel(total: number, done = total): string {
+  return done === total ? `${total} ${plural(total)}` : `${done} of ${total} ${plural(total)}`;
+}
+
+/** One line for a workout that has begun: "Done · 52 min · 14 sets". */
+export function workoutSummary(workout: Preview, now: Date): string {
+  const total = workout.exercises.reduce((sum, item) => sum + (item.sets ?? 0), 0);
+  const done = workout.exercises.reduce((sum, item) => sum + (item.doneSets ?? 0), 0);
+  return [workoutStatus(workout, now) === 'done' ? 'Done' : 'Not finished',
+    workout.durationMinutes === null ? '' : formatMinutes(workout.durationMinutes),
+    total ? setsLabel(total, done) : ''].filter(Boolean).join(' · ');
+}
+
+export function planPreviews(plans: readonly PlanRow[], details: readonly PlanExerciseRow[]): (Preview & PlanRow)[] {
   return plans.map(plan => ({ ...plan, source: 'plan', planId: plan.id, date: null, durationMinutes: null,
     exercises: details.filter(row => row.planId === plan.id).slice().sort((a, b) => a.position - b.position || a.id.localeCompare(b.id))
       .map(row => ({ id: row.id, name: row.name, sets: row.targetSets, countKind: 'target' })) }));
+}
+
+function minutesBetween(start: Date, end: Date | null): number | null {
+  const minutes = end ? Math.round((end.getTime() - start.getTime()) / 60_000) : NaN;
+  return minutes >= 0 ? Math.max(1, minutes) : null;
 }
 
 export function sessionPreviews(workouts: readonly WorkoutRow[], sets: readonly WorkoutSetRow[]): Preview[] {
@@ -80,8 +112,8 @@ export function sessionPreviews(workouts: readonly WorkoutRow[], sets: readonly 
       group.push(row);
       grouped.set(row.exerciseId, group);
     }
-    return { id: workout.id, source: 'session', planId: workout.planId, name: workout.name, date: workout.startedAt, durationMinutes: null,
-      exercises: [...grouped.entries()].map(([id, rows]) => ({ id, name: rows[0].name, sets: rows.length, countKind: 'recorded' })) };
+    return { id: workout.id, source: 'session', planId: workout.planId, name: workout.name, date: workout.startedAt, endedAt: workout.endedAt, durationMinutes: minutesBetween(workout.startedAt, workout.endedAt),
+      exercises: [...grouped.entries()].map(([id, rows]) => ({ id, name: rows[0].name, sets: rows.length, doneSets: rows.filter(row => row.completedAt).length, countKind: 'recorded' })) };
   });
 }
 
@@ -98,7 +130,19 @@ export function activityStatus(day: ActivityDay): 'done' | 'partial' | 'missed' 
   return day.completed ? 'done' : day.partial ? 'partial' : day.missed ? 'missed' : 'none';
 }
 
-export function activityDays(now: Date, workouts: readonly WorkoutRow[], sets: readonly WorkoutSetRow[], plans: readonly WeekdayPlan[] = []): ActivityDay[] {
+/** One short sentence per week for screen readers: only the days with something to report. */
+export function weekSummary(week: readonly (ActivityDay | null)[]): string {
+  const days = week.filter((day): day is ActivityDay => day !== null);
+  if (!days.length) return '';
+  const parts = (['done', 'partial', 'missed'] as const).flatMap(status => {
+    const names = days.filter(day => activityStatus(day) === status).map(day => day.date.toLocaleDateString(undefined, { weekday: 'long' }));
+    return names.length ? [`${status} ${names.join(', ')}`] : [];
+  });
+  return `Week of ${days[0].date.toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}: ${parts.join('; ') || 'no recorded activity'}`;
+}
+
+/** A day only counts as missed from the day after its plan was created: a new plan has no past to miss. */
+export function activityDays(now: Date, workouts: readonly WorkoutRow[], sets: readonly WorkoutSetRow[], plans: readonly PlanRow[] = []): ActivityDay[] {
   const today = localDay(now);
   const start = addDays(weekDays(today)[0], -77);
   const days = Array.from({ length: 84 }, (_, i) => {
@@ -116,7 +160,8 @@ export function activityDays(now: Date, workouts: readonly WorkoutRow[], sets: r
     else if (sets.some(row => row.workoutId === workout.id && row.completedAt && Number.isFinite(row.completedAt.getTime()))) day.partial++;
   }
   for (const day of days) {
-    day.missed = day.date < today && !recorded.has(dayKey(day.date)) && templatesOn(plans, day.date).length > 0;
+    day.missed = day.date < today && !recorded.has(dayKey(day.date))
+      && templatesOn(plans, day.date).some(plan => plan.createdAt !== null && localDay(plan.createdAt) < day.date);
   }
   return days;
 }
@@ -124,6 +169,20 @@ export function activityDays(now: Date, workouts: readonly WorkoutRow[], sets: r
 export function futureItems<T extends DatedItem>(items: readonly T[], now: Date): T[] {
   return items.map((item, index) => ({ item, index })).filter(({ item }) => item.date > now)
     .sort((a, b) => a.item.date.getTime() - b.item.date.getTime() || a.index - b.index).map(({ item }) => item);
+}
+
+/** Weekday plans over the next seven days, leaving out days that already have a dated workout from the same plan. */
+export function plannedAhead(plans: readonly (Preview & WeekdayPlan)[], sessions: readonly Preview[], now: Date): (Preview & { date: Date })[] {
+  return Array.from({ length: 7 }, (_, i) => addDays(now, i + 1)).flatMap(date => templatesOn(plans, date)
+    .filter(plan => !sessions.some(item => item.planId === plan.id && item.date !== null && dayKey(item.date) === dayKey(date)))
+    .map(plan => ({ ...plan, id: `${plan.id}:${dayKey(date)}`, date })));
+}
+
+/** A day someone tapped. It only holds for the owner and the date it was picked on. */
+export type DayPick = { owner: string; pickedOn: string; day: string };
+export function selectedDay(pick: DayPick | null, owner: string, now: Date): string {
+  const today = dayKey(now);
+  return pick && pick.owner === owner && pick.pickedOn === today ? pick.day : today;
 }
 
 export type Entry = { kind: 'empty'; planId: null } | { kind: 'plan'; planId: string };
