@@ -11,6 +11,7 @@ import { formatVolume, formatVolumeLeft, formatVolumeValue, type VolumeUnit, vol
 import { confirmAdded } from './announce';
 import { DaySwitcher } from './day-switcher';
 import { EntryDialog } from './entry-dialog';
+import { GoalWeek } from './goal-week';
 import { QuickAdd } from './quick-add';
 import { WaterReadError } from './read-status';
 import { type Read, useWaterActions, useWaterEntries } from './use-water';
@@ -19,7 +20,9 @@ import { addDays, dayKey, fillOf, type GoalChange, goalOn, goalReached, startOfD
 import { WaterVisual } from './water-visual';
 
 /** Water → Log: one day's total against the goal, and adding drinks. The drinks themselves are on their own screen. */
-export function WaterLog({ now, unit, goalRead, goals }: { now: Date; unit: VolumeUnit; goalRead: Read; goals: GoalChange[] }) {
+export function WaterLog({ now, unit, goalRead, goals, firstRead, first }: {
+  now: Date; unit: VolumeUnit; goalRead: Read; goals: GoalChange[]; firstRead: Read; first: Date | null;
+}) {
   // null = today, so an open screen moves on by itself at midnight.
   const [picked, setPicked] = React.useState<Date | null>(null);
   const [adding, setAdding] = React.useState(false);
@@ -47,7 +50,7 @@ export function WaterLog({ now, unit, goalRead, goals }: { now: Date; unit: Volu
     <>
       <DaySwitcher day={day} now={now} onDay={show} />
 
-      <WaterReadError reads={[read, goalRead]} />
+      <WaterReadError reads={[read, goalRead, firstRead]} />
 
       <View className="flex-row items-center gap-6">
         <WaterVisual fill={total === null ? 0 : goalRead.ready ? fillOf(total, goal) : 0} />
@@ -75,6 +78,8 @@ export function WaterLog({ now, unit, goalRead, goals }: { now: Date; unit: Volu
           <Text>Add a drink</Text>
         </Button>
       )}
+
+      {goalRead.ready && firstRead.ready ? <GoalWeek now={now} goals={goals} first={first} /> : null}
 
       {goalRead.ready ? (
         <TodaySection icon="goal" title="Daily goal">

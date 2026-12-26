@@ -2,7 +2,7 @@
 
 Status: approved by the user on 2026-12-26. Items marked **(default)** were proposed by Claude and confirmed by that approval.
 
-Changed at the user's request on 2026-12-26: individual drinks are on their own Drinks screen, opened from Log, instead of being listed on Log. This changes AC-9 to AC-11.
+Changed at the user's request on 2026-12-26: individual drinks are on their own Drinks screen, opened from Log, instead of being listed on Log. This changes AC-9 to AC-11. Log also shows the current week's goal days (AC-46).
 
 ## Problem
 
@@ -136,6 +136,7 @@ PrTracker has no way to record water intake. People who want to drink enough hav
 - **AC-7:** Each quick amount on Log creates one entry of that amount. Three activations create three entries, and the total increases by exactly their sum.
 - **AC-8:** A valid custom amount, typed with a decimal point or comma, creates one entry. An empty, non-numeric or out-of-range amount shows an explanation beside the field and creates nothing. The limits, 10 ml and 3,000 ml, are accepted.
 - **AC-9:** Log shows no individual entries. Its Drinks button opens the Drinks screen with the shown day open. Days are listed newest first with their total and a non-color mark when that day's goal was reached, and an open day lists its entries newest first with time and amount. Going back returns to Log on the same day.
+- **AC-46:** When any day of the current week has a goal, Log shows the week from Monday to Sunday, whichever day is shown above it. Each day is marked as goal reached, not reached, today still open, or still to come, by symbol as well as color, and is described to assistive technology. Days without a goal or before the first entry are not marked as missed. The count equals Trend's goal days for the same week.
 - **AC-10:** On the Drinks screen, changing an entry's amount or time updates the list, totals and graph. If a changed time belongs to another day, the entry moves to that day. A future time is refused with an explanation.
 - **AC-11:** On the Drinks screen, deleting an entry asks for confirmation naming its amount and time. Confirming removes it and updates the totals. Cancelling changes nothing.
 - **AC-12:** From Log, the person can step to earlier days and back to the current day, but not beyond it. Adding on an earlier day asks for a time and records the entry on that day. The shown date is always identified.

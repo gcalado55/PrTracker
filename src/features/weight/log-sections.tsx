@@ -6,8 +6,8 @@ import { Icon, type IconName } from '@/components/icon';
 import { Button } from '@/components/ui/button';
 import { CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
+import { WeekCircles } from '@/components/week-circles';
 import { formatWeight, formatWeightChange, formatWeightValue, type WeightUnit } from '@/lib/units';
-import { cn } from '@/lib/utils';
 
 import { GoalDialog } from './goal-dialog';
 import { formatTimeLeft, goalProgress, pacePerWeek, streak, thisWeek } from './log-insights';
@@ -143,9 +143,6 @@ function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-const WEEKDAY = new Intl.DateTimeFormat(undefined, { weekday: 'narrow' });
-const WEEKDAY_LONG = new Intl.DateTimeFormat(undefined, { weekday: 'long' });
-
 /**
  * This week, Monday to Sunday, and the streak. Each day's circle: a lime check for a
  * weigh-in, a red X for a missed day, an hourglass for today while it's still open.
@@ -170,39 +167,14 @@ export function WeekSection({ weighIns }: { weighIns: WeighIn[] }) {
         </View>
       }>
       <View className="gap-3">
-        <View className="flex-row justify-between">
-          {days.map((d) => (
-            <View
-              key={d.date.getTime()}
-              className="items-center gap-1.5"
-              accessible
-              accessibilityLabel={`${WEEKDAY_LONG.format(d.date)}: ${
-                d.logged ? 'weighed in' : d.isToday ? 'not weighed in yet' : d.isFuture ? 'still to come' : 'no weigh-in'
-              }`}>
-              <Text className={cn('text-xs', d.isToday ? 'font-bold' : 'text-muted-foreground')}>
-                {WEEKDAY.format(d.date)}
-              </Text>
-              {/* Radius as a number: `rounded-full` draws a square on Android. */}
-              <View
-                key={d.logged ? 'logged' : d.missed ? 'missed' : 'empty'}
-                style={{ borderRadius: 16 }}
-                className={cn(
-                  'h-8 w-8 items-center justify-center',
-                  d.logged ? 'bg-primary' : d.missed ? 'bg-destructive/15' : 'bg-foreground/5',
-                  d.isToday && !d.logged && 'border-foreground/40 border-2',
-                  d.isFuture && 'opacity-40'
-                )}>
-                {d.logged ? (
-                  <Icon name="done" size={16} color="primary-foreground" weight="bold" />
-                ) : d.missed ? (
-                  <Icon name="close" size={14} color="destructive" weight="bold" />
-                ) : d.isToday ? (
-                  <Icon name="pending" size={14} color="muted-foreground" weight="bold" />
-                ) : null}
-              </View>
-            </View>
-          ))}
-        </View>
+        <WeekCircles
+          days={days.map((d) => ({
+            date: d.date,
+            isToday: d.isToday,
+            state: d.logged ? 'done' : d.missed ? 'missed' : d.isToday ? 'open' : d.isFuture ? 'future' : 'none',
+            status: d.logged ? 'weighed in' : d.isToday ? 'not weighed in yet' : d.isFuture ? 'still to come' : 'no weigh-in',
+          }))}
+        />
         {loggedToday ? null : (
           <Text className="text-muted-foreground text-sm">
             {inARow > 0 ? 'Weigh in today to keep your streak going.' : 'Weigh in today to start a streak.'}

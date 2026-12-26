@@ -68,6 +68,7 @@ Migration `supabase/migrations/<timestamp>_water_tracking.sql`. Choose the times
 | `quick-add.tsx` | Two quick amounts and a custom amount with inline errors. Buttons are never disabled by animation. |
 | `day-switcher.tsx` | Previous and next day, with the shown date. |
 | `src/app/drinks.tsx`, `drink-list.tsx`, `entry-dialog.tsx` | The Drinks screen, opened from Log like Weigh-ins from Progress: one month at a time, a row per day, and the opened day's entries. Entry rows open a dialog to change amount, day and time, or to delete with confirmation. Adding on an earlier day uses the same dialog. |
+| `goal-week.tsx` | This week's goal days, with the same circles as weigh-ins on Progress (`src/components/week-circles.tsx`). |
 | `water-goal-dialog.tsx` | Set, change or remove the goal, following the weight goal dialog. |
 | `time-field.tsx` | Hour and minute inputs that follow the phone's 12 or 24 hour style. Shared by entries and reminders, so no date picker dependency is needed. |
 

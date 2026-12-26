@@ -30,7 +30,7 @@ export default function WaterScreen() {
       elastic
       resetKey={visit}
       pages={[
-        { key: 'log', label: 'Log', content: <WaterLog key={visit} now={now} unit={unit} goalRead={goals} goals={goals.goals} /> },
+        { key: 'log', label: 'Log', content: <WaterLog key={visit} now={now} unit={unit} goalRead={goals} goals={goals.goals} firstRead={first} first={first.first} /> },
         { key: 'trend', label: 'Trend', content: <WaterTrend key={visit} now={now} unit={unit} goalRead={goals} goals={goals.goals} firstRead={first} first={first.first} /> },
       ]}
     />
