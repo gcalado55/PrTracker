@@ -25,6 +25,9 @@ streams:
       - SELECT * FROM workouts WHERE user_id = auth.user_id()
       - SELECT * FROM workout_sets WHERE user_id = auth.user_id()
       - SELECT * FROM body_weights WHERE user_id = auth.user_id()
+      # Water is private: it is in no other stream, trainers and clients included.
+      - SELECT * FROM water_entries WHERE user_id = auth.user_id()
+      - SELECT * FROM water_goals WHERE user_id = auth.user_id()
 
   # Links and sent plans where the user is either the trainer or the client.
   my_links_as_trainer:
