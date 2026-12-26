@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Keyboard, PanResponder, Platform, StyleSheet, View } from 'react-native';
+import { Keyboard, PanResponder, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useResolveClassNames } from 'uniwind';
@@ -38,6 +38,11 @@ import { useRubberBand } from '@/components/use-rubber-band';
 
 const TITLE_FADE_END = 48;
 const WEB_TOP_CLIP = 8;
+/** Titles are already large: capping their growth keeps a word like "Exercises" on one line. */
+export const TITLE_MAX_SCALE = 1.6;
+const COMPACT_TITLE_MAX_SCALE = 1.4;
+/** From this text size up, a header action moves below the title instead of squeezing it. */
+const STACK_HEADER_SCALE = 1.35;
 
 type ScreenProps = {
   /** Navigator route name used to pause the backdrop when covered. */
@@ -247,7 +252,7 @@ export function CompactTitle({ title, offset, top }: { title: string; offset: Sh
         <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top + 44, backgroundColor: background }} />
       </Animated.View>
       <Animated.View style={[{ paddingTop: top + 12 }, caption]}>
-        <Text className="text-center text-base font-semibold">{title}</Text>
+        <Text maxFontSizeMultiplier={COMPACT_TITLE_MAX_SCALE} numberOfLines={1} className="text-center text-base font-semibold">{title}</Text>
       </Animated.View>
     </View>
   );
@@ -346,12 +351,13 @@ function ScreenHeader({
   onBack,
   blurTarget,
 }: Pick<ScreenProps, 'title' | 'subtitle' | 'action' | 'onBack'> & { blurTarget: GlassTargetRef }) {
+  const stacked = useWindowDimensions().fontScale >= STACK_HEADER_SCALE;
   return (
     <>
       {onBack ? <GlassBackButton onPress={onBack} blurTarget={blurTarget} /> : null}
-      <View className="flex-row items-end justify-between gap-3">
-        <View className="flex-1">
-          <Text className="font-bold text-[34px] leading-[40px] tracking-tight">{title}</Text>
+      <View className={stacked ? 'items-start gap-3' : 'flex-row items-end justify-between gap-3'}>
+        <View className={stacked ? undefined : 'flex-1'}>
+          <Text role="heading" aria-level={1} maxFontSizeMultiplier={TITLE_MAX_SCALE} className="font-bold text-[34px] leading-[40px] tracking-tight">{title}</Text>
           {subtitle ? <Text className="text-muted-foreground text-base">{subtitle}</Text> : null}
         </View>
         {action}

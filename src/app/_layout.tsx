@@ -55,6 +55,7 @@ export default function RootLayout() {
 
 /** Keeps the splash screen up until we know who the user is. */
 function AppShell() {
+  const { theme } = useUniwind();
   const auth = useAuth();
   const appearanceRestored = useRestoredAppearance();
   const ready = auth.status !== 'loading' && appearanceRestored;
@@ -70,7 +71,8 @@ function AppShell() {
     <GestureHandlerRootView style={{ flex: 1 }}>
     <SyncProvider>
       <GlassBackdropProvider>
-        <Stack screenOptions={{ headerShown: false }}>
+        {/* On iOS the stack's screens decide the status bar style and ignore <StatusBar>, so it's set here too. */}
+        <Stack screenOptions={{ headerShown: false, statusBarStyle: theme === 'dark' ? 'light' : 'dark' }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="history" />
           <Stack.Screen name="weigh-ins" />

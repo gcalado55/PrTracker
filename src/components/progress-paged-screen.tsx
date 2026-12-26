@@ -11,7 +11,7 @@ import { ElasticScrollPage } from '@/components/elastic-scroll-page';
 import { GlassBackButton } from '@/components/glass/glass-back-button';
 import { GlassScreen, GlassTarget, type GlassTargetElement, type GlassTargetRef, InScreenGlassTargetProvider } from '@/components/glass/glass-backdrop';
 import { TAB_BAR_HEIGHT } from '@/components/glass/glass-tab-bar';
-import { CompactTitle } from '@/components/screen';
+import { CompactTitle, TITLE_MAX_SCALE } from '@/components/screen';
 import { TopoBackdrop } from '@/components/topo/topo-backdrop';
 import { useBackdropVisibility } from '@/components/topo/use-backdrop-visibility';
 import { Text } from '@/components/ui/text';
@@ -183,7 +183,7 @@ function ScreenHeader({
       ) : null}
       <View className="flex-row items-end justify-between gap-3">
         <View className="flex-1">
-          <Text className="font-bold text-[34px] leading-[40px] tracking-tight">{title}</Text>
+          <Text role="heading" aria-level={1} maxFontSizeMultiplier={TITLE_MAX_SCALE} className="font-bold text-[34px] leading-[40px] tracking-tight">{title}</Text>
           {subtitle ? <Text className="text-muted-foreground text-base">{subtitle}</Text> : null}
         </View>
         {action}
