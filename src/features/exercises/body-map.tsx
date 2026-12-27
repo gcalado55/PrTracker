@@ -6,19 +6,21 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { useResolveClassNames } from 'uniwind';
 
-import { ChoiceChips } from '@/components/choice-chips';
 import { COMPACT_TITLE_HEIGHT } from '@/components/screen';
+import { SegmentedSwitch } from '@/components/segmented-switch';
 import { Text } from '@/components/ui/text';
 
-import { areaAt, AREAS, BODY_HEIGHT, BODY_WIDTH, type BodyArea, type BodyView, figureHeight, FIGURES, labelMaxWidth, labelPlace, prepareTouch } from './body-map-shapes';
+import { areaAt, AREAS, BODY_HEIGHT, BODY_WIDTH, type BodyArea, type BodyView, figureHeight, FIGURES, labelMaxWidth, labelPlace, prepareTouch, switchFits, TILE_GAP, tileColumns } from './body-map-shapes';
 import type { GroupId } from './exercise-groups';
 import { labelOf } from './exercise-model';
 
 const VIEWS = [{ id: 'front', label: 'Front' }, { id: 'back', label: 'Back' }] as const;
-/** Lists with no place on the body. Their buttons follow the muscles, on both sides. */
+/** Lists with no place on the body. They get a row of their own after the muscles, on both sides. */
 const OFF_BODY = ['full_body', 'cardio'] as const;
 /** Moving sooner than this scrolls or changes page. After it, the finger slides between muscles. */
 const HOLD_MS = 250;
+/** The page's margin, on both sides. */
+const PAGE_MARGIN = 20;
 
 /** Keeps a word like "Hamstrings" whole in the space beside the finger. The buttons below grow with the phone's text size. */
 const LABEL_MAX_SCALE = 1.4;
@@ -33,16 +35,18 @@ type Props = {
 };
 
 /**
- * The body, one side at a time, with a button per muscle area under it, then Full body and Cardio. Tap a muscle, or
+ * The body, one side at a time, with a tile per muscle area under it, then Full body and Cardio. Tap a muscle, or
  * hold and slide to the right one and let go. A quick drag still scrolls or changes page.
  */
 export function BodyMap({ view, onViewChange, countOf, onPressArea }: Props) {
-  const { height: screenHeight } = useWindowDimensions();
+  const { width: screenWidth, height: screenHeight, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const height = figureHeight(screenHeight);
   const scale = height / BODY_HEIGHT;
   const width = BODY_WIDTH * scale;
-  const [rowWidth, setRowWidth] = React.useState(0);
+  const row = screenWidth - 2 * PAGE_MARGIN;
+  const columns = tileColumns(row, fontScale);
+  const beside = switchFits(row, screenHeight, fontScale);
   const [touch, setTouch] = React.useState<Touch | null>(null);
   const [pressed, setPressed] = React.useState<GroupId | null>(null);
 
@@ -83,46 +87,80 @@ export function BodyMap({ view, onViewChange, countOf, onPressArea }: Props) {
   });
   const gesture = useCompetingGestures(slide, tap);
 
+  const sides = <SegmentedSwitch testID="body-view" label="Side of the body" options={VIEWS} value={view} onChange={onViewChange} />;
+  const tile = { countOf, onPress: onPressArea, onPressedChange: setPressed };
+
   return (
     <View testID="body-map" className="gap-4">
-      <View className="items-center">
-        <ChoiceChips testID="body-view" label="Side of the body" options={VIEWS} value={view} onChange={onViewChange} />
-      </View>
-      <View className="items-center" onLayout={(e: LayoutChangeEvent) => setRowWidth(e.nativeEvent.layout.width)}>
-        <GestureDetector gesture={gesture}>
-          <View testID="body-figure" style={{ width, height }}>
-            <BodyFigure view={view} height={height} highlighted={touch?.area ?? pressed} />
-            {touch ? (
+      {beside ? null : sides}
+      <View>
+        <View className="items-center">
+          <GestureDetector gesture={gesture}>
+            <View testID="body-figure" style={{ width, height }}>
+              <BodyFigure view={view} height={height} highlighted={touch?.area ?? pressed} />
+            </View>
+          </GestureDetector>
+        </View>
+        {/* Over the empty corner of the figure's touch area, so it comes after the figure. */}
+        {beside ? <View className="absolute left-0 top-0">{sides}</View> : null}
+        {/* Last, so nothing covers the name. */}
+        {touch ? (
+          <View pointerEvents="none" className="absolute inset-0 items-center">
+            <View style={{ width, height }}>
               <TouchLabel
                 touch={touch}
                 count={countOf(touch.area)}
-                margin={Math.max(0, (rowWidth - width) / 2)}
+                margin={Math.max(0, (row - width) / 2)}
                 width={width}
                 ceiling={insets.top + COMPACT_TITLE_HEIGHT - touch.top}
               />
-            ) : null}
+            </View>
           </View>
-        </GestureDetector>
+        ) : null}
       </View>
-      <View className="flex-row flex-wrap justify-center gap-2">
-        {[...AREAS[view], ...OFF_BODY].map((area) => {
-          const count = countOf(area);
-          return (
-            <Pressable
-              key={area}
-              testID={`body-area-${area}`}
-              onPress={() => onPressArea(area)}
-              onPressIn={() => setPressed(area)}
-              onPressOut={() => setPressed(null)}
-              accessibilityRole="button"
-              accessibilityLabel={`${labelOf(area)}, ${exercises(count)}`}
-              className="bg-secondary min-h-11 flex-row items-center gap-2 rounded-lg px-3.5 py-2 active:opacity-70">
-              <Text className="text-secondary-foreground shrink text-sm font-medium">{labelOf(area)}</Text>
-              <Text className="text-muted-foreground text-sm">{count}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <Tiles areas={AREAS[view]} columns={columns} {...tile} />
+      <Tiles areas={OFF_BODY} columns={columns === 1 ? 1 : 2} {...tile} />
+    </View>
+  );
+}
+
+type TilesProps = {
+  areas: readonly GroupId[];
+  columns: number;
+  countOf: (area: GroupId) => number;
+  onPress: (area: GroupId) => void;
+  /** The area under the finger, or null once it lifts. */
+  onPressedChange: (area: GroupId | null) => void;
+};
+
+/** A button per area, in equal columns from margin to margin. A short last row leaves its space empty. */
+function Tiles({ areas, columns, countOf, onPress, onPressedChange }: TilesProps) {
+  const rows = Array.from({ length: Math.ceil(areas.length / columns) }, (_, i) => areas.slice(i * columns, (i + 1) * columns));
+  return (
+    <View style={{ gap: TILE_GAP }}>
+      {rows.map((tiles) => (
+        <View key={tiles[0]} className="flex-row" style={{ gap: TILE_GAP }}>
+          {tiles.map((area) => {
+            const count = countOf(area);
+            return (
+              <Pressable
+                key={area}
+                testID={`body-area-${area}`}
+                onPress={() => onPress(area)}
+                onPressIn={() => onPressedChange(area)}
+                onPressOut={() => onPressedChange(null)}
+                accessibilityRole="button"
+                accessibilityLabel={`${labelOf(area)}, ${exercises(count)}`}
+                className="bg-secondary min-h-14 flex-1 justify-center rounded-lg px-3 py-2 active:opacity-70">
+                <Text className="text-secondary-foreground text-sm font-medium">{labelOf(area)}</Text>
+                <Text className="text-muted-foreground text-sm">{count}</Text>
+              </Pressable>
+            );
+          })}
+          {/* Padded like a tile: `flex-1` shares out only what the padding leaves. */}
+          {Array.from({ length: columns - tiles.length }, (_, i) => <View key={i} className="flex-1 px-3" />)}
+        </View>
+      ))}
     </View>
   );
 }

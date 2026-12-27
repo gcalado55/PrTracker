@@ -163,9 +163,11 @@ Use `<Icon>` from `@/components/icon`. Don't import Phosphor directly.
 - Retain loading, error, unavailable and empty states. Keep unavailable actions visibly disabled.
 
 **Training** (`src/app/(tabs)/training.tsx`, `src/features/exercises/`)
-- `PagedScreen` with `showLabels` names its pages, because Plans and Exercises are places of their own. Progress keeps bare lines.
+- `PagedScreen` with `showLabels` names its pages, because Plans and Exercises are places of their own. Progress keeps bare lines. With named pages, the title needs no subtitle.
+- On tabs with pages (Training, Water, Progress), content ends where the tab bar starts. Only the background lines continue behind it.
 - Long lists use plain rows with `<Separator />`, not glass. Filters use `ChoiceChips`, which wrap: a sideways-scrolling row would compete with the page swipe.
-- The body map shows one side at a time, large, with its buttons below. Muscles are neutral; lime marks only the one being touched. Everything the drawing does, a button does too.
+- To switch between views of the same thing (Front and Back), use `SegmentedSwitch`: one joined control, so it doesn't look like buttons that open something.
+- The body map shows one side at a time, large, with its buttons below as equal tiles from margin to margin, name above count. `tileColumns` drops from three columns to two or one before a name would break. Muscles are neutral; lime marks only the one being touched. Everything the drawing does, a button does too.
 - When a finger covers what it's choosing, name the choice in a small label above the finger (`TouchLabel` in `body-map.tsx`). When the page's title leaves no room above, put it beside the finger.
 - Forms keep what was typed when a save fails, and say so beside the button.
 

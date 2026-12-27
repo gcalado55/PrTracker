@@ -44,7 +44,7 @@ Training → Exercises is one list of more than a hundred exercises. Finding "so
 - Full body and Cardio have the same kind of button, after the muscles, on both views. (Moved by the user on 2026-12-27: they were rows under Recent.)
 - Touching the figure highlights the muscle under the finger and shows a small label with its name and exercise count, above the finger. When the page's title leaves no room above, the label sits beside the finger.
 - Holding briefly and then sliding moves the highlight and the label from muscle to muscle. Letting go opens the one under the finger. Letting go away from every muscle opens nothing.
-- Each muscle has a touch area of its own, larger than its drawing where there's room. See [touch areas and tibialis](touch-and-tibialis.md), which also holds AC-21 to AC-24.
+- Each muscle has a touch area of its own, larger than its drawing where there's room. See [touch areas and tibialis](touch-and-tibialis.md), which also holds AC-21 to AC-24. The page's sizes and alignment are in [layout](layout.md), with AC-25 to AC-32.
 
 | View | Areas |
 | --- | --- |

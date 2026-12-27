@@ -16,7 +16,7 @@ registerHooks({
     return next(specifier, context);
   },
 });
-const { areaAt, AREAS, BODY_HEIGHT, BODY_WIDTH, figureHeight, FIGURES, labelMaxWidth, labelPlace } = await import('../src/features/exercises/body-map-shapes.ts');
+const { areaAt, AREAS, BODY_HEIGHT, BODY_WIDTH, figureHeight, FIGURES, labelMaxWidth, labelPlace, switchFits, tileColumns } = await import('../src/features/exercises/body-map-shapes.ts');
 const { REGIONS } = await import('../src/features/exercises/exercise-model.ts');
 const g = await import('../src/features/exercises/exercise-groups.ts');
 type BodyView = import('../src/features/exercises/body-map-shapes.ts').BodyView;
@@ -127,6 +127,31 @@ assert.equal(areaAt('front', 0, 34, { scale: 0.3 }), 'chest');
 
 // Simulated taps on the shortest and tallest phones: aim anywhere in a muscle, miss by a normal finger error (8 points).
 assert.deepEqual([568, 667, 780, 874, 956].map(figureHeight), [468, 468, 468, 524, 540]);
+
+// The switch sits beside the head at normal text size, and moves above the figure rather than touch the head.
+for (const [w, h] of [[360, 780], [375, 812], [402, 874], [411, 914], [440, 956]]) {
+  assert.ok(switchFits(w - 40, h, 1), `the switch should fit beside the head at ${w} wide`);
+  assert.ok(!switchFits(w - 40, h, 2), `the switch should move above the figure at ${w} wide with text twice as large`);
+  const head = Math.max(...[...FIGURES.front.outline.matchAll(/(-?[\d.]+)[ ,](-?[\d.]+)/g)].filter(([, , y]) => Number(y) < 48).map(([, x]) => Number(x)));
+  for (let text = 1; text <= 2; text += 0.05) {
+    if (!switchFits(w - 40, h, text)) continue;
+    // Its words are 34.3 and 32.7 pt wide at 14 pt.
+    const right = 56 + 67 * text;
+    const left = (w - 40) / 2 - (head * figureHeight(h)) / BODY_HEIGHT;
+    assert.ok(right + 4 <= left, `the switch meets the head at ${w} wide, text ${text.toFixed(2)}`);
+  }
+}
+// Tiles: three at normal text size, fewer as names grow, and never so narrow that the longest name breaks.
+for (let w = 360; w <= 440; w += 4) {
+  assert.equal(tileColumns(w - 40, 1), 3, `three tiles at ${w} wide`);
+  let last = 3;
+  for (let text = 1; text <= 2; text += 0.05) {
+    const columns = tileColumns(w - 40, text);
+    assert.ok(columns <= last, 'larger text never adds a column');
+    assert.ok((w - 40 - 8 * (columns - 1)) / columns - 24 >= 74.8 * text, `"Lower back" breaks at ${w} wide, text ${text.toFixed(2)}`);
+    last = columns;
+  }
+}
 for (const screenHeight of [568, 956]) {
   const scale = figureHeight(screenHeight) / BODY_HEIGHT;
   let randomState = 7;

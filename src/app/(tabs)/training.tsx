@@ -11,7 +11,6 @@ export default function TrainingScreen() {
   return (
     <PagedScreen
       title="Training"
-      subtitle="Your plans and exercises."
       backdropRoute="training"
       elastic
       showLabels

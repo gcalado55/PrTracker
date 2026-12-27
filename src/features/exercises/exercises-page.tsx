@@ -32,7 +32,7 @@ export function ExercisesPage() {
         <View className="flex-1">
           <ExerciseSearch value={query} onChange={setQuery} />
         </View>
-        <Button testID="exercise-add" variant="secondary" size="icon" className="h-12 w-12" accessibilityLabel="Add exercise" onPress={() => create('')}>
+        <Button testID="exercise-add" variant="outline" size="icon" className="h-12 w-12" accessibilityLabel="Add exercise" onPress={() => create('')}>
           <Icon name="add" size={20} />
         </Button>
       </View>

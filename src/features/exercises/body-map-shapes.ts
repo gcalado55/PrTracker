@@ -24,6 +24,25 @@ export function figureHeight(screenHeight: number): number {
   return Math.round(Math.min(540, Math.max(468, screenHeight * 0.6)));
 }
 
+/** Half the width of the head, in drawing units, with its outline. */
+const HEAD = 19;
+/** Whether the Front and Back switch fits in the empty corner between the page's margin and the head. `row` is the page's content width. */
+export function switchFits(row: number, screenHeight: number, fontScale: number): boolean {
+  const corner = row / 2 - (HEAD * figureHeight(screenHeight)) / BODY_HEIGHT;
+  // The two words at 14 pt, their padding, and some air before the head.
+  return corner >= 68 * fontScale + 56 + 6;
+}
+
+/** The longest name, "Lower back", at 14 pt, and what a tile adds around it. */
+const NAME = 76;
+const TILE_PADDING = 24;
+export const TILE_GAP = 8;
+/** How many equal tiles fit side by side without breaking a name. */
+export function tileColumns(row: number, fontScale: number): 1 | 2 | 3 {
+  const fits = (columns: number) => (row - TILE_GAP * (columns - 1)) / columns - TILE_PADDING >= NAME * fontScale;
+  return fits(3) ? 3 : fits(2) ? 2 : 1;
+}
+
 type Point = readonly [x: number, y: number];
 
 /** Head to crotch, down one side: the arm hangs slightly away from the trunk. */
