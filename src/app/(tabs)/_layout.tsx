@@ -7,6 +7,7 @@ export default function TabsLayout() {
     <Tabs tabBar={(props) => <GlassTabBar {...props} />} screenOptions={{ headerShown: false }}>
       <Tabs.Screen name="index" options={{ title: 'Today' }} />
       <Tabs.Screen name="training" options={{ title: 'Training' }} />
+      <Tabs.Screen name="water" options={{ title: 'Water' }} />
       <Tabs.Screen name="progress" options={{ title: 'Progress' }} />
       <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
       {/* Old addresses of the two Training pages: they redirect, and the bar leaves them out. */}

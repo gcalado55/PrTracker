@@ -50,3 +50,6 @@ src/uniwind-types.d.ts
 
 # PowerSync web worker files: copied by `npm run powersync:web-assets` (postinstall)
 public/@powersync/
+
+# Build output of local native modules
+/modules/*/android/build/

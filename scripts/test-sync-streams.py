@@ -79,13 +79,18 @@ def summarize(rows, names):
 
 
 def own(n):
+    return shared(n) | {f"water_entries:{n}", f"water_goals:{n}"}
+
+
+def shared(n):
+    """What an active trainer also gets of a client. Water is private, so it isn't here."""
     return {f"{t}:{n}" for t in ("profiles", "exercises", "workouts", "workout_sets", "body_weights")}
 
 
 T_PLAN = {"plans:T", "plan_exercises:T"}
 
 EXPECTED_WHILE_LINKED = {
-    "T": own("T") | T_PLAN | own("C") | {"trainer_clients:T->C", "trainer_clients:T->D", "plan_assignments:T->C"},
+    "T": own("T") | T_PLAN | shared("C") | {"trainer_clients:T->C", "trainer_clients:T->D", "plan_assignments:T->C"},
     "C": own("C") | T_PLAN | {"profiles:T", "exercises:T", "trainer_clients:T->C", "plan_assignments:T->C"},
     "D": own("D") | {"trainer_clients:T->D"},
     "S": own("S"),
@@ -139,6 +144,8 @@ def main():
             setup += f"""
             insert into public.exercises (owner_id, name, body_region, equipment) values ('{uid}', '{n} custom', 'chest', 'barbell');
             insert into public.body_weights (user_id, measured_at, weight_kg) values ('{uid}', now(), 80);
+            insert into public.water_entries (user_id, drunk_at, amount_ml) values ('{uid}', now(), 250);
+            insert into public.water_goals (user_id, effective_on, goal_ml) values ('{uid}', current_date, 2000);
             with w as (insert into public.workouts (user_id, name, started_at) values ('{uid}', '{n} workout', now()) returning id, user_id)
             insert into public.workout_sets (workout_id, user_id, exercise_id, position, reps, weight_kg)
               select w.id, w.user_id, e.id, 0, 5, 100 from w, public.exercises e where e.owner_id is null limit 1;

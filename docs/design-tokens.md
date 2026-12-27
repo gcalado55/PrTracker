@@ -75,6 +75,8 @@ From tweakcn's `--radius: 0.5rem` (8px): `--radius-sm` 4 · `md` 6 · `lg` 8 · 
 | `appearance` | Sun | Appearance settings |
 | `timer` | Timer | Rest timer |
 | `weight` | Scales | Body weight |
+| `water` | Drop | Water tab, the water card on Today |
+| `reminder` | Bell | Water reminders |
 | `pr` | Trophy | Personal record |
 | `add` | Plus | Add exercise, set, plan |
 | `search` | MagnifyingGlass | Search exercises |
@@ -88,9 +90,9 @@ From tweakcn's `--radius: 0.5rem` (8px): `--radius-sm` 4 · `md` 6 · `lg` 8 · 
 | `clients` | Users | Trainer's clients |
 | `guest` | UserCircleDashed | Guest (anonymous) account |
 | `delete` | Trash | Delete account or data |
-| `list` | ListBullets | Open a full list (Weigh-ins) |
+| `list` | ListBullets | Open a full list (Weigh-ins, Drinks) |
 | `calendar` | CalendarBlank | Pick the chart's dates; This week on Log |
-| `goal` | Target | Goal weight |
+| `goal` | Target | Goal weight, daily water goal |
 | `streak` | Flame (fill, `primary-text`) | Days in a row with a weigh-in |
 | `pending` | HourglassMedium (bold, `muted-foreground`) | Today in This week, before the day's weigh-in |
 | `offline` | WifiSlash | No connection (startup screen) |

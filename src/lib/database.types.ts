@@ -125,14 +125,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"display_name": string | null,"id": string,"is_trainer": boolean,"unit_pref": string,"updated_at": string
+                    "created_at": string,"display_name": string | null,"goal_start_kg": number | null,"goal_weight_kg": number | null,"id": string,"is_trainer": boolean,"unit_pref": string,"updated_at": string,"volume_unit": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"display_name"?: string | null,"id": string,"is_trainer"?: boolean,"unit_pref"?: string,"updated_at"?: string
+                    "created_at"?: string,"display_name"?: string | null,"goal_start_kg"?: number | null,"goal_weight_kg"?: number | null,"id": string,"is_trainer"?: boolean,"unit_pref"?: string,"updated_at"?: string,"volume_unit"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"display_name"?: string | null,"id"?: string,"is_trainer"?: boolean,"unit_pref"?: string,"updated_at"?: string
+                    "created_at"?: string,"display_name"?: string | null,"goal_start_kg"?: number | null,"goal_weight_kg"?: number | null,"id"?: string,"is_trainer"?: boolean,"unit_pref"?: string,"updated_at"?: string,"volume_unit"?: string | null
                   }
                   Relationships: [
                     
@@ -158,6 +158,46 @@ isOneToOne: false
     },{
       foreignKeyName: "trainer_clients_trainer_id_fkey"
       columns: ["trainer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"water_entries": {
+                  Row: {
+                    "amount_ml": number,"created_at": string,"drunk_at": string,"id": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_ml": number,"created_at"?: string,"drunk_at": string,"id"?: string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "amount_ml"?: number,"created_at"?: string,"drunk_at"?: string,"id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "water_entries_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"water_goals": {
+                  Row: {
+                    "created_at": string,"effective_on": string,"goal_ml": number | null,"id": string,"set_at": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"effective_on": string,"goal_ml"?: number | null,"id"?: string,"set_at"?: string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"effective_on"?: string,"goal_ml"?: number | null,"id"?: string,"set_at"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "water_goals_user_id_fkey"
+      columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]

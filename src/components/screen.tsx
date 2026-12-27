@@ -44,7 +44,7 @@ const COMPACT_TITLE_MAX_SCALE = 1.4;
 /** How far below the status bar the compact title and its fade cover a scrolled page. */
 export const COMPACT_TITLE_HEIGHT = 96;
 /** From this text size up, a header action moves below the title instead of squeezing it. */
-const STACK_HEADER_SCALE = 1.35;
+export const STACK_HEADER_SCALE = 1.35;
 
 type ScreenProps = {
   /** Navigator route name used to pause the backdrop when covered. */

@@ -77,6 +77,7 @@ export function ProfileChoice({
       testID={testID}
       accessibilityRole="radio"
       accessibilityState={{ checked: selected, disabled }}
+      aria-checked={selected}
       disabled={disabled}
       onPress={onPress}
       className={`min-h-12 flex-1 items-center justify-center rounded-lg px-2 ${selected ? 'bg-accent' : 'bg-foreground/5'} ${disabled ? 'opacity-60' : 'active:bg-muted'}`}>

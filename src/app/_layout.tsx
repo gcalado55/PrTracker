@@ -16,7 +16,9 @@ import { GlassBackdropProvider } from '@/components/glass/glass-backdrop';
 import { SyncProvider } from '@/db/sync-provider';
 import { AuthProvider, useAuth } from '@/features/auth/auth-provider';
 import { StartupError } from '@/features/auth/startup-error';
+import { ReminderHost } from '@/features/water/reminder-host';
 import { useRestoredAppearance } from '@/lib/appearance';
+import { useTimeZoneRestart } from '@/lib/time-zone';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -40,6 +42,7 @@ const WEB_FONTS =
     : [];
 
 export default function RootLayout() {
+  useTimeZoneRestart();
   const { theme } = useUniwind();
   const [fontsLoaded, fontError] = useFonts(WEB_FONTS);
   const fontsReady = fontsLoaded || !!fontError;
@@ -76,6 +79,7 @@ function AppShell() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="history" />
           <Stack.Screen name="weigh-ins" />
+          <Stack.Screen name="drinks" />
           {/* Its pages swipe sideways, so on iOS only a swipe from the left edge goes back. */}
           <Stack.Screen name="exercise/[id]/index" options={{ fullScreenGestureEnabled: false }} />
           <Stack.Screen name="exercise/[id]/history" />
@@ -86,6 +90,7 @@ function AppShell() {
           <Stack.Screen name="exercise/group/[group]" />
           <Stack.Screen name="lab" options={{ presentation: 'modal' }} />
         </Stack>
+        <ReminderHost />
         {/* Dialogs (React Native Reusables) render here, above every screen. */}
         <PortalHost />
       </GlassBackdropProvider>

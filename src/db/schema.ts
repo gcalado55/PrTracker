@@ -29,6 +29,8 @@ export const profiles = sqliteTable('profiles', {
   /** Body weight goal; both null = no goal. goal_start_kg is the weight when it was set. */
   goal_weight_kg: real('goal_weight_kg'),
   goal_start_kg: real('goal_start_kg'),
+  /** Water amounts on screen; null = follow unit_pref (kg: ml, lb: fl oz). */
+  volume_unit: text('volume_unit', { enum: ['ml', 'fl_oz'] }),
   ...timestamps,
 });
 
@@ -108,6 +110,27 @@ export const bodyWeights = sqliteTable('body_weights', {
   ...timestamps,
 });
 
+/** One drink. Private to its owner, unlike body weight. */
+export const waterEntries = sqliteTable('water_entries', {
+  id: id(),
+  user_id: text('user_id').notNull(),
+  drunk_at: text('drunk_at').notNull(),
+  amount_ml: real('amount_ml').notNull(),
+  ...timestamps,
+});
+
+/** One row per change of the daily goal, so past days keep the goal they had. */
+export const waterGoals = sqliteTable('water_goals', {
+  id: id(),
+  user_id: text('user_id').notNull(),
+  /** Local calendar date, "2026-12-26": the first day this goal counts for. */
+  effective_on: text('effective_on').notNull(),
+  /** null = the goal was removed. */
+  goal_ml: real('goal_ml'),
+  set_at: text('set_at').notNull(),
+  ...timestamps,
+});
+
 export const trainerClients = sqliteTable('trainer_clients', {
   id: id(),
   trainer_id: text('trainer_id').notNull(),
@@ -139,6 +162,8 @@ export const drizzleSchema = {
   workouts,
   workoutSets,
   bodyWeights,
+  waterEntries,
+  waterGoals,
   trainerClients,
   planAssignments,
 };

@@ -14,12 +14,13 @@ import { Glass } from './glass';
 const TAB_ICONS: Record<string, IconName> = {
   index: 'today',
   training: 'exercises',
+  water: 'water',
   progress: 'progress',
   profile: 'profile',
 };
 
 export const TAB_BAR_HEIGHT = 64;
-/** The labels share a fixed-height bar, so they grow only a little with the phone's text size. */
+/** Five labels share a fixed-height bar, so they grow only a little with the phone's text size. */
 const LABEL_MAX_SCALE = 1.2;
 
 /**
@@ -56,6 +57,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Bott
                 key={route.key}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: focused }}
+                aria-selected={focused}
                 accessibilityLabel={label}
                 onPressIn={focused ? undefined : () => prepareBackdrop(route.name)}
                 onPress={onPress}

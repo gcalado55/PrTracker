@@ -17,6 +17,10 @@ import { useBackdropVisibility } from '@/components/topo/use-backdrop-visibility
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
 
+const PageActive = React.createContext(true);
+/** Whether the page this is on is the one showing. */
+export function usePageActive() { return React.useContext(PageActive); }
+
 type ScreenProps = { title: string; subtitle?: string; action?: React.ReactNode; backdrop?: 'lines' | 'faded' | 'none'; onBack?: () => void };
 type PagedScreenProps = Pick<ScreenProps, 'title' | 'subtitle' | 'action' | 'backdrop'> & {
   /** For screens pushed on top of the tabs: shows the back button, and drops the space kept for the tab bar. */
@@ -26,6 +30,8 @@ type PagedScreenProps = Pick<ScreenProps, 'title' | 'subtitle' | 'action' | 'bac
   backdropRoute?: string;
   /** Enable the elastic edge feedback and surface motion for each page. */
   elastic?: boolean;
+  /** Changing it starts the pages over: the first one (unless `activePage` says which), scrolled to the top, with nothing remembered. */
+  resetKey?: string | number;
   /** Show each page's name above its line, for pages that are places of their own (Plans, Exercises). */
   showLabels?: boolean;
   /** Key of the page to show, e.g. from the route. Changing it goes there. Needs `onPageChange`, or swiping can't change page. */
@@ -47,7 +53,7 @@ type PagedScreenProps = Pick<ScreenProps, 'title' | 'subtitle' | 'action' | 'bac
  * Gesture Handler pan, not a paging ScrollView, so a gesture inside a page (the
  * chart's touch) can win over it.
  */
-export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backdropRoute, pages, elastic = false, showLabels = false, activePage, onPageChange, onBack, keyboardInsets }: PagedScreenProps) {
+export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backdropRoute, pages, elastic = false, resetKey = 0, showLabels = false, activePage, onPageChange, onBack, keyboardInsets }: PagedScreenProps) {
   const backdropVisible = useBackdropVisibility(backdropRoute);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -76,6 +82,12 @@ export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backd
     offset.set(index * width);
   }, [index, width, offset]);
   const startOffset = useSharedValue(0);
+  // Reset during render: https://react.dev/learn/you-might-not-need-an-effect
+  const [lastReset, setLastReset] = React.useState(resetKey);
+  if (resetKey !== lastReset) {
+    setLastReset(resetKey);
+    setOwnIndex(0);
+  }
   // Plain numbers for the gesture's UI-thread code: capturing `pages` would copy every page's props there.
   const count = pages.length;
   const last = (count - 1) * width;
@@ -127,10 +139,10 @@ export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backd
           <View testID="pager" style={{ flex: 1, overflow: 'hidden' }}>
             <Animated.View style={[{ flex: 1, flexDirection: 'row', width: width * pages.length }, row]}>
               {pages.map((p, i) => (
-                <ElasticScrollPage key={p.key} width={width} active={i === index} elastic={elastic}
+                <ElasticScrollPage key={`${resetKey}:${p.key}`} width={width} active={i === index} elastic={elastic}
                   header={header} headerOffset={headerOffset} topPadding={insets.top + 12 - (Platform.OS === 'web' ? 8 : 0)}
                   bottomPadding={linesBottom + linesSpace + 16} keyboardInsets={keyboardInsets}>
-                  {p.content}
+                  <PageActive.Provider value={i === index}>{p.content}</PageActive.Provider>
                 </ElasticScrollPage>
               ))}
             </Animated.View>
@@ -140,8 +152,10 @@ export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backd
         {pages.length > 1 ? (
           <>
             <BottomFade bottom={fadeBottom} height={fadeHeight} solidFrom={((showLabels ? 0.35 : 0.6) * (linesSpace + 24)) / fadeHeight} strength={showLabels ? 0.97 : 0.85} />
+            {/* `box-none`: only the lines take touches; beside them, the page underneath does. */}
             <View
               testID="page-lines"
+              pointerEvents="box-none"
               accessibilityRole="tablist"
               className="absolute right-0 left-0 flex-row justify-center"
               style={{ bottom: linesBottom + (showLabels ? 4 : 0) }}>
