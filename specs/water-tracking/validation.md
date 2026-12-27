@@ -2,11 +2,11 @@
 
 Verdict: **45 of 46 criteria pass. AC-1 fails because it is blocked: Training is not merged.** No criterion fails because of a defect. One new defect of low to medium severity (R1) remains.
 
-Validated on 2026-12-27 on branch `feat/water-tracking` at `79808ca`, against base `1509634`. The backend was the local one. No physical phone was used.
+Validated on 2026-12-27 on branch `feat/water-tracking` at `a7499e2`, against base `1509634`. The backend was the local one. No physical phone was used.
 
 **Update by the implementer, 2026-12-27, not independently validated:** Training is now merged into this branch (`main` at `a39c01e`), and AC-1 passes. The bar reads Today, Training, Water, Progress, Profile on web and Android. R1 is fixed, see below. Tab labels grow with the text size again, up to 1.2 times, and all five fit at 360 × 780 with Android's largest text. AC-47, the water that moves with the phone, was added after this report; see T24.
 
-History: the first validation, at `8fef62b` on the same day, passed 41 of 46. AC-31, AC-41, AC-43 and AC-45 failed as defects and AC-1 was blocked. `79808ca` fixes those defects.
+History: the first validation, at `8fef62b` on the same day, passed 41 of 46. AC-31, AC-41, AC-43 and AC-45 failed as defects and AC-1 was blocked. `a7499e2` fixes those defects.
 
 "Carried forward" marks evidence from `8fef62b` that was not collected again, because the fix does not change that behaviour.
 
@@ -114,7 +114,7 @@ All commands ran from the worktree.
 
 ## Remaining defects
 
-- **R1 (low to medium, made worse by `79808ca`):** The row that holds the page indicators spans the whole width and takes every touch, so the 40 pt above the tab bar are dead on both sides of the indicators. It was 19 pt before. On a 360 × 780 screen with no goal set, "Set goal" rests exactly there when Water opens: three taps on it on Android did nothing, and it worked after scrolling up. On iOS, scrolling that starts there does nothing either. Progress uses the same row. The cause is in `src/components/progress-paged-screen.tsx:117-121`, where the container does not let touches through.
+- **R1 (low to medium, made worse by `a7499e2`):** The row that holds the page indicators spans the whole width and takes every touch, so the 40 pt above the tab bar are dead on both sides of the indicators. It was 19 pt before. On a 360 × 780 screen with no goal set, "Set goal" rests exactly there when Water opens: three taps on it on Android did nothing, and it worked after scrolling up. On iOS, scrolling that starts there does nothing either. Progress uses the same row. The cause is in `src/components/progress-paged-screen.tsx:117-121`, where the container does not let touches through.
   - **Fixed after this validation, checked by the implementer only:** the row now lets touches through beside the indicators. On Android at 360 × 780 with no goal, one tap on "Set goal" without scrolling opened the form, a scroll and a sideways swipe that start in that band worked, and both indicators still changed page. On web, the points beside the indicators reach the page. Not repeated on iOS.
 
 ## Checked and fixed since `8fef62b`
