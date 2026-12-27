@@ -7,7 +7,7 @@ import { RubberCardMotion } from '@/components/rubber-card-motion';
 import { useRubberBand } from '@/components/use-rubber-band';
 
 /** A single pager page with the design branch's edge pull and delayed surface motion. */
-export function ElasticScrollPage({ children, header, topPadding, headerOffset, width, active, bottomPadding, elastic = true }: {
+export function ElasticScrollPage({ children, header, topPadding, headerOffset, width, active, bottomPadding, elastic = true, keyboardInsets = false }: {
   children: React.ReactNode;
   header: React.ReactNode;
   topPadding: number;
@@ -16,6 +16,8 @@ export function ElasticScrollPage({ children, header, topPadding, headerOffset, 
   active: boolean;
   bottomPadding: number;
   elastic?: boolean;
+  /** On iOS, leaves room to scroll this page's fields above the keyboard. */
+  keyboardInsets?: boolean;
 }) {
   const ref = useAnimatedRef<Animated.ScrollView>();
   const offset = useScrollOffset(ref);
@@ -34,6 +36,7 @@ export function ElasticScrollPage({ children, header, topPadding, headerOffset, 
       accessibilityElementsHidden={!active}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
+      automaticallyAdjustKeyboardInsets={keyboardInsets && active}
       showsVerticalScrollIndicator={false}
       bounces={elastic && !rubber.reduced}
       overScrollMode="never"

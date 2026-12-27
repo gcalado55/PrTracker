@@ -63,7 +63,8 @@ export type ExerciseDetail = { id: string; name: string | null; sets: number | n
 /** `createdAt` is null while unknown, e.g. a plan made on this phone that hasn't synced yet. */
 export type PlanRow = WeekdayPlan & { createdAt: Date | null };
 export type PlanExerciseRow = { id: string; planId: string; position: number; name: string | null; targetSets: number | null };
-export type WorkoutRow = { id: string; name: string; planId: string | null; startedAt: Date; endedAt: Date | null };
+/** `origin` 'exercise' = sets logged from exercises, collected per day. Anything else is a workout someone did in one go. */
+export type WorkoutRow = { id: string; name: string; planId: string | null; startedAt: Date; endedAt: Date | null; origin?: string | null };
 export type WorkoutSetRow = { id: string; workoutId: string; exerciseId: string; name: string | null; position: number; completedAt: Date | null };
 export type Preview = { id: string; source: 'plan' | 'session'; planId: string | null; name: string; date: Date | null; exercises: ExerciseDetail[]; durationMinutes: number | null; endedAt?: Date | null };
 
@@ -99,6 +100,16 @@ export function planPreviews(plans: readonly PlanRow[], details: readonly PlanEx
       .map(row => ({ id: row.id, name: row.name, sets: row.targetSets, countKind: 'target' })) }));
 }
 
+/**
+ * The screen's clock ticks once a minute, so sets logged since the last tick
+ * would look like they're still to come. Logged sets are never in the future:
+ * if today's are newer than the clock, use their time.
+ */
+export function clockFor(now: Date, workouts: readonly WorkoutRow[]): Date {
+  return workouts.reduce((latest, { origin, startedAt }) =>
+    origin === 'exercise' && startedAt > latest && dayKey(startedAt) === dayKey(now) ? startedAt : latest, now);
+}
+
 function minutesBetween(start: Date, end: Date | null): number | null {
   const minutes = end ? Math.round((end.getTime() - start.getTime()) / 60_000) : NaN;
   return minutes >= 0 ? Math.max(1, minutes) : null;
@@ -112,7 +123,9 @@ export function sessionPreviews(workouts: readonly WorkoutRow[], sets: readonly 
       group.push(row);
       grouped.set(row.exerciseId, group);
     }
-    return { id: workout.id, source: 'session', planId: workout.planId, name: workout.name, date: workout.startedAt, endedAt: workout.endedAt, durationMinutes: minutesBetween(workout.startedAt, workout.endedAt),
+    return { id: workout.id, source: 'session', planId: workout.planId, name: workout.name, date: workout.startedAt, endedAt: workout.endedAt,
+      // Time between logged sets isn't how long someone trained.
+      durationMinutes: workout.origin === 'exercise' ? null : minutesBetween(workout.startedAt, workout.endedAt),
       exercises: [...grouped.entries()].map(([id, rows]) => ({ id, name: rows[0].name, sets: rows.length, doneSets: rows.filter(row => row.completedAt).length, countKind: 'recorded' })) };
   });
 }

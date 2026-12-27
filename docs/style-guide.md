@@ -157,6 +157,11 @@ Use `<Icon>` from `@/components/icon`. Don't import Phosphor directly.
 - Present plans and consistency as open sections. Use glass for expandable upcoming workouts.
 - Retain loading, error, unavailable and empty states. Keep unavailable actions visibly disabled.
 
+**Training** (`src/app/(tabs)/training.tsx`, `src/features/exercises/`)
+- `PagedScreen` with `showLabels` names its pages, because Plans and Exercises are places of their own. Progress keeps bare lines.
+- Long lists use plain rows with `<Separator />`, not glass. Filters use `ChoiceChips`, which wrap: a sideways-scrolling row would compete with the page swipe.
+- Forms keep what was typed when a save fails, and say so beside the button.
+
 **Profile** (`src/features/profile/`)
 - Use open sections for Account, Sync, Units and Appearance. Pair muted icons with section headings and keep descriptions close to their controls.
 - Use compact, translucent choices with a clear selected state. Keep destructive actions separate from routine settings and preserve their confirmation dialogs.
@@ -164,7 +169,7 @@ Use `<Icon>` from `@/components/icon`. Don't import Phosphor directly.
 
 **Lists and deletion**
 - Separate compact rows with `<Separator />`. Use a muted icon for a row action.
-- Group a long history into months and show one year at a time (`src/features/weight/weigh-in-list.tsx`). Lead each month with its summary, preview a few rows, and offer "Show all".
+- Group a long history into months and show one year at a time (`src/components/month-history.tsx`, used by Weigh-ins and an exercise's History). Lead each month with its summary, preview a few rows, and offer "Show all".
 - Keep delete off the rows: tap a row to open its details, with Delete there.
 - When a filter swaps the whole list, pass it as `<Screen scrollKey>` so the screen goes back to the top.
 - Confirm deletion with an `AlertDialog` that names the item and uses a destructive confirm button.
@@ -175,8 +180,11 @@ Use `<Icon>` from `@/components/icon`. Don't import Phosphor directly.
 
 **Pushed screens**
 - Use `<Screen onBack={…}>` for a round glass back button and register the route in the root stack.
+- `<PagedScreen onBack={…}>` does the same for pages side by side (an exercise). Register it with `fullScreenGestureEnabled: false`, or on iOS a swipe between pages goes back instead.
+- Lead with the summary. Put a list of single entries on its own screen behind an outline button (Weigh-ins, an exercise's History).
 
 **Charts**
+- Use the shared `LineChart` (`src/components/line-chart.tsx`), and give it a `summary` for screen readers.
 - Use muted grid lines and labels, and a clear value summary.
 - A chart can use lime for the data line and goal marker. Touch and drag to inspect a point; release to clear it.
 
@@ -185,7 +193,7 @@ Use `<Icon>` from `@/components/icon`. Don't import Phosphor directly.
 
 ## Background: topographic lines
 - **Built in:** `<Screen>` draws it (`src/components/topo/topo-backdrop.tsx`), so every screen gets it without extra work.
-- **Tabs** (Today, Plans, Exercises, Progress, Profile) show the lines from top to bottom, so the background stays the same when switching tabs.
+- **Tabs** (Today, Training, Progress, Profile) show the lines from top to bottom, so the background stays the same when switching tabs.
 - **Dense pushed screens** (logging sets, Weigh-ins) pass `backdrop="faded"`, so the lines fade out from the top third down and numbers sit on a plain background. `backdrop="none"` turns it off; only use that for a real reason.
 - **One background for the whole app:** screens share the wave phase, so switching tabs preserves the motion.
 - **Motion:** staggered waves bend the contours and change their spacing over a 60-second loop. Motion pauses with Reduce Motion or Battery Saver on, while unfocused, or when the backdrop is covered.

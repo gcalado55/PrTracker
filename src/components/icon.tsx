@@ -1,5 +1,6 @@
 import type { IconProps as PhosphorIconProps, IconWeight } from 'phosphor-react-native';
 import * as React from 'react';
+import { ArchiveIcon } from 'phosphor-react-native/src/icons/Archive';
 import { BarbellIcon } from 'phosphor-react-native/src/icons/Barbell';
 import { CalendarBlankIcon } from 'phosphor-react-native/src/icons/CalendarBlank';
 import { CaretLeftIcon } from 'phosphor-react-native/src/icons/CaretLeft';
@@ -14,7 +15,9 @@ import { CloudSlashIcon } from 'phosphor-react-native/src/icons/CloudSlash';
 import { FlameIcon } from 'phosphor-react-native/src/icons/Flame';
 import { HourglassMediumIcon } from 'phosphor-react-native/src/icons/HourglassMedium';
 import { ListBulletsIcon } from 'phosphor-react-native/src/icons/ListBullets';
+import { MagnifyingGlassIcon } from 'phosphor-react-native/src/icons/MagnifyingGlass';
 import { PaperPlaneTiltIcon } from 'phosphor-react-native/src/icons/PaperPlaneTilt';
+import { PencilSimpleIcon } from 'phosphor-react-native/src/icons/PencilSimple';
 import { PlusIcon } from 'phosphor-react-native/src/icons/Plus';
 import { PlayIcon } from 'phosphor-react-native/src/icons/Play';
 import { ScalesIcon } from 'phosphor-react-native/src/icons/Scales';
@@ -46,6 +49,9 @@ export const ICONS = {
   weight: ScalesIcon,
   pr: TrophyIcon,
   add: PlusIcon,
+  search: MagnifyingGlassIcon,
+  edit: PencilSimpleIcon,
+  archive: ArchiveIcon,
   play: PlayIcon,
   done: CheckIcon,
   back: CaretLeftIcon,

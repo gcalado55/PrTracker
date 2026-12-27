@@ -15,44 +15,77 @@ import { CompactTitle, TITLE_MAX_SCALE } from '@/components/screen';
 import { TopoBackdrop } from '@/components/topo/topo-backdrop';
 import { useBackdropVisibility } from '@/components/topo/use-backdrop-visibility';
 import { Text } from '@/components/ui/text';
+import { cn } from '@/lib/utils';
 
 type ScreenProps = { title: string; subtitle?: string; action?: React.ReactNode; backdrop?: 'lines' | 'faded' | 'none'; onBack?: () => void };
 type PagedScreenProps = Pick<ScreenProps, 'title' | 'subtitle' | 'action' | 'backdrop'> & {
+  /** For screens pushed on top of the tabs: shows the back button, and drops the space kept for the tab bar. */
+  onBack?: () => void;
+  /** For pages with fields: on iOS, leaves room to scroll everything above the keyboard. */
+  keyboardInsets?: boolean;
   backdropRoute?: string;
   /** Enable the elastic edge feedback and surface motion for each page. */
   elastic?: boolean;
+  /** Show each page's name above its line, for pages that are places of their own (Plans, Exercises). */
+  showLabels?: boolean;
+  /** Key of the page to show, e.g. from the route. Changing it goes there. Needs `onPageChange`, or swiping can't change page. */
+  activePage?: string;
+  /** Someone swiped or tapped to another page. Keep `activePage` in step with it. */
+  onPageChange?: (key: string) => void;
   /**
-   * Two or more pages, side by side. Swipe between them, or tap their lines above the tab bar.
-   * `label` isn't shown: it's what screen readers say for the page's line.
+   * Pages side by side. A single page shows no line. Swipe between them, or tap their lines above the tab bar.
+   * Without `showLabels`, `label` is only what screen readers say for the page's line.
    */
   pages: { key: string; label: string; content: React.ReactNode }[];
 };
 
 /**
- * A tab screen split into pages: each page scrolls independently, with a compact
- * title on scroll. A row of thin lines (one per page, no text) sits just above
- * the tab bar. Swipe sideways or tap a line to change page; the lines turn
+ * A screen split into pages: each page scrolls independently, with a compact
+ * title on scroll. A row of thin lines (one per page, with its name if `showLabels`)
+ * sits just above the tab bar, or at the bottom of a pushed screen. Swipe sideways or tap a line to change page; the lines turn
  * lime as the page slides in. The swipe is a
  * Gesture Handler pan, not a paging ScrollView, so a gesture inside a page (the
  * chart's touch) can win over it.
  */
-export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backdropRoute, pages, elastic = false }: PagedScreenProps) {
+export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backdropRoute, pages, elastic = false, showLabels = false, activePage, onPageChange, onBack, keyboardInsets }: PagedScreenProps) {
   const backdropVisible = useBackdropVisibility(backdropRoute);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  // The floating tab bar's top edge, from the bottom of the screen (see glass-tab-bar.tsx).
-  const tabBarTop = Math.max(insets.bottom, 12) + TAB_BAR_HEIGHT;
+  // Where the page lines start, from the bottom of the screen: above the floating tab bar (see glass-tab-bar.tsx) if there is one.
+  const linesBottom = Math.max(insets.bottom, 12) + (onBack ? 0 : TAB_BAR_HEIGHT);
   const behindContent = React.useRef<GlassTargetElement>(null);
   const headerOffset = useSharedValue(0);
   const background = useResolveClassNames('bg-background').backgroundColor as string;
-  const header = <ScreenHeader title={title} subtitle={subtitle} action={action} blurTarget={behindContent} />;
-  const [index, setIndex] = React.useState(0);
+  const header = <ScreenHeader title={title} subtitle={subtitle} action={action} onBack={onBack} blurTarget={behindContent} />;
+  const linesSpace = pages.length < 2 ? 0 : showLabels ? PAGE_LABELS_SPACE : PAGE_LINES_SPACE;
+  // Without a tab bar below, the fade runs to the bottom edge.
+  const fadeBottom = onBack ? 0 : linesBottom;
+  const fadeHeight = linesSpace + 24 + (onBack ? linesBottom : 0);
+  const requested = Math.max(0, pages.findIndex((p) => p.key === activePage));
+  const [ownIndex, setOwnIndex] = React.useState(0);
+  // One owner for the current page: the caller if it passes `activePage`, otherwise this screen.
+  // A copy here of the caller's page could disagree with it.
+  const index = activePage === undefined ? ownIndex : requested;
   // How far the row of pages has moved left: 0 on the first page, width on the second…
-  const offset = useSharedValue(0);
+  const offset = useSharedValue(index * width);
+  // The page the row shows or is sliding to. When the caller asks for another one, jump there.
+  const heading = React.useRef(index);
+  React.useEffect(() => {
+    if (heading.current === index) return;
+    heading.current = index;
+    offset.set(index * width);
+  }, [index, width, offset]);
   const startOffset = useSharedValue(0);
   // Plain numbers for the gesture's UI-thread code: capturing `pages` would copy every page's props there.
   const count = pages.length;
   const last = (count - 1) * width;
+
+  function show(page: number) {
+    if (heading.current === page) return;
+    heading.current = page;
+    if (activePage === undefined) setOwnIndex(page);
+    onPageChange?.(pages[page].key);
+  }
 
   // A sideways drag of 15 pt changes page; an up-or-down drag fails it, so the page scrolls instead.
   // A gesture inside a page that starts first (the chart's touch) wins over it.
@@ -73,7 +106,7 @@ export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backd
       // A flick counts: carry on in its direction by a fifth of a second's travel.
       const page = clamp(Math.round((offset.get() - e.velocityX * 0.2) / width), 0, count - 1);
       offset.set(withTiming(page * width, { duration: 250, easing: Easing.out(Easing.cubic) }));
-      scheduleOnRN(setIndex, page);
+      scheduleOnRN(show, page);
     },
   });
 
@@ -81,7 +114,7 @@ export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backd
 
   function go(page: number) {
     offset.set(withTiming(page * width, { duration: 250, easing: Easing.out(Easing.cubic) }));
-    setIndex(page);
+    show(page);
   }
 
   return (
@@ -96,7 +129,7 @@ export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backd
               {pages.map((p, i) => (
                 <ElasticScrollPage key={p.key} width={width} active={i === index} elastic={elastic}
                   header={header} headerOffset={headerOffset} topPadding={insets.top + 12 - (Platform.OS === 'web' ? 8 : 0)}
-                  bottomPadding={tabBarTop + PAGE_LINES_SPACE + 16}>
+                  bottomPadding={linesBottom + linesSpace + 16} keyboardInsets={keyboardInsets}>
                   {p.content}
                 </ElasticScrollPage>
               ))}
@@ -104,16 +137,20 @@ export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backd
           </View>
         </GestureDetector>
         {/* Content scrolling down fades out before it reaches the page lines and the tab bar. */}
-        <BottomFade bottom={tabBarTop} height={PAGE_LINES_SPACE + 24} />
-        <View
-          testID="page-lines"
-          accessibilityRole="tablist"
-          className="absolute right-0 left-0 flex-row justify-center"
-          style={{ bottom: tabBarTop + 10 }}>
-          {pages.map((p, i) => (
-            <PageLine key={p.key} index={i} offset={offset} width={width} label={p.label} selected={i === index} onPress={() => go(i)} />
-          ))}
-        </View>
+        {pages.length > 1 ? (
+          <>
+            <BottomFade bottom={fadeBottom} height={fadeHeight} solidFrom={((showLabels ? 0.35 : 0.6) * (linesSpace + 24)) / fadeHeight} strength={showLabels ? 0.97 : 0.85} />
+            <View
+              testID="page-lines"
+              accessibilityRole="tablist"
+              className="absolute right-0 left-0 flex-row justify-center"
+              style={{ bottom: linesBottom + (showLabels ? 4 : 0) }}>
+              {pages.map((p, i) => (
+                <PageLine key={p.key} index={i} offset={offset} width={width} label={p.label} showLabel={showLabels} selected={i === index} onPress={() => go(i)} />
+              ))}
+            </View>
+          </>
+        ) : null}
       </InScreenGlassTargetProvider>
       <StatusBarFade height={insets.top} />
       <CompactTitle title={title} offset={headerOffset} top={insets.top} />
@@ -126,17 +163,22 @@ export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backd
 
 /** Height kept free above the tab bar for the page lines. */
 const PAGE_LINES_SPACE = 24;
+/** The same when the lines carry their pages' names. */
+const PAGE_LABELS_SPACE = 48;
+/** The names share a fixed-height row, so they grow only a little with the phone's text size. */
+const PAGE_LABEL_MAX_SCALE = 1.3;
 
 /**
  * One page's line: thin and grey, turning lime and longer as its page slides
- * in (`primary-text`: plain lime is too pale on white). A taller invisible area
- * around it takes the tap.
+ * in (`primary-text`: plain lime is too pale on white). An invisible area of at
+ * least 40 × 40 around it takes the tap.
  */
 function PageLine({
   index,
   offset,
   width,
   label,
+  showLabel,
   selected,
   onPress,
 }: {
@@ -144,6 +186,7 @@ function PageLine({
   offset: SharedValue<number>;
   width: number;
   label: string;
+  showLabel: boolean;
   selected: boolean;
   onPress: () => void;
 }) {
@@ -158,8 +201,13 @@ function PageLine({
       accessibilityRole="tab"
       accessibilityLabel={label}
       accessibilityState={{ selected }}
-      hitSlop={{ top: 12, bottom: 12 }}
-      className="items-center justify-center px-1.5 py-2">
+      aria-selected={selected}
+      className={showLabel ? 'min-h-11 items-center justify-center gap-1.5 px-4' : 'min-h-10 min-w-10 items-center justify-center px-1'}>
+      {showLabel ? (
+        <Text maxFontSizeMultiplier={PAGE_LABEL_MAX_SCALE} className={cn('text-sm', selected ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground')}>
+          {label}
+        </Text>
+      ) : null}
       <Animated.View className="bg-foreground/20 h-[3px] overflow-hidden" style={[{ borderRadius: 2 }, line]}>
         <Animated.View className="bg-primary-text absolute inset-0" style={lime} />
       </Animated.View>
@@ -218,8 +266,8 @@ function StatusBarFade({ height }: { height: number }) {
 
 const FADE_BELOW_STATUS_BAR = 20;
 
-/** A band in the background colour, clear at the top and nearly solid at the bottom. */
-function BottomFade({ bottom, height }: { bottom: number; height: number }) {
+/** A band in the background colour, clear at the top and nearly solid at the bottom. Names need it solid sooner than bare lines. */
+function BottomFade({ bottom, height, solidFrom, strength }: { bottom: number; height: number; solidFrom: number; strength: number }) {
   const background = useResolveClassNames('bg-background').backgroundColor;
   const color = typeof background === 'string' ? background : 'transparent';
   return (
@@ -227,8 +275,8 @@ function BottomFade({ bottom, height }: { bottom: number; height: number }) {
       <Defs>
         <LinearGradient id="bottom-fade" x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={color} stopOpacity={0} />
-          <Stop offset="0.6" stopColor={color} stopOpacity={0.85} />
-          <Stop offset="1" stopColor={color} stopOpacity={0.95} />
+          <Stop offset={solidFrom} stopColor={color} stopOpacity={strength} />
+          <Stop offset="1" stopColor={color} stopOpacity={Math.max(strength, 0.95)} />
         </LinearGradient>
       </Defs>
       <Rect width="100%" height="100%" fill="url(#bottom-fade)" />
