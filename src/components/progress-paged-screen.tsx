@@ -67,6 +67,8 @@ export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backd
   // Without a tab bar below, the fade runs to the bottom edge.
   const fadeBottom = onBack ? 0 : linesBottom;
   const fadeHeight = linesSpace + 24 + (onBack ? linesBottom : 0);
+  // On a tab, pages end where the tab bar starts. Otherwise what fades out above it would show again behind and below it.
+  const pagesBottom = onBack || pages.length < 2 ? 0 : linesBottom;
   const requested = Math.max(0, pages.findIndex((p) => p.key === activePage));
   const [ownIndex, setOwnIndex] = React.useState(0);
   // One owner for the current page: the caller if it passes `activePage`, otherwise this screen.
@@ -136,12 +138,12 @@ export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backd
       </GlassTarget>
       <InScreenGlassTargetProvider value={behindContent}>
         <GestureDetector gesture={swipe}>
-          <View testID="pager" style={{ flex: 1, overflow: 'hidden' }}>
+          <View testID="pager" style={{ flex: 1, overflow: 'hidden', marginBottom: pagesBottom }}>
             <Animated.View style={[{ flex: 1, flexDirection: 'row', width: width * pages.length }, row]}>
               {pages.map((p, i) => (
                 <ElasticScrollPage key={`${resetKey}:${p.key}`} width={width} active={i === index} elastic={elastic}
                   header={header} headerOffset={headerOffset} topPadding={insets.top + 12 - (Platform.OS === 'web' ? 8 : 0)}
-                  bottomPadding={linesBottom + linesSpace + 16} keyboardInsets={keyboardInsets}>
+                  bottomPadding={linesBottom - pagesBottom + linesSpace + 16} keyboardInsets={keyboardInsets}>
                   <PageActive.Provider value={i === index}>{p.content}</PageActive.Provider>
                 </ElasticScrollPage>
               ))}
@@ -151,7 +153,7 @@ export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backd
         {/* Content scrolling down fades out before it reaches the page lines and the tab bar. */}
         {pages.length > 1 ? (
           <>
-            <BottomFade bottom={fadeBottom} height={fadeHeight} solidFrom={((showLabels ? 0.35 : 0.6) * (linesSpace + 24)) / fadeHeight} strength={showLabels ? 0.97 : 0.85} />
+            <BottomFade bottom={fadeBottom} height={fadeHeight} solidFrom={((showLabels ? 0.35 : 0.6) * (linesSpace + 24)) / fadeHeight} strength={showLabels ? 1 : 0.85} />
             {/* `box-none`: only the lines take touches; beside them, the page underneath does. */}
             <View
               testID="page-lines"
