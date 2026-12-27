@@ -22,7 +22,7 @@ The Log page:
 **Progress → Log → Weigh-ins** pushes a screen with every weigh-in, grouped by month, straight on the background (no glass):
 
 - **Years:** buttons at the top show one year at a time, the newest first. The end of a year has a button to the year before ("See 2025"); changing year goes back to the top. With only one year of weigh-ins there are no buttons.
-- **Each month:** its average, and the change from the closest earlier month that has weigh-ins ("−0.5 kg vs Nov"), then its latest 5 weigh-ins. **Show all 13** opens the rest (a month of 6 shows all 6 right away).
+- **Each month:** its average, and the change from the closest earlier month that has weigh-ins ("−0.5 kg vs Nov", or "vs Dec 2025" when it's from another year), then its latest 5 weigh-ins. **Show all 13** opens the rest (a month of 6 shows all 6 right away).
 - **Each row:** the day, the weekday, the change since the weigh-in before it, and the weight. Changes are subtracted from the rounded numbers on screen (`formatWeightDifference`), so they always add up. They're grey with a sign, never green or red: whether up is good depends on the goal.
 - **Tap a row** to see the time, what the change is measured from ("−1.9 kg since Thu, 17 Dec"), and **Delete**, which asks first. One row is open at a time.
 
@@ -86,7 +86,7 @@ To fill a **local** account with about two years of realistic weigh-ins (a cut, 
 | `src/features/weight/weight-chart.tsx` | The SVG line chart and touch-to-read. |
 | `scripts/seed-weigh-ins.py` | Local test data (see above). |
 | `src/features/weight/use-weight-unit.ts` | The user's unit from the profile, and changing it. |
-| `src/features/weight/weight-card.tsx` / `weigh-in-list.tsx` | The summary + log form, and the Weigh-ins list by month. |
+| `src/features/weight/weight-card.tsx` / `weigh-in-list.tsx` | The summary + log form, and the Weigh-ins list by month. Its layout is shared: `src/components/month-history.tsx`. |
 | `src/features/weight/weigh-in-months.ts` | Groups weigh-ins into months with averages. Test: `node scripts/test-weigh-in-months.mts`. |
 | `src/features/weight/units-card.tsx` | Profile → Units. |
 | `src/lib/units.ts` | kg ↔ lb conversion, formatting, parsing what the user types. |

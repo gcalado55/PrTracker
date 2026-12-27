@@ -17,6 +17,9 @@ export const formatMonth = (date: Date): string => monthLong.format(date);
 export const formatMonthShort = (date: Date): string => monthShort.format(date);
 /** "Dec 2024" */
 export const formatMonthYear = (date: Date): string => monthYear.format(date);
+/** An earlier month beside the one it's compared with: "Nov", or "Dec 2024" from another year. */
+export const formatMonthBefore = (earlier: Date, month: Date): string =>
+  earlier.getFullYear() === month.getFullYear() ? formatMonthShort(earlier) : formatMonthYear(earlier);
 
 /** How far back "N days ago" goes; older weigh-ins show their date. */
 const DAYS_AGO_LIMIT = 60;

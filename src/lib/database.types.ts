@@ -191,14 +191,14 @@ isOneToOne: false
                   ]
                 },"workouts": {
                   Row: {
-                    "created_at": string,"ended_at": string | null,"id": string,"name": string,"notes": string | null,"plan_id": string | null,"started_at": string,"updated_at": string,"user_id": string
+                    "created_at": string,"ended_at": string | null,"id": string,"name": string,"notes": string | null,"origin": string,"plan_id": string | null,"started_at": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"ended_at"?: string | null,"id"?: string,"name": string,"notes"?: string | null,"plan_id"?: string | null,"started_at": string,"updated_at"?: string,"user_id": string
+                    "created_at"?: string,"ended_at"?: string | null,"id"?: string,"name": string,"notes"?: string | null,"origin"?: string,"plan_id"?: string | null,"started_at": string,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"ended_at"?: string | null,"id"?: string,"name"?: string,"notes"?: string | null,"plan_id"?: string | null,"started_at"?: string,"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"ended_at"?: string | null,"id"?: string,"name"?: string,"notes"?: string | null,"origin"?: string,"plan_id"?: string | null,"started_at"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {

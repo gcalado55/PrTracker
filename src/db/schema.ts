@@ -78,6 +78,8 @@ export const workouts = sqliteTable('workouts', {
   name: text('name').notNull(),
   started_at: text('started_at').notNull(),
   ended_at: text('ended_at'),
+  /** 'exercise' = made by logging sets from an exercise's page. Null on rows synced before the column existed: treat as 'workout'. */
+  origin: text('origin', { enum: ['workout', 'exercise'] }),
   notes: text('notes'),
   ...timestamps,
 });

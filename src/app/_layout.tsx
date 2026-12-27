@@ -76,6 +76,12 @@ function AppShell() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="history" />
           <Stack.Screen name="weigh-ins" />
+          {/* Its pages swipe sideways, so on iOS only a swipe from the left edge goes back. */}
+          <Stack.Screen name="exercise/[id]/index" options={{ fullScreenGestureEnabled: false }} />
+          <Stack.Screen name="exercise/[id]/history" />
+          <Stack.Screen name="exercise/[id]/edit" />
+          <Stack.Screen name="exercise/new" />
+          <Stack.Screen name="exercise/archived" />
           <Stack.Screen name="lab" options={{ presentation: 'modal' }} />
         </Stack>
         {/* Dialogs (React Native Reusables) render here, above every screen. */}

@@ -3,11 +3,11 @@ import { AppState } from 'react-native';
 import { useQuery } from '@powersync/react';
 import { useSession } from '@/features/auth/auth-provider';
 import { parseTimestamp } from '@/db/time';
-import { activityDays, addDays, planPreviews, sessionPreviews, watchCalendarClock, weekDays } from './today-model';
+import { activityDays, addDays, clockFor, planPreviews, sessionPreviews, watchCalendarClock, weekDays } from './today-model';
 
 type Plan = { id: string; owner_id: string; name: string; weekdays: number; created_at: string | null };
 type Detail = { id: string; owner_id: string; plan_id: string; position: number; name: string | null; target_sets: number | null };
-type Workout = { id: string; user_id: string; name: string; plan_id: string | null; started_at: string; ended_at: string | null };
+type Workout = { id: string; user_id: string; name: string; plan_id: string | null; started_at: string; ended_at: string | null; origin: string | null };
 type SetRow = { id: string; user_id: string; workout_id: string; exercise_id: string; position: number; name: string | null; completed_at: string | null };
 type Read<T> = { data: T[]; isLoading: boolean; isFetching: boolean; fetchReason?: string; error?: Error; refresh?: (signal?: AbortSignal) => Promise<void> };
 
@@ -60,7 +60,7 @@ export function useToday() {
     FROM plan_exercises pe JOIN plans p ON p.id = pe.plan_id AND p.owner_id = pe.owner_id
     LEFT JOIN exercises e ON e.id = pe.exercise_id AND (e.owner_id IS NULL OR e.owner_id = pe.owner_id)
     WHERE pe.owner_id = ?`, [owner], owner);
-  const [workouts, workoutsReader] = useLocalRead<Workout>('workouts', 'SELECT id, user_id, name, plan_id, started_at, ended_at FROM workouts WHERE user_id = ? AND julianday(started_at) >= julianday(?)', [owner, from], owner);
+  const [workouts, workoutsReader] = useLocalRead<Workout>('workouts', 'SELECT id, user_id, name, plan_id, started_at, ended_at, origin FROM workouts WHERE user_id = ? AND julianday(started_at) >= julianday(?)', [owner, from], owner);
   const [sets, setsReader] = useLocalRead<SetRow>('sets', `SELECT ws.id, ws.user_id, ws.workout_id, ws.exercise_id, ws.position, ws.completed_at, e.name
     FROM workout_sets ws JOIN workouts w ON w.id = ws.workout_id AND w.user_id = ws.user_id
     LEFT JOIN exercises e ON e.id = ws.exercise_id AND (e.owner_id IS NULL OR e.owner_id = ws.user_id)
@@ -75,8 +75,9 @@ export function useToday() {
   }, setNow), [owner]);
   const planRows = plans.data.filter(row => row.owner_id === owner).map(row => ({ id: row.id, name: row.name, weekdays: row.weekdays, createdAt: row.created_at ? parseTimestamp(row.created_at) : null }));
   const planDetails = details.data.filter(row => row.owner_id === owner).map(row => ({ id: row.id, planId: row.plan_id, position: row.position, name: row.name, targetSets: row.target_sets }));
-  const workoutRows = workouts.data.filter(row => row.user_id === owner).map(row => ({ id: row.id, name: row.name, planId: row.plan_id, startedAt: parseTimestamp(row.started_at), endedAt: row.ended_at ? parseTimestamp(row.ended_at) : null }));
+  const workoutRows = workouts.data.filter(row => row.user_id === owner).map(row => ({ id: row.id, name: row.name, planId: row.plan_id, startedAt: parseTimestamp(row.started_at), endedAt: row.ended_at ? parseTimestamp(row.ended_at) : null, origin: row.origin }));
   const setRows = sets.data.filter(row => row.user_id === owner).map(row => ({ id: row.id, workoutId: row.workout_id, exerciseId: row.exercise_id, position: row.position, name: row.name, completedAt: row.completed_at ? parseTimestamp(row.completed_at) : null }));
-  return { owner, now, readers: [plansReader, detailsReader, workoutsReader, setsReader], plans: planPreviews(planRows, planDetails), sessions: sessionPreviews(workoutRows, setRows), activity: activityDays(now, workoutRows, setRows, planRows),
+  const current = clockFor(now, workoutRows);
+  return { owner, now: current, readers: [plansReader, detailsReader, workoutsReader, setsReader], plans: planPreviews(planRows, planDetails), sessions: sessionPreviews(workoutRows, setRows), activity: activityDays(current, workoutRows, setRows, planRows),
     planReads: [plans, details], historyReads: [workouts, sets] };
 }

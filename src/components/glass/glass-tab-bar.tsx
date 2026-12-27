@@ -13,14 +13,13 @@ import { Glass } from './glass';
 /** Route name -> icon. Routes not listed here are hidden from the bar. */
 const TAB_ICONS: Record<string, IconName> = {
   index: 'today',
-  plans: 'plans',
-  exercises: 'exercises',
+  training: 'exercises',
   progress: 'progress',
   profile: 'profile',
 };
 
 export const TAB_BAR_HEIGHT = 64;
-/** Five labels share a fixed-height bar, so they grow only a little with the phone's text size. */
+/** The labels share a fixed-height bar, so they grow only a little with the phone's text size. */
 const LABEL_MAX_SCALE = 1.2;
 
 /**

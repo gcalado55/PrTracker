@@ -173,7 +173,8 @@ export function Screen({ title, subtitle, action, backdrop = 'lines', backdropRo
             gap: 16,
           }, rubber.style]}>
           {pinned ? null : collapsibleTitle ? (
-            <Animated.View style={scrollingHeader}>{header}</Animated.View>
+            // Its own gap: the back button and the title are siblings inside this wrapper.
+            <Animated.View style={[{ gap: 16 }, scrollingHeader]}>{header}</Animated.View>
           ) : header}
           {children}
           </Animated.View>

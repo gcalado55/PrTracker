@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { activityDays, activityStatus, activityWeeks, addDays, dayKey, futureItems, itemsOn, plannedAhead, planPreviews, selectedDay, sessionPreviews, templatesOn, watchCalendarClock, weekDays, weekSummary, workoutStatus, workoutSummary } from '../src/features/today/today-model.ts';
+import { activityDays, activityStatus, activityWeeks, addDays, clockFor, dayKey, futureItems, itemsOn, plannedAhead, planPreviews, selectedDay, sessionPreviews, templatesOn, watchCalendarClock, weekDays, weekSummary, workoutStatus, workoutSummary } from '../src/features/today/today-model.ts';
 import type { Entry, Preview } from '../src/features/today/today-model.ts';
 
 const sunday = new Date(2026, 2, 8, 12);
@@ -118,4 +118,17 @@ assert.deepEqual([full, open, future, plans[0]].map(item => workoutStatus(item, 
 assert.equal(workoutSummary(full, now), 'Done · 1 h 12 min · 2 sets');
 assert.equal(workoutSummary(open, now), 'Not finished · 1 of 2 sets');
 assert.equal(workoutSummary(broken, now), 'Done');
+// Sets logged from exercises: finished, without a duration, and never "still to come" while the clock lags.
+const logged = { id: 'logged', name: 'Logged exercises', planId: null, startedAt: at(12, 1), endedAt: at(12, 30), origin: 'exercise' };
+const loggedSets = [setRow('a', 'logged', true), { ...setRow('b', 'logged', true), exerciseId: 'other', position: 1 }];
+const clock = clockFor(now, [logged]);
+assert.equal(clock.getTime(), at(12, 1).getTime());
+const [entry] = sessionPreviews([logged], loggedSets);
+assert.equal(entry.exercises.length, 2);
+assert.equal(entry.durationMinutes, null);
+assert.equal(workoutSummary(entry, clock), 'Done · 2 sets');
+assert.deepEqual(futureItems([{ ...entry, date: logged.startedAt }], clock), []);
+assert.equal(activityStatus(activityDays(clock, [logged], loggedSets).find(day => dayKey(day.date) === dayKey(now))!), 'done');
+assert.equal(clockFor(now, [{ ...logged, origin: 'workout' }]), now);
+assert.equal(clockFor(now, [{ ...logged, startedAt: addDays(now, 1) }]), now);
 console.log('Today calendar assertions passed');

@@ -107,6 +107,7 @@ For a local visual preview without a backend, set `EXPO_PUBLIC_LOCAL_PREVIEW=1` 
 - [Database](docs/database.md): tables, security rules, running and testing Supabase locally
 - [Sign-in and accounts](docs/auth.md): guest sign-in, account deletion, running the app against local Supabase
 - [Body weight](docs/body-weight.md): the Progress screen, units, how the averages are calculated
+- [Training and exercises](docs/exercises.md): the exercise library, logging sets, progress
 - [Offline sync](docs/sync.md): the on-device database, PowerSync, who sees what, running sync locally, connecting the hosted project
 
 ## Design Lab

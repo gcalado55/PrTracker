@@ -15,7 +15,7 @@ Supabase Postgres is the server copy of the data. Each phone keeps its own copy 
 | `exercises` | `owner_id` null = the global library; otherwise a user's custom exercise. `body_region` + optional `muscle`, equipment and kind. Archived (`archived_at`), never deleted. | `owner_id` |
 | `plans` | Training plans ("Monday Chest"). `weekdays` is a bitmask: Mon = 1, Tue = 2, … Sun = 64. `source_assignment_id` is set when the plan is a copy of one a trainer sent. | `owner_id` |
 | `plan_exercises` | The exercises in a plan, with target sets, rep range (`target_reps_min`–`target_reps_max`), weight and rest. | `owner_id` |
-| `workouts` | One gym session. Keeps the plan's `name`, so history still reads well if the plan is renamed or deleted. | `user_id` |
+| `workouts` | One gym session. Keeps the plan's `name`, so history still reads well if the plan is renamed or deleted. `origin` is `exercise` for the workout that collects a day's sets logged from exercises, otherwise `workout` (see [exercises.md](exercises.md)). | `user_id` |
 | `workout_sets` | One set: reps, weight, time or distance, RPE (1–10 in half steps), warm-up flag. `completed_at` null = planned, not done yet. | `user_id` |
 | `body_weights` | Weigh-ins. | `user_id` |
 | `trainer_clients` | Trainer ↔ client links: `invited` → `active` → `ended`. | `trainer_id`, `client_id` |
