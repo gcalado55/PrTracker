@@ -1,9 +1,9 @@
 import * as React from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { makeMutable, useAnimatedProps, useFrameCallback, useSharedValue } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { scheduleOnUI } from 'react-native-worklets';
-import { advanceTopoClock, type TopoClock } from './topo-clock';
+import { advanceTopoClock, ANDROID_UPDATE_MS, type TopoClock, UPDATE_MS } from './topo-clock';
 import { TOPO_HEIGHT, TOPO_WIDTH } from './topo-paths';
 import { MAJOR_META, MAJOR_WAVE, MINOR_META, MINOR_WAVE } from './topo-wave-data';
 import { type Command, visibleRuns, wavePath } from './wave-geometry';
@@ -13,6 +13,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 // All visible backdrops share one clock, even during navigation transitions.
 const clock = makeMutable<TopoClock>({ phase: 0, timestamp: -1 });
 let activeBackdrops = 0;
+const CLOCK_UPDATE_MS = Platform.OS === 'android' ? ANDROID_UPDATE_MS : UPDATE_MS;
 /** How far the drawing extends past each screen edge, so bending lines never show their ends. */
 const BLEED = 28;
 
@@ -66,7 +67,7 @@ export function TopoWave({ route, minor, major, fade, visible }: {
   const frame = useFrameCallback(info => {
     'worklet';
     const current = clock.value;
-    const next = advanceTopoClock(current, info.timestamp);
+    const next = advanceTopoClock(current, info.timestamp, CLOCK_UPDATE_MS);
     if (next !== current) clock.value = next;
     const currentPhase = next.phase;
     if (renderedPhase.value === currentPhase) return;
