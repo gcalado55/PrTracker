@@ -7,7 +7,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
-import { editableVolume, ENTRY_ML, formatVolume, limitsLabel, parseVolume, QUICK_AMOUNTS, type VolumeUnit, volumeLabel } from '@/lib/volume';
+import { editableVolume, ENTRY_ML, formatVolume, limitsLabel, parseEditedVolume, QUICK_AMOUNTS, type VolumeUnit, volumeLabel } from '@/lib/volume';
 
 import { clockText, parseClock } from './clock';
 import { DaySwitcher } from './day-switcher';
@@ -16,7 +16,7 @@ import { formatDay, formatTime, TWELVE_HOUR } from './format';
 import { SAVE_FAILED } from './quick-add';
 import { TimeField } from './time-field';
 import { FIELD_MAX_SCALE } from './use-large-text';
-import { timeOn, type WaterEntry } from './water-model';
+import { editedTime, type WaterEntry } from './water-model';
 
 /** What the dialog is for: changing an entry, or adding one to a day. */
 export type EntryTarget = { entry: WaterEntry } | { day: Date };
@@ -64,12 +64,10 @@ function EntryForm({ target, now, unit, onClose, onSave, onDelete }: Omit<Props,
   }
 
   function save() {
-    // An untouched amount keeps its exact value: the field shows it rounded.
-    const untouched = entry && amount === editableVolume(entry.ml, unit);
-    const ml = untouched ? entry.ml : parseVolume(amount, unit, ENTRY_ML);
+    const ml = parseEditedVolume(amount, unit, ENTRY_ML, entry?.ml ?? null);
     if (ml === null) return setError(`Enter an amount ${limitsLabel(ENTRY_ML, unit)}.`);
     const time = parseClock(clock);
-    const at = time ? timeOn(day, time.hours, time.minutes) : null;
+    const at = time ? editedTime(entry?.at ?? null, day, time.hours, time.minutes) : null;
     if (!at) return setError('Enter the time you drank it.');
     if (at > new Date()) return setError('That time hasn’t happened yet.');
     void run(() => onSave(ml, at, entry?.id ?? null), SAVE_FAILED);

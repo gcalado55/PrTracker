@@ -1,0 +1,28 @@
+import groovy.json.JsonSlurper
+
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'app.prtracker'
+version = '1.0.0'
+
+android {
+  namespace "app.prtracker.waterreminders"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+// expo-notifications comes precompiled from its own package folder, or as a project when built from source.
+def notifications = rootProject.file('../node_modules/expo-notifications/package.json')
+
+dependencies {
+  if (findProject(':expo-notifications')) {
+    implementation project(':expo-notifications')
+  } else {
+    implementation "host.exp.exponent:expo.modules.notifications:${new JsonSlurper().parse(notifications).version}"
+  }
+}

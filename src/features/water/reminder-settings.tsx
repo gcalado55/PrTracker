@@ -16,12 +16,15 @@ import { formatTime, TWELVE_HOUR } from './format';
 import { type Permission, requestExactTimes, requestPermission, useExactTimes, usePermission } from './reminder-permission';
 import { EVERY_HOURS, MAX_PER_DAY, type ReminderSettings, reminderTimes, scheduleProblem } from './reminder-schedule';
 import { saveReminderSettings, useReminderSettings } from './reminder-store';
-import { REMINDERS_SUPPORTED } from './reminders';
+import { openCategorySettings, REMINDERS_SUPPORTED } from './reminders';
 import { TimeField } from './time-field';
 import { useLargeText } from './use-large-text';
 
 const timeLabel = (minutes: number) => formatTime(new Date(2026, 0, 1, 0, minutes));
 const everyLabel = (hours: number) => (hours === 1 ? 'Every hour' : `Every ${hours} hours`);
+
+/** How to let reminders through again, by what stops them. */
+const ALLOW = { ask: requestPermission, blocked: () => Linking.openSettings(), 'category-off': openCategorySettings };
 
 /** Water → Log → Reminders: this phone's schedule, and whether the phone lets them through. */
 export function ReminderSettingsSection({ hasGoal }: { hasGoal: boolean }) {
@@ -79,9 +82,11 @@ function ReminderCard({ settings, permission, hasGoal, editing, onEditing, onSav
           ) : (
             <View testID="reminders-blocked" className="items-start gap-3">
               <Text accessibilityLiveRegion="polite" className="text-destructive text-sm">
-                Reminders can’t be shown, because notifications are off for PrTracker on this phone.
+                {permission === 'category-off'
+                  ? 'Reminders can’t be shown, because “Water reminders” is turned off in this phone’s notification settings.'
+                  : 'Reminders can’t be shown, because notifications are off for PrTracker on this phone.'}
               </Text>
-              <Button testID="reminders-allow" variant="outline" size="sm" onPress={permission === 'ask' ? () => ask(requestPermission) : () => { void Linking.openSettings(); }}>
+              <Button testID="reminders-allow" variant="outline" size="sm" onPress={() => ask(ALLOW[permission])}>
                 <Text>{permission === 'ask' ? 'Allow notifications' : 'Open phone settings'}</Text>
               </Button>
             </View>
@@ -175,7 +180,7 @@ function ReminderForm({ settings, onSave, onDone }: {
           <View accessibilityRole="radiogroup" className="flex-row gap-2">
             {EVERY_HOURS.map((hours) => (
               <Pressable key={hours} testID={`reminders-every-${hours}`} accessibilityRole="radio" accessibilityLabel={everyLabel(hours)}
-                accessibilityState={{ checked: hours === everyHours }} onPress={() => setEveryHours(hours)}
+                accessibilityState={{ checked: hours === everyHours }} aria-checked={hours === everyHours} onPress={() => setEveryHours(hours)}
                 className={`min-h-11 flex-1 items-center justify-center rounded-lg ${hours === everyHours ? 'bg-accent' : 'bg-foreground/5'}`}>
                 <Text className={hours === everyHours ? 'text-accent-foreground font-semibold' : 'text-muted-foreground'}>{hours}</Text>
               </Pressable>

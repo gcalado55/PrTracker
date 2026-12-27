@@ -19,7 +19,7 @@ import { WaterReadError } from './read-status';
 import { useLargeText } from './use-large-text';
 import { type Read, useWaterActions, useWaterEntries } from './use-water';
 import { WaterGoalDialog } from './water-goal-dialog';
-import { addDays, dayKey, fillOf, type GoalChange, goalOn, goalReached, startOfDay, sumMl } from './water-model';
+import { addDays, dayKey, fillOf, type GoalChange, goalOn, goalPercent, goalReached, startOfDay, sumMl } from './water-model';
 import { WaterVisual } from './water-visual';
 
 /** Water → Log: one day's total against the goal, and adding drinks. The drinks themselves are on their own screen. */
@@ -47,7 +47,7 @@ export function WaterLog({ now, unit, goalRead, goals, firstRead, first }: {
 
   async function add(ml: number) {
     await actions.add(ml);
-    confirmAdded((total ?? 0) + ml, unit);
+    void confirmAdded(actions.totalToday, unit);
   }
 
   return (
@@ -130,7 +130,7 @@ function DayTotal({ total, failed, goal, goalKnown, unit }: {
         failed ? null : <Text className="text-muted-foreground text-sm">Loading…</Text>
       ) : goal !== null ? (
         <>
-          <Text className="text-muted-foreground text-sm">{`of ${formatVolume(goal, unit)} · ${Math.floor((total / goal) * 100 + 1e-6)}%`}</Text>
+          <Text className="text-muted-foreground text-sm">{`of ${formatVolume(goal, unit)} · ${goalPercent(total, goal)}%`}</Text>
           {reached ? (
             <View className="flex-row items-center gap-1.5">
               <Icon name="done" size={18} weight="bold" color="primary-text" />

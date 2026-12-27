@@ -11,7 +11,7 @@ import { parseTimestamp, toTimestamp } from '@/db/time';
 import { useSession } from '@/features/auth/auth-provider';
 import { watchCalendarClock } from '@/features/today/today-model';
 
-import { addDays, dayKey, type GoalChange, type WaterEntry } from './water-model';
+import { addDays, dayKey, type GoalChange, startOfDay, type WaterEntry } from './water-model';
 
 /** A local read. `ready` is false until these exact rows are here, so nothing shows 0 by mistake. */
 export type Read = { ready: boolean; error: boolean; retry: () => void };
@@ -20,7 +20,7 @@ export type Read = { ready: boolean; error: boolean; retry: () => void };
 const THROTTLE_MS = 30;
 
 /** A live read of this phone's rows that can be tried again after it failed. */
-function useRead<T>(query: CompilableQuery<T>): Read & { data: T[] } {
+export function useRead<T>(query: CompilableQuery<T>): Read & { data: T[] } {
   const [attempt, setAttempt] = React.useState(0);
   // Live reads have no `refresh`, and after an error they wait for the next change to the
   // table. A changed option makes them run again at once.
@@ -115,6 +115,13 @@ export function useWaterActions() {
   return React.useMemo(() => ({
     async add(ml: number, at = new Date()) {
       await db.insert(waterEntries).values({ id: newId(), user_id: userId, drunk_at: toTimestamp(at), amount_ml: ml });
+    },
+    /** Today's total straight from the database: what's on screen can be a moment behind. */
+    async totalToday(): Promise<number> {
+      const today = startOfDay(new Date());
+      const rows = await db.select({ drunk_at: waterEntries.drunk_at, ml: waterEntries.amount_ml }).from(waterEntries)
+        .where(and(eq(waterEntries.user_id, userId), gte(waterEntries.drunk_at, toTimestamp(addDays(today, -1)))));
+      return rows.reduce((sum, row) => (dayKey(parseTimestamp(row.drunk_at)) === dayKey(today) ? sum + row.ml : sum), 0);
     },
     async update(id: string, ml: number, at: Date) {
       await db.update(waterEntries).set({ amount_ml: ml, drunk_at: toTimestamp(at) }).where(eq(waterEntries.id, id));

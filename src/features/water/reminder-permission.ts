@@ -3,8 +3,11 @@ import { AppState } from 'react-native';
 
 import { askExactTimes, askPermission, readExactTimes, readPermission } from './reminders';
 
-/** ask: the phone can still show its question. blocked: only the phone's settings can change it. */
-export type Permission = 'granted' | 'ask' | 'blocked';
+/**
+ * ask: the phone can still show its question. blocked: only the phone's settings can change it.
+ * category-off: Android lets the app notify, but "Water reminders" is turned off there.
+ */
+export type Permission = 'granted' | 'ask' | 'blocked' | 'category-off';
 
 /** Something the phone decides, shared by every screen that shows it. */
 function phoneSetting<T>(read: () => Promise<T>) {

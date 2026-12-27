@@ -1,7 +1,11 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance, IosAuthorizationStatus } from 'expo-notifications';
 import * as React from 'react';
-import { Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
+
+import { finishBeforeRestart, timeZoneChanged } from '@/lib/time-zone';
 
 import type { Permission } from './reminder-permission';
 import { isWaterReminder, planChanges, type Reminder } from './reminder-schedule';
@@ -10,6 +14,8 @@ import { isWaterReminder, planChanges, type Reminder } from './reminder-schedule
 export const REMINDERS_SUPPORTED = true;
 
 const CHANNEL = 'water-reminders';
+/** When a reminder was tapped just before the app restarted itself for a new time zone. */
+const TAPPED_KEY = 'prtracker.water-reminder-tapped';
 
 // Without a handler, a reminder that comes while the app is open isn't shown.
 Notifications.setNotificationHandler({
@@ -18,9 +24,11 @@ Notifications.setNotificationHandler({
   }),
 });
 
-function permissionOf({ granted, canAskAgain, ios }: Notifications.NotificationPermissionsStatus): Permission {
-  if (granted || ios?.status === IosAuthorizationStatus.PROVISIONAL) return 'granted';
-  return canAskAgain ? 'ask' : 'blocked';
+async function permissionOf({ granted, canAskAgain, ios }: Notifications.NotificationPermissionsStatus): Promise<Permission> {
+  if (!granted && ios?.status !== IosAuthorizationStatus.PROVISIONAL) return canAskAgain ? 'ask' : 'blocked';
+  // Null on iPhone, and on Android until the first reminder is set.
+  const channel = await Notifications.getNotificationChannelAsync(CHANNEL);
+  return channel?.importance === AndroidImportance.NONE ? 'category-off' : 'granted';
 }
 
 export async function readPermission(): Promise<Permission> {
@@ -41,6 +49,14 @@ export async function askPermission(): Promise<Permission> {
   return permissionOf(await Notifications.requestPermissionsAsync({
     ios: { allowAlert: true, allowSound: true, allowBadge: false },
   }));
+}
+
+/** Opens Android's page for the "Water reminders" category. */
+export async function openCategorySettings(): Promise<void> {
+  await Linking.sendIntent('android.settings.CHANNEL_NOTIFICATION_SETTINGS', [
+    { key: 'android.provider.extra.APP_PACKAGE', value: Constants.expoConfig?.android?.package ?? '' },
+    { key: 'android.provider.extra.CHANNEL_ID', value: CHANNEL },
+  ]);
 }
 
 /** Always true on iPhone and before Android 12. Newer Android starts with no. */
@@ -98,12 +114,29 @@ export function applyReminders(wanted: readonly Reminder[]): Promise<void> {
   return run;
 }
 
+/** Takes reminders that no longer apply off the phone's list. `outdated` gets the time each was set for. */
+export async function dismissReminders(outdated: (at: Date) => boolean): Promise<void> {
+  for (const { request: { identifier, content } } of await Notifications.getPresentedNotificationsAsync()) {
+    if (!isWaterReminder(identifier) || typeof content.data?.at !== 'number') continue;
+    if (outdated(new Date(content.data.at))) await Notifications.dismissNotificationAsync(identifier);
+  }
+}
+
 /** Calls `onTap` once for each reminder tapped, also when the tap started the app. */
 export function useReminderTap(onTap: () => void) {
   const response = Notifications.useLastNotificationResponse();
   React.useEffect(() => {
     if (!response || !isWaterReminder(response.notification.request.identifier)) return;
+    // The app is about to start again, which would lose the tap.
+    if (timeZoneChanged()) finishBeforeRestart(AsyncStorage.setItem(TAPPED_KEY, String(Date.now())));
     void Notifications.clearLastNotificationResponseAsync();
     onTap();
   }, [response, onTap]);
+  React.useEffect(() => {
+    AsyncStorage.getItem(TAPPED_KEY).then(async (tapped) => {
+      if (tapped === null) return;
+      await AsyncStorage.removeItem(TAPPED_KEY);
+      if (Date.now() - Number(tapped) < 60_000) onTap();
+    }).catch(() => {});
+  }, [onTap]);
 }

@@ -17,7 +17,12 @@ export function QuickAdd({ unit, onAdd }: { unit: VolumeUnit; onAdd: (ml: number
   const [text, setText] = React.useState('');
   const [error, setError] = React.useState<string | null>(null);
 
+  // One typed amount is one drink, however fast the button is tapped.
+  const savingTyped = React.useRef(false);
+
   async function add(ml: number, typed = false) {
+    if (typed && savingTyped.current) return;
+    if (typed) savingTyped.current = true;
     try {
       await onAdd(ml);
       setError(null);
@@ -27,6 +32,8 @@ export function QuickAdd({ unit, onAdd }: { unit: VolumeUnit; onAdd: (ml: number
       }
     } catch {
       setError(SAVE_FAILED);
+    } finally {
+      if (typed) savingTyped.current = false;
     }
   }
 

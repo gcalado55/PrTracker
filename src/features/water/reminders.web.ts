@@ -17,4 +17,6 @@ export async function askExactTimes(): Promise<boolean> {
   return true;
 }
 export async function applyReminders(_wanted: readonly Reminder[]): Promise<void> {}
+export async function openCategorySettings(): Promise<void> {}
+export async function dismissReminders(_outdated: (at: Date) => boolean): Promise<void> {}
 export function useReminderTap(_onTap: () => void) {}

@@ -100,6 +100,10 @@ Migration `supabase/migrations/<timestamp>_water_tracking.sql`. Choose the times
   - **Correction on 2026-12-26:** Android may hold a normal alarm for 75% of the time left until it is due, at most one hour.
   - **Changed by the user on 2026-12-27:** use exact times. Declare `SCHEDULE_EXACT_ALARM`, offer it under Reminders, and set waiting reminders again after each start and each time the permission changes. `USE_EXACT_ALARM` is ruled out by Google Play's policy.
 - **Activation:** a listener under the signed-in app shell opens Water on Log, then clears the response so it is not handled twice. It covers a closed app through `useLastNotificationResponse`.
+- **Added after validation on 2026-12-27:**
+  - `modules/water-reminders` is a local Android module that extends the notification service of `expo-notifications`, so only the newest reminder is shown. JavaScript cannot do this with the app closed.
+  - `src/lib/time-zone.ts` restarts the app's JavaScript when it returns in another time zone, because `Date` keeps the zone it started with.
+  - The permission also covers Android's "Water reminders" category.
 - **Account deletion:** cancel water reminders inside `deleteAccount`, because the app shell may unmount before it can react. On account change, cancel reminders of any other user.
 - **Configuration:** add the `expo-notifications` plugin with `enableRemoteNotifications: false`. No push service or server work is needed.
 

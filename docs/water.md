@@ -32,6 +32,9 @@ Off until you turn them on in **Water → Log → Reminders**. Only then does th
 - None comes within 30 minutes after a drink.
 - Today's say how much is left. Later days say the full goal, because nothing is logged yet.
 - Tapping one opens Water on Log, today.
+- **Only the newest one stays on screen on Android.** The system groups two or more by itself, and a tapped group doesn't open Water. `modules/water-reminders`, a small Android module, removes the older ones, also with the app closed.
+- **Old ones are cleared when the app is open:** those from another day, from before the last drink, or once the goal is reached.
+- **If notifications are off**, or only the "Water reminders" category on Android, Reminders says so and opens the right settings page.
 - **The settings stay on the phone**, per account, so two phones don't both remind you. Deleting the account or switching accounts removes the old account's reminders.
 - **They need no server and no signal.** The phone holds up to 60 at a time: at least the next three days at 15 a day, longer with fewer. The list is renewed whenever the app is open.
 - **A drink logged on another device** counts only after this phone opens the app and syncs.
@@ -40,6 +43,7 @@ Off until you turn them on in **Water → Log → Reminders**. Only then does th
 - **Don't switch to `USE_EXACT_ALARM`.** It needs no question, but Google Play only accepts it from apps such as alarm clocks and calendars.
 - **iPhone hides waiting reminders while notifications are off**, so ones that are out of date can only be cleared once notifications are on and the app has been opened.
 - The web version has none.
+- **After a time zone change**, the app restarts itself the next time it comes to the front (`src/lib/time-zone.ts`). `Date` keeps the zone the app started with, so without a restart the days and reminders would stay on the old one.
 
 ## Units
 
@@ -66,6 +70,8 @@ From the text size where screen titles stack (`STACK_HEADER_SCALE`), rows become
 | `src/features/water/reminder-host.tsx` | Mounted once for the whole app: keeps the schedule right and handles taps. |
 | `src/features/water/reminders.ts` / `reminders.web.ts` | Talks to the phone (`expo-notifications`). Only touches notifications whose id starts with `water:`. |
 | `src/features/water/reminder-settings.tsx` / `reminder-store.ts` / `reminder-permission.ts` | The form, the saved settings, and the two permissions. |
+| `modules/water-reminders` | Android only: keeps just the newest reminder on screen. Its receiver replaces the one of `expo-notifications`. |
+| `src/lib/time-zone.ts` | Restarts the app after a time zone change. For the whole app, not only Water. |
 | `src/lib/volume.ts` | ml ↔ fl oz, formatting, parsing and limits. |
 
 ## Tests

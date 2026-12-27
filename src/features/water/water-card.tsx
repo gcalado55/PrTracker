@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import * as React from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
 import { prepareBackdrop } from '@/components/topo/topo-wave';
@@ -24,16 +24,16 @@ import { addDays, dayKey, fillOf, goalOn, goalReached, startOfDay, sumMl } from 
  */
 export function WaterCard() {
   const now = useNow();
-  const { unit } = useVolumeUnit();
+  const { unit, read: unitRead } = useVolumeUnit();
   const large = useLargeText();
   const today = startOfDay(now);
   const read = useWaterEntries(today, addDays(today, 1));
   const goalRead = useWaterGoals();
-  const { add } = useWaterActions();
+  const { add, totalToday } = useWaterActions();
   const [error, setError] = React.useState(false);
 
-  const total = read.ready ? sumMl(read.entries) : null;
-  const goal = goalRead.ready ? goalOn(goalRead.goals, dayKey(today)) : null;
+  const total = read.ready && unitRead.ready ? sumMl(read.entries) : null;
+  const goal = goalRead.ready && unitRead.ready ? goalOn(goalRead.goals, dayKey(today)) : null;
   const fill = total === null ? null : fillOf(total, goal);
   const reached = total !== null && goal !== null && goalReached(total, goal);
   const quick = toMl(QUICK_AMOUNTS[unit][0], unit);
@@ -44,7 +44,7 @@ export function WaterCard() {
     try {
       await add(quick);
       setError(false);
-      confirmAdded((total ?? 0) + quick, unit);
+      void confirmAdded(totalToday, unit);
     } catch {
       setError(true);
     }
@@ -52,7 +52,7 @@ export function WaterCard() {
 
   return (
     <TodaySection icon="water" title="Water">
-      <WaterReadError reads={[read, goalRead]} />
+      <WaterReadError reads={[read, goalRead, unitRead]} onRetry={() => setError(false)} />
       {/* Side by side, not one inside the other: screen readers couldn't reach a button inside a button. */}
       <View testID="water-card" className={large ? 'gap-3' : 'flex-row items-center gap-3'}>
         <Pressable
@@ -64,7 +64,7 @@ export function WaterCard() {
           className={`min-h-12 justify-center gap-2 active:opacity-70 ${large ? '' : 'flex-1'}`}>
           <View className="flex-row flex-wrap items-baseline gap-x-1.5">
             <Text testID="water-card-total" className="text-2xl font-bold">{total === null ? '–' : formatVolumeValue(total, unit)}</Text>
-            <Text className="text-muted-foreground text-sm">{goal === null ? volumeLabel(unit) : `of ${formatVolume(goal, unit)}`}</Text>
+            <Text className="text-muted-foreground text-sm">{!unitRead.ready ? '' : goal === null ? volumeLabel(unit) : `of ${formatVolume(goal, unit)}`}</Text>
             {reached ? <Icon name="done" size={16} weight="bold" color="primary-text" /> : null}
           </View>
           {fill === null ? null : (
@@ -73,11 +73,15 @@ export function WaterCard() {
             </View>
           )}
         </Pressable>
-        <Button testID="water-card-add" variant="secondary" accessibilityLabel={`Add ${formatVolume(quick, unit)} of water`} onPress={() => { void addQuick(); }}>
-          <Icon name="add" size={18} />
-          <Text>{formatVolume(quick, unit)}</Text>
-        </Button>
+        {unitRead.ready ? (
+          <Button testID="water-card-add" variant="secondary" accessibilityLabel={`Add ${formatVolume(quick, unit)} of water`} onPress={() => { void addQuick(); }}>
+            <Icon name="add" size={18} />
+            <Text>{formatVolume(quick, unit)}</Text>
+          </Button>
+        ) : null}
       </View>
+      {/* The total above is part of a button, which browsers don't read out when it changes. */}
+      {Platform.OS === 'web' ? <Text accessibilityLiveRegion="polite" className="sr-only">{summary}</Text> : null}
       {error ? <Text accessibilityLiveRegion="polite" className="text-destructive text-sm">{SAVE_FAILED}</Text> : null}
     </TodaySection>
   );

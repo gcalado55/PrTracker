@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 
 import {
-  DEFAULT_REMINDERS, MAX_PENDING, planChanges, reminderTimes, scheduleProblem, wantedReminders,
+  DEFAULT_REMINDERS, MAX_PENDING, planChanges, reminderOutdated, reminderTimes, scheduleProblem, wantedReminders,
 } from '../src/features/water/reminder-schedule.ts';
 import type { GoalChange, WaterEntry } from '../src/features/water/water-model.ts';
 
@@ -80,5 +80,12 @@ assert.equal(planChanges(before, wanted({ userId: 'u2' })).cancel.length, before
 const moved = asScheduled(wanted()).map((r) => ({ ...r, at: r.at + 3_600_000 }));
 assert.deepEqual(planChanges(moved, wanted()), { cancel: [], add: wanted() });
 assert.deepEqual(apply(moved, planChanges(moved, wanted())), sorted(wanted()));
+
+// A reminder on the phone's list goes once it's from another day, after a drink, or at the goal.
+assert.equal(reminderOutdated(at(9), goal, [drink(500, at(8))], at(10)), false);
+assert.equal(reminderOutdated(at(9), goal, [drink(500, at(9, 5))], at(10)), true);
+assert.equal(reminderOutdated(at(9), goal, [drink(2000, at(8))], at(10)), true);
+assert.equal(reminderOutdated(at(9), [], [drink(9000, at(8))], at(10)), false);
+assert.equal(reminderOutdated(at(21), goal, [], at(0, 1, 11)), true);
 
 console.log('water reminders ok');

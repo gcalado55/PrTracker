@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import { parseTimestamp } from '../src/db/time.ts';
 import { clockText, parseClock } from '../src/features/water/clock.ts';
 import {
-  addDays, barsIn, dayKey, drinkDays, entriesOn, fillOf, goalOn, goalReached, hasNewer, hasOlder, parseDayKey, periodOf, shiftPeriod, startOfDay,
+  addDays, barsIn, dayKey, drinkDays, editedTime, entriesOn, fillOf, goalOn, goalPercent, goalReached, hasNewer, hasOlder, parseDayKey, periodOf, shiftPeriod, startOfDay,
   sumMl, summarizePeriod, timeOn, totalsByDay,
 } from '../src/features/water/water-model.ts';
 import type { GoalChange, WaterEntry } from '../src/features/water/water-model.ts';
 import {
-  editableVolume, ENTRY_ML, formatVolume, formatVolumeLeft, GOAL_ML, limitsLabel, parseVolume, QUICK_AMOUNTS, resolveVolumeUnit, SUGGESTED_GOAL, toMl,
+  editableVolume, ENTRY_ML, formatVolume, formatVolumeLeft, GOAL_ML, limitsLabel, parseEditedVolume, parseVolume, QUICK_AMOUNTS, resolveVolumeUnit, SUGGESTED_GOAL, toMl,
 } from '../src/lib/volume.ts';
 
 let next = 0;
@@ -168,5 +168,36 @@ assert.deepEqual(listed.map((d) => [d.key, d.totalMl, d.reached, d.entries.map((
 assert.equal(parseDayKey('2026-02-30'), null);
 assert.equal(parseDayKey(undefined), null);
 assert.equal(dayKey(parseDayKey('2026-12-26')!), '2026-12-26');
+
+// The percentage agrees with the result: ounces add up to a hair under the goal.
+const eightGlasses = toMl(8, 'fl_oz') * 8;
+const ounceGoal = toMl(64, 'fl_oz');
+assert.equal(goalReached(eightGlasses, ounceGoal), true);
+assert.equal(goalPercent(eightGlasses, ounceGoal), 100);
+assert.equal(goalPercent(1999, 2000), 99);
+assert.equal(goalPercent(0, 2000), 0);
+assert.equal(goalPercent(2600, 2000), 130);
+assert.equal(goalPercent(1.1 * 1000, 1100), 100);
+
+// Saving a goal or a drink without touching the amount keeps it exactly.
+assert.equal(parseEditedVolume(editableVolume(2000, 'fl_oz'), 'fl_oz', GOAL_ML, 2000), 2000);
+assert.equal(parseEditedVolume('64', 'fl_oz', GOAL_ML, 2000), toMl(64, 'fl_oz'));
+assert.equal(parseEditedVolume('64', 'fl_oz', GOAL_ML, null), toMl(64, 'fl_oz'));
+assert.equal(parseEditedVolume('1', 'ml', GOAL_ML, 2000), null);
+
+// An untouched time keeps its seconds, also in the hour that happens twice when clocks go back.
+const exactTime = new Date(2026, 5, 9, 8, 15, 42);
+assert.equal(editedTime(exactTime, new Date(2026, 5, 9), 8, 15), exactTime);
+assert.deepEqual(editedTime(exactTime, new Date(2026, 5, 8), 8, 15), new Date(2026, 5, 8, 8, 15));
+assert.deepEqual(editedTime(exactTime, new Date(2026, 5, 9), 8, 16), new Date(2026, 5, 9, 8, 16));
+assert.deepEqual(editedTime(null, new Date(2026, 5, 9), 8, 15), new Date(2026, 5, 9, 8, 15));
+const secondOneThirty = new Date(Date.UTC(2026, 10, 1, 6, 30));
+assert.equal(editedTime(secondOneThirty, secondOneThirty, secondOneThirty.getHours(), 30)!.getTime(), secondOneThirty.getTime());
+
+// This month with drinks from today only isn't "nothing logged", and has no average yet.
+const december = (days: [string, number][]) => barsIn(periodOf('year', new Date(2026, 11, 26)), new Map(days), [], new Date(2026, 11, 26, 12))[11];
+assert.deepEqual([december([['2026-12-26', 500]]).ml, december([['2026-12-26', 500]]).todayOnly], [null, true]);
+assert.deepEqual([december([]).ml, december([]).todayOnly], [null, false]);
+assert.deepEqual([december([['2026-12-25', 900], ['2026-12-26', 500]]).ml, december([['2026-12-25', 900], ['2026-12-26', 500]]).todayOnly], [900, false]);
 
 console.log('water calculations ok');

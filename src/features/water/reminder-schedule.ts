@@ -72,6 +72,15 @@ export function wantedReminders({ settings, userId, goals, entries, unit, now }:
   return wanted;
 }
 
+/** Whether a reminder that was shown no longer applies: another day, a drink since, or the goal reached. */
+export function reminderOutdated(at: Date, goals: readonly GoalChange[], entries: readonly WaterEntry[], now: Date): boolean {
+  const today = dayKey(now);
+  if (dayKey(at) !== today) return true;
+  const drinks = entries.filter((entry) => dayKey(entry.at) === today);
+  const goal = goalOn(goals, today);
+  return drinks.some((entry) => entry.at >= at) || (goal !== null && goalReached(sumMl(drinks), goal));
+}
+
 /**
  * What to change on the phone. Adding a reminder replaces the one with the same id, so a
  * changed one isn't cancelled first: closing the app halfway never leaves a time without

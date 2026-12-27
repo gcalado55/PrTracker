@@ -18,6 +18,7 @@ import { AuthProvider, useAuth } from '@/features/auth/auth-provider';
 import { StartupError } from '@/features/auth/startup-error';
 import { ReminderHost } from '@/features/water/reminder-host';
 import { useRestoredAppearance } from '@/lib/appearance';
+import { useTimeZoneRestart } from '@/lib/time-zone';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -41,6 +42,7 @@ const WEB_FONTS =
     : [];
 
 export default function RootLayout() {
+  useTimeZoneRestart();
   const { theme } = useUniwind();
   const [fontsLoaded, fontError] = useFonts(WEB_FONTS);
   const fontsReady = fontsLoaded || !!fontError;

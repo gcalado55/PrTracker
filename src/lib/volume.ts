@@ -78,6 +78,11 @@ export function parseVolume(text: string, unit: VolumeUnit, limits: { min: numbe
   return ml >= limits.min && ml <= limits.max ? ml : null;
 }
 
+/** Like `parseVolume`, but text still showing `savedMl` gives exactly that: fields show a rounded amount. */
+export function parseEditedVolume(text: string, unit: VolumeUnit, limits: { min: number; max: number }, savedMl: number | null): number | null {
+  return savedMl !== null && text === editableVolume(savedMl, unit) ? savedMl : parseVolume(text, unit, limits);
+}
+
 /** "between 10 and 3,000 ml", with ounces rounded inwards so both ends are accepted. */
 export function limitsLabel(limits: { min: number; max: number }, unit: VolumeUnit): string {
   if (unit === 'ml') return `between ${limits.min.toLocaleString()} and ${limits.max.toLocaleString()} ml`;

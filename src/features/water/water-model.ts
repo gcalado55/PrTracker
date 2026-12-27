@@ -43,6 +43,12 @@ export function goalReached(totalMl: number, goalMl: number): boolean {
   return totalMl >= goalMl - TOLERANCE_ML;
 }
 
+/** Whole percent of the goal, rounded down, so 100 always means reached. Can pass 100. */
+export function goalPercent(totalMl: number, goalMl: number): number {
+  const percent = Math.floor((totalMl / goalMl) * 100);
+  return goalReached(totalMl, goalMl) ? Math.max(100, percent) : percent;
+}
+
 /** How full the glass is, 0 to 1; null without a goal. */
 export function fillOf(totalMl: number, goalMl: number | null): number | null {
   if (goalMl === null) return null;
@@ -99,6 +105,15 @@ export function timeOn(day: Date, hours: number, minutes: number): Date | null {
   return new Date(day.getFullYear(), day.getMonth(), day.getDate(), hours, minutes);
 }
 
+/**
+ * The moment for an edited entry. An untouched day and time keep the exact one: the
+ * form has no seconds, and when clocks go back the same time happens twice.
+ */
+export function editedTime(saved: Date | null, day: Date, hours: number, minutes: number): Date | null {
+  const same = saved && dayKey(saved) === dayKey(day) && saved.getHours() === hours && saved.getMinutes() === minutes;
+  return same ? saved : timeOn(day, hours, minutes);
+}
+
 // --- Trend -----------------------------------------------------------------
 
 export type PeriodKind = 'week' | 'month' | 'year';
@@ -136,14 +151,16 @@ export type Bar = {
   reached: boolean;
   /** Starts after today. */
   future: boolean;
+  /** This month, with drinks from today only: there's no average until today is over. */
+  todayOnly: boolean;
 };
 
 /** One bar per day of a week or month, or per month of a year. */
 export function barsIn(period: Period, totals: ReadonlyMap<string, number>, goals: readonly GoalChange[], now: Date): Bar[] {
   const today = startOfDay(now);
   const bars: Bar[] = [];
-  const add = (start: Date, ml: number | null, goalMl: number | null) => {
-    bars.push({ start, ml, goalMl, future: start > today, reached: ml !== null && goalMl !== null && goalReached(ml, goalMl) });
+  const add = (start: Date, ml: number | null, goalMl: number | null, todayOnly = false) => {
+    bars.push({ start, ml, goalMl, todayOnly, future: start > today, reached: ml !== null && goalMl !== null && goalReached(ml, goalMl) });
   };
   if (period.kind !== 'year') {
     for (let day = period.start; day < period.end; day = addDays(day, 1)) {
@@ -156,7 +173,9 @@ export function barsIn(period: Period, totals: ReadonlyMap<string, number>, goal
     const start = new Date(period.start.getFullYear(), month, 1);
     const last = new Date(period.start.getFullYear(), month + 1, 0);
     const goalDay = last < today ? last : today;
-    add(start, averageBetween(start, addDays(last, 1), totals, today), start > today ? null : goalOn(goals, dayKey(goalDay)));
+    const average = averageBetween(start, addDays(last, 1), totals, today);
+    const todayOnly = average === null && start <= today && today <= last && totals.has(dayKey(today));
+    add(start, average, start > today ? null : goalOn(goals, dayKey(goalDay)), todayOnly);
   }
   return bars;
 }

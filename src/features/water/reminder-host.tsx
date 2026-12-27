@@ -4,9 +4,9 @@ import * as React from 'react';
 import { useSession } from '@/features/auth/auth-provider';
 
 import { useExactTimes, usePermission } from './reminder-permission';
-import { type Reminder, wantedReminders } from './reminder-schedule';
+import { type Reminder, reminderOutdated, wantedReminders } from './reminder-schedule';
 import { useReminderSettings } from './reminder-store';
-import { applyReminders, REMINDERS_SUPPORTED, useReminderTap } from './reminders';
+import { applyReminders, dismissReminders, REMINDERS_SUPPORTED, useReminderTap } from './reminders';
 import { useNow, useWaterEntries, useWaterGoals } from './use-water';
 import { useVolumeUnit } from './use-volume-unit';
 import { addDays, startOfDay } from './water-model';
@@ -31,7 +31,7 @@ function Scheduler() {
   const permission = usePermission();
   const exact = useExactTimes();
   const now = useNow();
-  const { unit } = useVolumeUnit();
+  const { unit, read: { ready: unitReady } } = useVolumeUnit();
   const today = startOfDay(now);
   // From yesterday: a drink just before midnight holds back a reminder just after it.
   const { ready: entriesReady, entries } = useWaterEntries(addDays(today, -1), addDays(today, 1));
@@ -42,8 +42,8 @@ function Scheduler() {
     if (!settings || !permission || exact === null) return;
     let wanted: Reminder[] = [];
     if (settings.enabled && permission === 'granted') {
-      // Until the drinks and the goal are read, keep what's already scheduled.
-      if (!entriesReady || !goalsReady) return;
+      // Until the drinks, the goal and the unit are read, keep what's already scheduled.
+      if (!entriesReady || !goalsReady || !unitReady) return;
       wanted = wantedReminders({ settings, userId, goals, entries, unit, now });
     }
     // The permission counts too: while notifications are off, iOS hides the reminders it still
@@ -57,7 +57,12 @@ function Scheduler() {
       if (applied.current === signature) applied.current = null;
       console.warn('[water] Could not update reminders', error);
     });
-  }, [settings, permission, exact, entriesReady, goalsReady, goals, entries, unit, now, userId]);
+  }, [settings, permission, exact, entriesReady, goalsReady, unitReady, goals, entries, unit, now, userId]);
+
+  React.useEffect(() => {
+    if (!entriesReady || !goalsReady) return;
+    dismissReminders((at) => reminderOutdated(at, goals, entries, now)).catch(() => {});
+  }, [entriesReady, goalsReady, goals, entries, now]);
 
   useReminderTap(openWater);
   return null;

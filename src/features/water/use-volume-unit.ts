@@ -1,5 +1,4 @@
 import { toCompilableQuery } from '@powersync/drizzle-driver';
-import { useQuery } from '@powersync/react';
 import { eq } from 'drizzle-orm';
 import * as React from 'react';
 
@@ -7,10 +6,15 @@ import { db, profiles } from '@/db';
 import { useSession } from '@/features/auth/auth-provider';
 import { resolveVolumeUnit, type VolumeUnit } from '@/lib/volume';
 
-/** The unit for water: the user's choice, or the one that goes with kg / lb until they choose. */
+import { type Read, useRead } from './use-water';
+
+/**
+ * The unit for water: the user's choice, or the one that goes with kg / lb until they choose.
+ * Until `read.ready`, `unit` is only a guess, so don't show amounts yet.
+ */
 export function useVolumeUnit() {
   const userId = useSession().user.id;
-  const { data } = useQuery(
+  const { data, ready, error, retry } = useRead(
     toCompilableQuery(
       db.select({ volume: profiles.volume_unit, weight: profiles.unit_pref }).from(profiles).where(eq(profiles.id, userId))
     )
@@ -24,5 +28,6 @@ export function useVolumeUnit() {
     [userId]
   );
 
-  return { unit: resolveVolumeUnit(row?.volume, row?.weight ?? 'kg'), canChange: !!row, setUnit };
+  const read: Read = { ready, error, retry };
+  return { read, unit: resolveVolumeUnit(row?.volume, row?.weight ?? 'kg'), canChange: !!row, setUnit };
 }

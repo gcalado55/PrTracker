@@ -29,10 +29,13 @@ type Props = {
   onSelect: (index: number | null) => void;
 };
 
+/** A month whose only drinks are from today, which isn't over yet. */
+export const TODAY_ONLY = 'average starts tomorrow';
+
 /** What a bar says to screen readers, and the words the page shows for a touched bar. */
 export function describeBar(bar: Bar, kind: PeriodKind, unit: VolumeUnit): string {
   if (bar.future) return `${barLabel(bar.start, kind)}: still to come`;
-  if (bar.ml === null) return `${barLabel(bar.start, kind)}: nothing logged`;
+  if (bar.ml === null) return `${barLabel(bar.start, kind)}: ${bar.todayOnly ? TODAY_ONLY : 'nothing logged'}`;
   const amount = `${formatVolume(bar.ml, unit)}${kind === 'year' ? ' a day on average' : ''}`;
   return `${barLabel(bar.start, kind)}: ${amount}${bar.reached ? ', goal reached' : ''}`;
 }

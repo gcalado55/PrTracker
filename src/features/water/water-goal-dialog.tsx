@@ -7,7 +7,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
-import { editableVolume, GOAL_ML, limitsLabel, parseVolume, SUGGESTED_GOAL, type VolumeUnit, volumeLabel } from '@/lib/volume';
+import { editableVolume, GOAL_ML, limitsLabel, parseEditedVolume, SUGGESTED_GOAL, type VolumeUnit, volumeLabel } from '@/lib/volume';
 
 import { FormDialogContent } from './form-dialog-content';
 import { FIELD_MAX_SCALE } from './use-large-text';
@@ -34,18 +34,22 @@ export function WaterGoalDialog({ open, onOpenChange, ...rest }: Props) {
 function GoalForm({ goalMl, unit, onSave, onDone }: Omit<Props, 'open' | 'onOpenChange'> & { onDone: () => void }) {
   const [text, setText] = React.useState(goalMl === null ? String(SUGGESTED_GOAL[unit]) : editableVolume(goalMl, unit));
   const [error, setError] = React.useState<string | null>(null);
+  const busy = React.useRef(false);
 
   async function run(ml: number | null) {
+    if (busy.current) return;
+    busy.current = true;
     try {
       await onSave(ml);
       onDone();
     } catch {
       setError('Couldn’t save your goal. Please try again.');
+      busy.current = false;
     }
   }
 
   function save() {
-    const ml = parseVolume(text, unit, GOAL_ML);
+    const ml = parseEditedVolume(text, unit, GOAL_ML, goalMl);
     if (ml === null) setError(`Enter a goal ${limitsLabel(GOAL_ML, unit)}.`);
     else void run(ml);
   }

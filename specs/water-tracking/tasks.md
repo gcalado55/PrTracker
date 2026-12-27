@@ -137,6 +137,19 @@ Run `npx expo lint` and `npx tsc --noEmit` at the end of every batch. Tick a tas
     - **iPhone 17e simulator, iOS 27.2:** all 60 texts changed in place without duplicates, and the offer is not shown.
     - **Not run:** any physical phone.
 
+- [x] **T23: Fix what the validation of 2026-12-27 found.** AC-31, AC-41, AC-43, AC-45, D1 to D3 and the smaller findings in `validation.md`
+  - **Files:** create `modules/water-reminders/` and `src/lib/time-zone.ts`. Modify water files, `volume.ts`, `_layout.tsx`, `progress-paged-screen.tsx`, `glass-tab-bar.tsx`, `.gitignore` and both water test scripts.
+  - **Dependencies:** T22.
+  - **Done when:** each reproduction in `validation.md` no longer shows the defect.
+  - **Result:** passed, checked by the implementer on the Android 17 emulator and on web.
+    - **AC-45:** back in the app after changing from Recife to Tokyo, reminders moved to 09:00, 11:00 and 13:00 Tokyo time within 15 s, without ending the process.
+    - **AC-41:** three reminders in a row with the app closed left only the newest. With the app left on Drinks, a tap after two reminders opened Water on Log. A tap right after a zone change does too.
+    - **AC-43:** with only "Water reminders" turned off, Water says so, and its button opens that page. Turning it on again set all 60 reminders.
+    - **AC-31:** the page indicators measure 40 and 44 by 40 px on web. All six tab labels fit at Android's largest text.
+    - **Web:** eight 8 fl oz drinks show 100%. An unchanged goal stays 2,000 ml. The current month says "average starts tomorrow". Two instant custom adds save one drink. Editing an amount keeps the seconds. The Today card announces its total.
+    - **Tests only:** the repeated hour of a clock change. **Code only:** the spoken total on phones, and the unit's loading and error states.
+    - **Not run:** iPhone and physical phones.
+
 ## F. Final checks
 
 - [ ] **T19: Check offline use and sync.** AC-23, AC-25, AC-26
@@ -156,7 +169,6 @@ Run `npx expo lint` and `npx tsc --noEmit` at the end of every batch. Tick a tas
     - **Passed:** 360 × 780 in both themes and the largest text on Android, the largest text and reduced motion on iOS, and forms above the iPhone keyboard. Progress, Profile and Today looked as before.
     - **Found and fixed:** large text cut off numbers and buttons. That fix then left the rows in Drinks off center at normal size, also fixed.
     - **Not run:** a real screen reader. Only labels and roles were checked. The final tab order waits for Training.
-    - **Known:** with six tabs, "Exercises" and "Progress" are shortened at the largest text on Android.
 
 - [ ] **T21: Update documentation and close implementation.** Supports all ACs
   - **Files:** create `docs/water.md`. Modify `docs/database.md`, `docs/sync.md`, `docs/design-tokens.md` and `docs/style-guide.md`.

@@ -13,9 +13,9 @@ import { PeriodSwitcher } from './period-switcher';
 import { WaterReadError } from './read-status';
 import { useLargeText } from './use-large-text';
 import { type Read, useWaterEntries } from './use-water';
-import { WaterChart } from './water-chart';
+import { TODAY_ONLY, WaterChart } from './water-chart';
 import {
-  barsIn, dayKey, type GoalChange, hasNewer, hasOlder, type PeriodKind, periodOf, shiftPeriod, startOfDay, summarizePeriod, totalsByDay,
+  barsIn, dayKey, type GoalChange, goalOn, hasNewer, hasOlder, type PeriodKind, periodOf, shiftPeriod, startOfDay, summarizePeriod, totalsByDay,
 } from './water-model';
 
 const KINDS: { kind: PeriodKind; label: string }[] = [
@@ -86,7 +86,7 @@ export function WaterTrend({ now, unit, goalRead, goals, firstRead, first }: Pro
       <CardContent className="gap-4">
         <View className={large ? 'gap-2' : 'flex-row gap-2'} accessibilityRole="radiogroup">
           {KINDS.map(({ kind: k, label }) => (
-            <Pressable key={k} testID={`water-period-${k}`} accessibilityRole="radio" accessibilityState={{ checked: kind === k }} onPress={() => choose(k)}
+            <Pressable key={k} testID={`water-period-${k}`} accessibilityRole="radio" accessibilityState={{ checked: kind === k }} aria-checked={kind === k} onPress={() => choose(k)}
               className={`min-h-10 ${large ? 'py-1' : 'flex-1'} items-center justify-center rounded-lg px-2 ${kind === k ? 'bg-accent' : 'bg-foreground/5'}`}>
               <Text className={kind === k ? 'text-accent-foreground font-semibold text-sm' : 'text-muted-foreground text-sm'}>{label}</Text>
             </Pressable>
@@ -108,7 +108,7 @@ export function WaterTrend({ now, unit, goalRead, goals, firstRead, first }: Pro
           </View>
           <Text testID="water-trend-detail" className="text-muted-foreground text-sm">
             {bar
-              ? `${barLabel(bar.start, kind)}${bar.ml === null ? ' · nothing logged' : bar.reached ? ' · goal reached' : ''}`
+              ? `${barLabel(bar.start, kind)}${bar.ml === null ? ` · ${bar.todayOnly ? TODAY_ONLY : 'nothing logged'}` : bar.reached ? ' · goal reached' : ''}`
               : ready && value === null
                 ? 'Counts full days, so today shows up tomorrow.'
                 : `Touch the graph to see each ${kind === 'year' ? 'month' : 'day'}.`}
@@ -129,7 +129,9 @@ export function WaterTrend({ now, unit, goalRead, goals, firstRead, first }: Pro
               </>
             ) : (
               <Text className="text-sm">
-                {bars.some((b) => b.goalMl !== null) ? 'No finished days with a goal in this period yet.' : 'Set a daily goal on the Log page to count the days you reach it.'}
+                {bars.some((b) => b.goalMl !== null) ? 'No finished days with a goal in this period yet.'
+                  : goalOn(goals, today) !== null ? 'You had no goal in this period.'
+                    : 'Set a daily goal on the Log page to count the days you reach it.'}
               </Text>
             )}
           </View>
