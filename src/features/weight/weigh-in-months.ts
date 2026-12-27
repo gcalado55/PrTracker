@@ -50,7 +50,7 @@ export function groupByMonth(weighIns: WeighIn[]): WeighInMonth[] {
   return months;
 }
 
-/** The years that have weigh-ins, newest first. */
-export function yearsOf(months: WeighInMonth[]): number[] {
+/** The years on record, newest first. `months` newest first. */
+export function yearsOf(months: readonly { year: number }[]): number[] {
   return [...new Set(months.map((m) => m.year))];
 }
