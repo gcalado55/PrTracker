@@ -12,15 +12,6 @@ export const EXERCISES_SQL = `SELECT id, owner_id, name, body_region, muscle, eq
   FROM exercises WHERE owner_id IS NULL OR owner_id = ? ORDER BY name COLLATE NOCASE, id`;
 
 /**
- * Exercises the user has done, most recently recorded first: a set logged now
- * for an earlier day counts as now. A set planned ahead counts from when it was
- * completed. Parameters: user id.
- */
-export const RECENT_SQL = `SELECT exercise_id FROM workout_sets
-  WHERE user_id = ? AND completed_at IS NOT NULL
-  GROUP BY exercise_id ORDER BY MAX(MAX(completed_at, COALESCE(created_at, completed_at))) DESC, exercise_id`;
-
-/**
  * Every completed set of one exercise. Deliberately ignores plans: the history
  * is the same whichever plan, deleted plan or no plan a set came from.
  * Parameters: user id, exercise id.

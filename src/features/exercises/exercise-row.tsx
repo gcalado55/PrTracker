@@ -27,3 +27,18 @@ export function ExerciseRow({ exercise, onPress, note }: { exercise: Exercise; o
     </View>
   );
 }
+
+/** A run of exercises, with a heading unless it's the only one of its list. */
+export function ExerciseSection({ title, exercises, onPressExercise, testID }: {
+  title: string | null;
+  exercises: readonly Exercise[];
+  onPressExercise: (exercise: Exercise) => void;
+  testID?: string;
+}) {
+  return (
+    <View testID={testID}>
+      {title ? <Text role="heading" aria-level={2} className="pb-2 text-base font-semibold">{title}</Text> : null}
+      {exercises.map((e) => <ExerciseRow key={e.id} exercise={e} onPress={() => onPressExercise(e)} />)}
+    </View>
+  );
+}

@@ -160,6 +160,8 @@ Use `<Icon>` from `@/components/icon`. Don't import Phosphor directly.
 **Training** (`src/app/(tabs)/training.tsx`, `src/features/exercises/`)
 - `PagedScreen` with `showLabels` names its pages, because Plans and Exercises are places of their own. Progress keeps bare lines.
 - Long lists use plain rows with `<Separator />`, not glass. Filters use `ChoiceChips`, which wrap: a sideways-scrolling row would compete with the page swipe.
+- The body map shows one side at a time, large, with its buttons below. Muscles are neutral; lime marks only the one being touched. Everything the drawing does, a button does too.
+- When a finger covers what it's choosing, name the choice in a small label above the finger (`TouchLabel` in `body-map.tsx`). When the page's title leaves no room above, put it beside the finger.
 - Forms keep what was typed when a save fails, and say so beside the button.
 
 **Profile** (`src/features/profile/`)

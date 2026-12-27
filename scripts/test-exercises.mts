@@ -34,12 +34,13 @@ type SetValues = import('../src/features/exercises/exercise-model.ts').SetValues
 const set = (values: Partial<SetValues>): SetValues => ({ ...m.EMPTY_SET, ...values });
 
 // --- Library (T03), on the real shared exercises -----------------------------------------------
-const seed = readFileSync(new URL('../supabase/migrations/20261206130000_exercise_library.sql', import.meta.url), 'utf8');
+const seed = ['20261206130000_exercise_library', '20261227110000_tibialis']
+  .map((file) => readFileSync(new URL(`../supabase/migrations/${file}.sql`, import.meta.url), 'utf8')).join('\n');
 const library: Exercise[] = [...seed.matchAll(/\('([0-9a-f-]{36})', '((?:[^']|'')+)', '(\w+)', (?:'(\w+)'|null), '(\w+)', '(\w+)'\)/g)]
   .map(([, id, name, region, muscle, equipment, kind]) => ({
     id, name: name.replace(/''/g, "'"), region, muscle: muscle ?? null, equipment, kind: kind as Exercise['kind'], isOwn: false, isArchived: false,
   }));
-assert.equal(library.length, 106);
+assert.equal(library.length, 109);
 const named = (name: string) => library.find((e) => e.name === name)!;
 const names = (list: Exercise[]) => list.map((e) => e.name);
 
@@ -48,13 +49,11 @@ assert.deepEqual(presses, library.filter((e) => /press/i.test(e.name)));
 assert.ok(presses.length > 5);
 assert.deepEqual(m.searchExercises(library, ' press ', 'legs').map((e) => e.name), ['Leg Press']);
 assert.deepEqual(m.searchExercises(library, 'zzz'), []);
-assert.equal(m.searchExercises(library, '').length, 106);
+assert.equal(m.searchExercises(library, '').length, 109);
 const groups = m.groupByRegion(library);
 assert.deepEqual(groups.map((g) => g.id), ['chest', 'back', 'shoulders', 'arms', 'core', 'legs', 'full_body', 'cardio']);
-assert.equal(groups.flatMap((g) => g.exercises).length, 106);
+assert.equal(groups.flatMap((g) => g.exercises).length, 109);
 assert.deepEqual(names(groups[0].exercises), [...names(groups[0].exercises)].sort((a, b) => a.localeCompare(b)));
-assert.deepEqual(names(m.recentExercises(library, [named('Plank').id, 'gone', named('Bench Press').id])), ['Plank', 'Bench Press']);
-assert.equal(m.recentExercises(library, library.map((e) => e.id)).length, 5);
 
 assert.equal(m.nameError('  '), 'Enter a name.');
 assert.equal(m.nameError('x'.repeat(80)), null);
@@ -247,16 +246,13 @@ sql.exec("INSERT INTO plans VALUES ('p1', 'me', 'Plan 1'), ('p2', 'me', 'Plan 2'
 sql.exec("INSERT INTO workout_sets VALUES ('todo', 'a', 'me', 'press', 1, 5, 999, NULL, NULL, 0, NULL, NULL)");
 assert.deepEqual(history().map((s) => s.name), ['Logged exercises', 'Logged exercises', 'Workout c', 'Workout b', 'Workout a']);
 assert.equal(m.progressPoints(history(), 'heaviest').length, 5);
-assert.deepEqual(all<{ exercise_id: string }>(q.RECENT_SQL, ME).map((r) => r.exercise_id).sort(), [mine, 'press'].sort());
 clock = at(2026, 5, 4, 19);
 const pull = await actions.addSet('pullup', clock, set({ reps: 8, weightKg: 0 }));
-assert.equal(all<{ exercise_id: string }>(q.RECENT_SQL, ME)[0].exercise_id, 'pullup');
-// Recent follows when a set was recorded, not the day it is for (AC-7).
+// A set for an earlier day still says when it was recorded.
 clock = at(2026, 5, 4, 19, 5);
 const backdated = await actions.addSet('press', at(2026, 4, 1), set({ weightKg: 50, reps: 5 }));
-assert.equal(all<{ exercise_id: string }>(q.RECENT_SQL, ME)[0].exercise_id, 'press');
+assert.equal(all<{ created_at: string }>('SELECT created_at FROM workout_sets WHERE id = ?', backdated)[0].created_at, clock.toISOString());
 await actions.deleteSet(backdated);
-assert.equal(all<{ exercise_id: string }>(q.RECENT_SQL, ME)[0].exercise_id, 'pullup');
 
 // A workout under way takes today's sets, and stays when they are deleted.
 sql.prepare('INSERT INTO workouts VALUES (?, ?, NULL, ?, ?, NULL, ?)').run('live', ME, 'Leg day', at(2026, 5, 4, 18, 50).toISOString(), 'workout');

@@ -15,14 +15,14 @@ import { LIFT_WEIGHT_KG } from '@/lib/units';
 
 export type ExerciseKind = 'weight_reps' | 'bodyweight' | 'time' | 'distance';
 
-/** Same values and order as the database checks (20261206125000_exercise_muscles.sql). */
+/** Same values and order as the database checks (the latest exercises_muscle_check, 20261227110000_tibialis.sql). */
 export const REGIONS = [
   { id: 'chest', label: 'Chest', muscles: ['upper_chest', 'mid_chest', 'lower_chest'] },
   { id: 'back', label: 'Back', muscles: ['lats', 'upper_back', 'traps', 'lower_back'] },
   { id: 'shoulders', label: 'Shoulders', muscles: ['front_delts', 'side_delts', 'rear_delts'] },
   { id: 'arms', label: 'Arms', muscles: ['biceps', 'triceps', 'forearms'] },
   { id: 'core', label: 'Core', muscles: ['abs', 'obliques'] },
-  { id: 'legs', label: 'Legs', muscles: ['quads', 'hamstrings', 'glutes', 'calves', 'adductors', 'abductors'] },
+  { id: 'legs', label: 'Legs', muscles: ['quads', 'hamstrings', 'glutes', 'calves', 'tibialis', 'adductors', 'abductors'] },
   { id: 'full_body', label: 'Full body', muscles: [] },
   { id: 'cardio', label: 'Cardio', muscles: [] },
   { id: 'other', label: 'Other', muscles: [] },
@@ -79,13 +79,6 @@ export function groupByRegion(exercises: readonly Exercise[]): { id: Region; lab
     label,
     exercises: exercises.filter((e) => e.region === id).sort((a, b) => a.name.localeCompare(b.name)),
   })).filter((group) => group.exercises.length > 0);
-}
-
-const RECENT = 5;
-/** `recentIds` has the most recently done exercise first. Archived or unknown ones are left out. */
-export function recentExercises(active: readonly Exercise[], recentIds: readonly string[]): Exercise[] {
-  const byId = new Map(active.map((e) => [e.id, e]));
-  return recentIds.flatMap((id) => byId.get(id) ?? []).slice(0, RECENT);
 }
 
 const NAME_MAX = 80;

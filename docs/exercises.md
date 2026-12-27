@@ -6,10 +6,19 @@ Everything here is saved on the phone first and syncs in the background ([sync.m
 
 ## The library (Training → Exercises)
 
-- Shared exercises plus the user's own, grouped by body region, with a search and a region filter. Up to five recently recorded exercises come first, whichever day their sets are for.
-- **Add exercise** asks for a name, body region, equipment and type, and optionally a main muscle. While typing, up to three similar exercises are suggested, archived ones included: reusing one keeps its history in one place.
+- The page opens with a search and a **body map**: a figure seen from the front or the back, with a button for each muscle under it, then Full body and Cardio. Tap a muscle, or hold and slide to the right one and let go. **All exercises** lists the whole library by body region, with a region filter.
+- Each muscle opens its own list, A–Z. Chest and Shoulders are one area each, split by muscle inside the list. The user's own exercises without a main muscle appear in every list of their body region, under "No main muscle". **Other** gets a row only when it holds something.
+- Search works on the opening page too, and replaces the map with results.
+- **Add exercise** asks for a name, body region, equipment and type, and optionally a main muscle. Opened from a muscle's list, it starts with that muscle chosen. While typing, up to three similar exercises are suggested, archived ones included: reusing one keeps its history in one place.
 - Only the user's own exercises can be edited or archived. Archiving hides an exercise and keeps its history; **Archived** lists them, and opening one offers **Restore**. Sets can't be logged to an archived exercise until it's restored.
 - **The type is locked once sets exist**, because old sets would lose their meaning.
+
+### How the body map works
+
+- `body-map-shapes.ts` holds each muscle as points for one half of the body, mirrored for the other. The drawing and the touch areas both come from them.
+- Like a phone keyboard, a touch goes to the muscle it was most likely meant for: the muscle's shape blurred by how much fingers miss, divided by its size. Narrow muscles get more room, and large ones give up a little at their edges. Well inside a muscle it's always that muscle, and far from all of them it's nothing.
+- The figure is hidden from screen readers, which use the buttons.
+- To add a muscle: a migration (see [database.md](database.md)), `REGIONS` in `exercise-model.ts`, and its area and shape in `body-map-shapes.ts`. `test-body-map.mts` fails until every muscle has an area.
 
 ## An exercise's page
 
@@ -70,9 +79,12 @@ The chart opens on the last year, and can show the last month or all time. One p
 | `src/features/exercises/exercise-model.ts` | The rules, without React or the database |
 | `src/features/exercises/exercise-actions.ts` | Every write, each one local transaction |
 | `src/features/exercises/exercise-queries.ts`, `use-*.ts` | Reads. Always filtered by owner: the phone also holds linked trainers' and clients' rows |
-| `src/features/exercises/exercise-browser.tsx` | Search, filters and rows. The caller decides what pressing an exercise does |
+| `src/features/exercises/exercise-home.tsx`, `body-map.tsx` | The opening page's map and rows. The caller decides what a press does |
+| `src/features/exercises/body-map-shapes.ts` | The figure's shapes, and which muscle a touch is meant for |
+| `src/features/exercises/exercise-groups.ts` | Which exercises each area's list holds |
+| `src/features/exercises/exercise-browser.tsx` | All exercises: search, filter and rows. The caller decides what pressing an exercise does |
 | `src/features/exercises/session-months.ts` | Groups sessions into months for History |
 | `src/components/month-history.tsx` | The year, month and day-row layout shared with Weigh-ins |
 | `src/components/line-chart.tsx`, `chart-scale.ts` | The chart shared with body weight ([body-weight.md](body-weight.md)) |
 
-Tests: `node scripts/test-exercises.mts` runs the rules, and the real queries and actions on an in-memory SQLite database.
+Tests: `node scripts/test-exercises.mts` runs the rules, and the real queries and actions on an in-memory SQLite database. `node scripts/test-body-map.mts` checks the map's areas, lists and touch, including simulated imprecise taps (`--taps` prints the hit rates).

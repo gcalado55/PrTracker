@@ -41,6 +41,8 @@ const WEB_TOP_CLIP = 8;
 /** Titles are already large: capping their growth keeps a word like "Exercises" on one line. */
 export const TITLE_MAX_SCALE = 1.6;
 const COMPACT_TITLE_MAX_SCALE = 1.4;
+/** How far below the status bar the compact title and its fade cover a scrolled page. */
+export const COMPACT_TITLE_HEIGHT = 96;
 /** From this text size up, a header action moves below the title instead of squeezing it. */
 const STACK_HEADER_SCALE = 1.35;
 
@@ -237,14 +239,14 @@ export function CompactTitle({ title, offset, top }: { title: string; offset: Sh
     <View
       pointerEvents="none"
       aria-hidden
-      style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top + 96, zIndex: 10 }}>
+      style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top + COMPACT_TITLE_HEIGHT, zIndex: 10 }}>
       <Animated.View style={[StyleSheet.absoluteFill, veil]}>
         <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
           <Defs>
             <LinearGradient id={fadeId} x1="0" y1="0" x2="0" y2="1">
               <Stop offset="0" stopColor={background} />
-              <Stop offset={(top + 44) / (top + 96)} stopColor={background} />
-              <Stop offset={(top + 70) / (top + 96)} stopColor={background} stopOpacity={0.72} />
+              <Stop offset={(top + 44) / (top + COMPACT_TITLE_HEIGHT)} stopColor={background} />
+              <Stop offset={(top + 70) / (top + COMPACT_TITLE_HEIGHT)} stopColor={background} stopOpacity={0.72} />
               <Stop offset="1" stopColor={background} stopOpacity={0} />
             </LinearGradient>
           </Defs>

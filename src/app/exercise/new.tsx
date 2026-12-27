@@ -2,12 +2,13 @@ import { router, useLocalSearchParams } from 'expo-router';
 
 import { Screen } from '@/components/screen';
 import { ExerciseForm } from '@/features/exercises/exercise-form';
+import { startingChoice } from '@/features/exercises/exercise-groups';
 import { goBack } from '@/features/exercises/navigation';
 import { useExerciseActions, useExercises } from '@/features/exercises/use-exercises';
 
-/** Training → Exercises → Add exercise. `?name=` starts with the name searched for. */
+/** Training → Exercises → Add exercise. `?name=` starts with the name searched for, `?region=&muscle=` with the list it was opened from. */
 export default function NewExerciseScreen() {
-  const { name } = useLocalSearchParams<{ name?: string }>();
+  const { name, region, muscle } = useLocalSearchParams<{ name?: string; region?: string; muscle?: string }>();
   const { all } = useExercises();
   const { createExercise } = useExerciseActions();
   // Replaces this screen, so Back from the exercise returns to the library.
@@ -16,7 +17,7 @@ export default function NewExerciseScreen() {
   return (
     <Screen title="Add exercise" backdropRoute="exercise/new" backdrop="faded" collapsibleTitle onBack={goBack}>
       <ExerciseForm
-        initial={{ name }}
+        initial={{ name, ...startingChoice(region, muscle) }}
         suggestFrom={all}
         onSuggestion={(exercise) => open(exercise.id)}
         submitLabel="Add exercise"
