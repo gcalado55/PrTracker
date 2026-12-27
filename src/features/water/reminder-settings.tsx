@@ -3,7 +3,7 @@ import { Linking, Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
 import {
-  AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialog, AlertDialogCancel, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -11,12 +11,14 @@ import { useSession } from '@/features/auth/auth-provider';
 import { TodaySection } from '@/features/today/today-section';
 
 import { clockText, parseClock } from './clock';
+import { FormDialogContent } from './form-dialog-content';
 import { formatTime, TWELVE_HOUR } from './format';
 import { type Permission, requestPermission, usePermission } from './reminder-permission';
 import { EVERY_HOURS, MAX_PER_DAY, type ReminderSettings, reminderTimes, scheduleProblem } from './reminder-schedule';
 import { saveReminderSettings, useReminderSettings } from './reminder-store';
 import { REMINDERS_SUPPORTED } from './reminders';
 import { TimeField } from './time-field';
+import { useLargeText } from './use-large-text';
 
 const timeLabel = (minutes: number) => formatTime(new Date(2026, 0, 1, 0, minutes));
 const everyLabel = (hours: number) => (hours === 1 ? 'Every hour' : `Every ${hours} hours`);
@@ -50,6 +52,7 @@ function ReminderCard({ settings, permission, hasGoal, editing, onEditing, onSav
   onEditing: (editing: boolean) => void;
   onSave: (settings: ReminderSettings) => Promise<void>;
 }) {
+  const large = useLargeText();
   const [problem, setProblem] = React.useState(false);
   const allow = () => {
     requestPermission().then(() => setProblem(false), () => setProblem(true));
@@ -59,8 +62,8 @@ function ReminderCard({ settings, permission, hasGoal, editing, onEditing, onSav
     <TodaySection icon="reminder" title="Reminders">
       {settings.enabled ? (
         <View className="gap-3">
-          <View className="flex-row items-center justify-between gap-3">
-            <View className="flex-1">
+          <View className={large ? 'items-start gap-3' : 'flex-row items-center justify-between gap-3'}>
+            <View className={large ? undefined : 'flex-1'}>
               <Text testID="reminders-summary" className="font-semibold">{everyLabel(settings.everyHours)}</Text>
               <Text className="text-muted-foreground text-sm">{`${timeLabel(settings.start)} to ${timeLabel(settings.end)}`}</Text>
             </View>
@@ -94,9 +97,9 @@ function ReminderCard({ settings, permission, hasGoal, editing, onEditing, onSav
         </View>
       )}
       <AlertDialog open={editing} onOpenChange={onEditing}>
-        <AlertDialogContent className="w-[340px] max-w-full">
+        <FormDialogContent>
           {editing ? <ReminderForm settings={settings} onSave={onSave} onDone={() => onEditing(false)} /> : null}
-        </AlertDialogContent>
+        </FormDialogContent>
       </AlertDialog>
     </TodaySection>
   );
@@ -105,6 +108,7 @@ function ReminderCard({ settings, permission, hasGoal, editing, onEditing, onSav
 function ReminderForm({ settings, onSave, onDone }: {
   settings: ReminderSettings; onSave: (settings: ReminderSettings) => Promise<void>; onDone: () => void;
 }) {
+  const large = useLargeText();
   const text = (minutes: number) => clockText(Math.floor(minutes / 60), minutes % 60, TWELVE_HOUR);
   const [start, setStart] = React.useState(() => text(settings.start));
   const [end, setEnd] = React.useState(() => text(settings.end));
@@ -174,10 +178,10 @@ function ReminderForm({ settings, onSave, onDone }: {
       <AlertDialogFooter>
         <Button testID="reminders-save" onPress={save} disabled={saving}><Text>{settings.enabled ? 'Save' : 'Turn on'}</Text></Button>
         {/* One row, so the form still fits above the keyboard on a small phone. */}
-        <View className="flex-row gap-2">
-          <View className="flex-1"><AlertDialogCancel><Text>Cancel</Text></AlertDialogCancel></View>
+        <View className={large ? 'gap-2' : 'flex-row gap-2'}>
+          <View className={large ? undefined : 'flex-1'}><AlertDialogCancel><Text>Cancel</Text></AlertDialogCancel></View>
           {settings.enabled ? (
-            <Button testID="reminders-off" variant="ghost" className="flex-1" disabled={saving} onPress={() => { void run({ ...settings, enabled: false }, false); }}>
+            <Button testID="reminders-off" variant="ghost" className={large ? undefined : 'flex-1'} disabled={saving} onPress={() => { void run({ ...settings, enabled: false }, false); }}>
               <Text className="text-destructive">Turn off</Text>
             </Button>
           ) : null}

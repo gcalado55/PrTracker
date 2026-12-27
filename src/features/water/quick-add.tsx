@@ -7,10 +7,13 @@ import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { ENTRY_ML, formatVolume, limitsLabel, parseVolume, QUICK_AMOUNTS, toMl, type VolumeUnit, volumeLabel } from '@/lib/volume';
 
+import { FIELD_MAX_SCALE, useLargeText } from './use-large-text';
+
 export const SAVE_FAILED = 'Couldn’t save this drink. Please try again.';
 
 /** Two one-tap amounts and any other amount, added at the current time. Quick taps in a row all count. */
 export function QuickAdd({ unit, onAdd }: { unit: VolumeUnit; onAdd: (ml: number) => Promise<void> }) {
+  const large = useLargeText();
   const [text, setText] = React.useState('');
   const [error, setError] = React.useState<string | null>(null);
 
@@ -35,7 +38,7 @@ export function QuickAdd({ unit, onAdd }: { unit: VolumeUnit; onAdd: (ml: number
 
   return (
     <View className="gap-3">
-      <View className="flex-row gap-3">
+      <View className={large ? 'gap-3' : 'flex-row gap-3'}>
         {QUICK_AMOUNTS[unit].map((amount, index) => {
           const label = formatVolume(toMl(amount, unit), unit);
           return (
@@ -43,7 +46,7 @@ export function QuickAdd({ unit, onAdd }: { unit: VolumeUnit; onAdd: (ml: number
               key={amount}
               testID={`water-quick-${index}`}
               variant={index === 0 ? 'default' : 'secondary'}
-              className="flex-1"
+              className={large ? undefined : 'flex-1'}
               accessibilityLabel={`Add ${label}`}
               onPress={() => { void add(toMl(amount, unit)); }}>
               <Icon name="add" size={18} />
@@ -57,6 +60,7 @@ export function QuickAdd({ unit, onAdd }: { unit: VolumeUnit; onAdd: (ml: number
           <View className="flex-1 flex-row items-center">
             <Input
               testID="water-input"
+              maxFontSizeMultiplier={FIELD_MAX_SCALE}
               className="h-11 pr-14 font-semibold text-lg"
               value={text}
               onChangeText={(next) => {
@@ -69,7 +73,7 @@ export function QuickAdd({ unit, onAdd }: { unit: VolumeUnit; onAdd: (ml: number
               onSubmitEditing={addTyped}
               accessibilityLabel={`Other amount in ${volumeLabel(unit)}`}
             />
-            <Text className="text-muted-foreground absolute right-3 font-medium">{volumeLabel(unit)}</Text>
+            <Text maxFontSizeMultiplier={FIELD_MAX_SCALE} className="text-muted-foreground absolute right-3 font-medium">{volumeLabel(unit)}</Text>
           </View>
           <Button testID="water-add" variant="secondary" size="icon" onPress={addTyped} accessibilityLabel="Add this amount">
             <Icon name="done" size={20} weight="bold" />

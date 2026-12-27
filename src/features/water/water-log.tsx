@@ -3,6 +3,7 @@ import * as React from 'react';
 import { Platform, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
+import { TITLE_MAX_SCALE } from '@/components/screen';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { TodaySection } from '@/features/today/today-section';
@@ -15,6 +16,7 @@ import { GoalWeek } from './goal-week';
 import { QuickAdd } from './quick-add';
 import { ReminderSettingsSection } from './reminder-settings';
 import { WaterReadError } from './read-status';
+import { useLargeText } from './use-large-text';
 import { type Read, useWaterActions, useWaterEntries } from './use-water';
 import { WaterGoalDialog } from './water-goal-dialog';
 import { addDays, dayKey, fillOf, type GoalChange, goalOn, goalReached, startOfDay, sumMl } from './water-model';
@@ -28,6 +30,7 @@ export function WaterLog({ now, unit, goalRead, goals, firstRead, first }: {
   const [picked, setPicked] = React.useState<Date | null>(null);
   const [adding, setAdding] = React.useState(false);
   const [editingGoal, setEditingGoal] = React.useState(false);
+  const large = useLargeText();
   const today = startOfDay(now);
   const day = picked ?? today;
   const isToday = dayKey(day) === dayKey(today);
@@ -53,9 +56,9 @@ export function WaterLog({ now, unit, goalRead, goals, firstRead, first }: {
 
       <WaterReadError reads={[read, goalRead, firstRead]} />
 
-      <View className="flex-row items-center gap-6">
+      <View className={large ? 'gap-4' : 'flex-row items-center gap-6'}>
         <WaterVisual fill={total === null ? 0 : goalRead.ready ? fillOf(total, goal) : 0} />
-        <View className="flex-1 items-start gap-3">
+        <View className={`items-start gap-3 ${large ? '' : 'flex-1'}`}>
           <DayTotal total={total} failed={read.error} goal={goal} goalKnown={goalRead.ready} unit={unit} />
           <Button testID="water-drinks" variant="outline" size="sm" accessibilityLabel="See every drink"
             onPress={() => router.push({ pathname: '/drinks', params: { day: dayKey(day) } })}>
@@ -93,7 +96,7 @@ export function WaterLog({ now, unit, goalRead, goals, firstRead, first }: {
               </Button>
             </View>
           ) : (
-            <View className="flex-row items-center justify-between gap-3">
+            <View className="flex-row flex-wrap items-center justify-between gap-3">
               <Text testID="water-goal" className="font-bold text-2xl">{formatVolume(currentGoal, unit)}</Text>
               <Button testID="water-goal-edit" variant="ghost" size="sm" accessibilityLabel="Edit daily goal" onPress={() => setEditingGoal(true)}>
                 <Text>Edit</Text>
@@ -118,7 +121,7 @@ function DayTotal({ total, failed, goal, goalKnown, unit }: {
   return (
     <View accessible accessibilityLiveRegion={Platform.OS === 'web' ? 'polite' : undefined} className="gap-1">
       <View className="flex-row flex-wrap items-baseline gap-x-1.5">
-        <Text testID="water-total" className="text-primary-text font-bold text-[44px] leading-[52px]">
+        <Text testID="water-total" maxFontSizeMultiplier={TITLE_MAX_SCALE} className="text-primary-text font-bold text-[44px] leading-[52px]">
           {total === null ? '–' : formatVolumeValue(total, unit)}
         </Text>
         <Text className="text-muted-foreground font-medium text-lg">{volumeLabel(unit)}</Text>

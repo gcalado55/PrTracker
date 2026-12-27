@@ -13,6 +13,7 @@ import { confirmAdded } from './announce';
 import { SAVE_FAILED } from './quick-add';
 import { WaterReadError } from './read-status';
 import { useNow, useWaterActions, useWaterEntries, useWaterGoals } from './use-water';
+import { useLargeText } from './use-large-text';
 import { useVolumeUnit } from './use-volume-unit';
 import { addDays, dayKey, fillOf, goalOn, goalReached, startOfDay, sumMl } from './water-model';
 
@@ -24,6 +25,7 @@ import { addDays, dayKey, fillOf, goalOn, goalReached, startOfDay, sumMl } from 
 export function WaterCard() {
   const now = useNow();
   const { unit } = useVolumeUnit();
+  const large = useLargeText();
   const today = startOfDay(now);
   const read = useWaterEntries(today, addDays(today, 1));
   const goalRead = useWaterGoals();
@@ -52,14 +54,14 @@ export function WaterCard() {
     <TodaySection icon="water" title="Water">
       <WaterReadError reads={[read, goalRead]} />
       {/* Side by side, not one inside the other: screen readers couldn't reach a button inside a button. */}
-      <View testID="water-card" className="flex-row items-center gap-3">
+      <View testID="water-card" className={large ? 'gap-3' : 'flex-row items-center gap-3'}>
         <Pressable
           testID="water-card-open"
           accessibilityRole="button"
           accessibilityLabel={`${summary}. Open Water`}
           onPressIn={() => prepareBackdrop('water')}
           onPress={() => router.navigate('/water')}
-          className="min-h-12 flex-1 justify-center gap-2 active:opacity-70">
+          className={`min-h-12 justify-center gap-2 active:opacity-70 ${large ? '' : 'flex-1'}`}>
           <View className="flex-row flex-wrap items-baseline gap-x-1.5">
             <Text testID="water-card-total" className="text-2xl font-bold">{total === null ? '–' : formatVolumeValue(total, unit)}</Text>
             <Text className="text-muted-foreground text-sm">{goal === null ? volumeLabel(unit) : `of ${formatVolume(goal, unit)}`}</Text>

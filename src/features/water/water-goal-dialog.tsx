@@ -2,12 +2,15 @@ import * as React from 'react';
 import { View } from 'react-native';
 
 import {
-  AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialog, AlertDialogCancel, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { editableVolume, GOAL_ML, limitsLabel, parseVolume, SUGGESTED_GOAL, type VolumeUnit, volumeLabel } from '@/lib/volume';
+
+import { FormDialogContent } from './form-dialog-content';
+import { FIELD_MAX_SCALE } from './use-large-text';
 
 type Props = {
   open: boolean;
@@ -21,9 +24,9 @@ type Props = {
 export function WaterGoalDialog({ open, onOpenChange, ...rest }: Props) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="w-[340px] max-w-full">
+      <FormDialogContent>
         {open ? <GoalForm {...rest} onDone={() => onOpenChange(false)} /> : null}
-      </AlertDialogContent>
+      </FormDialogContent>
     </AlertDialog>
   );
 }
@@ -61,6 +64,7 @@ function GoalForm({ goalMl, unit, onSave, onDone }: Omit<Props, 'open' | 'onOpen
         <View className="flex-row items-center">
           <Input
             testID="water-goal-input"
+            maxFontSizeMultiplier={FIELD_MAX_SCALE}
             className="h-11 flex-1 pr-14 font-semibold text-lg"
             value={text}
             onChangeText={(next) => { setText(next); setError(null); }}
@@ -70,7 +74,7 @@ function GoalForm({ goalMl, unit, onSave, onDone }: Omit<Props, 'open' | 'onOpen
             selectTextOnFocus
             accessibilityLabel={`Daily goal in ${volumeLabel(unit)}`}
           />
-          <Text className="text-muted-foreground absolute right-3 font-medium">{volumeLabel(unit)}</Text>
+          <Text maxFontSizeMultiplier={FIELD_MAX_SCALE} className="text-muted-foreground absolute right-3 font-medium">{volumeLabel(unit)}</Text>
         </View>
         {error ? <Text testID="water-goal-error" accessibilityLiveRegion="polite" className="text-destructive text-sm">{error}</Text> : null}
       </View>

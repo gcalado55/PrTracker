@@ -1,0 +1,89 @@
+# Water
+
+**Water → Log / Trend**, and a card on **Today**. Log a drink in one tap; it's saved on the phone instantly (offline too) and syncs in the background ([sync.md](sync.md)). Water is private: a linked trainer or client never sees it.
+
+> **Release order:** the hosted migration first, then the sync streams, then the app. See [Releasing it](#releasing-it).
+
+## What the screens show
+
+**Today** has one card: the day's total, the goal with a bar, and a button for the smaller quick amount. It's always about today, whichever day is picked above it. Tapping the rest of the card opens Water on Log.
+
+**Log** is about one day. ‹ › move by a day, never past today.
+
+- **The glass** fills up to the goal and stays full above it. Beside it: the total, the percentage and what's left.
+- **Drinks** opens every single drink on its own screen.
+- **Adding:** two quick amounts (250 and 500 ml, or 8 and 16 fl oz) and any other amount from 10 to 3,000 ml. On an earlier day, adding asks for the time.
+- **This week:** Monday to Sunday, with a check for each day that reached its goal. Always the current week. Hidden until a day has a goal.
+- **Daily goal:** 500 to 10,000 ml. The form starts at 2,000 ml or 64 fl oz. A new goal counts from today; earlier days keep the goal they had.
+- **Reminders:** see below.
+
+**Drinks** lists a month at a time, newest day first. Tap a day to see its drinks, and a drink to change or delete it.
+
+**Trend** shows a week, month or year. A bar is a day's total; in a year, a month's average over the days with a drink. The dashed line is the goal that applied at the time. Touch and drag to read a bar.
+
+- **Average:** over the days with a drink, leaving out today until it's over.
+- **Goal days:** finished days with a goal, from the first drink ever logged. Today counts once it reaches its goal.
+
+## Reminders
+
+Off until you turn them on in **Water → Log → Reminders**. Only then does the app ask for notification permission. You choose the first and last time and 1 to 4 hours between them, up to 15 a day.
+
+- They stop for the day once the goal is reached, and come back if a deleted drink takes the total below it.
+- None comes within 30 minutes after a drink.
+- Today's say how much is left. Later days say the full goal, because nothing is logged yet.
+- Tapping one opens Water on Log, today.
+- **The settings stay on the phone**, per account, so two phones don't both remind you. Deleting the account or switching accounts removes the old account's reminders.
+- **They need no server and no signal.** The phone holds up to 60 at a time: at least the next three days at 15 a day, longer with fewer. The list is renewed whenever the app is open.
+- **A drink logged on another device** counts only after this phone opens the app and syncs.
+- **Android may deliver them late.** The app uses Android's normal alarms, which may arrive up to an hour late while the phone is idle. Exact times need the "Alarms & reminders" permission, which the app doesn't ask for.
+- **iPhone hides waiting reminders while notifications are off**, so ones that are out of date can only be cleared once notifications are on and the app has been opened.
+- The web version has none.
+
+## Units
+
+- Everything is stored in **millilitres**. US fluid ounces (1 fl oz = 29.5735295625 ml) are only for display.
+- **Profile → Units** switches ml / fl oz, saved in `profiles.volume_unit`. Until someone chooses, it follows the weight unit: ml with kg, fl oz with lb.
+
+## Large text
+
+From the text size where screen titles stack (`STACK_HEADER_SCALE`), rows become columns (`useLargeText()`). The big total and the input fields stop growing where they still fit, and the forms scroll (`FormDialogContent`).
+
+## Code
+
+| File | What it does |
+|---|---|
+| `src/app/(tabs)/water.tsx` | The Water tab: the Log and Trend pages. |
+| `src/app/drinks.tsx` | The Drinks screen. |
+| `src/features/water/water-card.tsx` | The card on Today. |
+| `src/features/water/water-log.tsx` | Log. Uses `water-visual.tsx` (the glass), `quick-add.tsx`, `day-switcher.tsx`, `goal-week.tsx` and `water-goal-dialog.tsx`. |
+| `src/features/water/water-trend.tsx` / `water-chart.tsx` | Trend, and its bar graph (`react-native-svg`). |
+| `src/features/water/drink-list.tsx` / `entry-dialog.tsx` | The days with their drinks, and the form to change one. |
+| `src/features/water/water-model.ts` | Days, periods, goal history, totals and averages. No React, no database. |
+| `src/features/water/use-water.ts` | Reads and writes drinks and goals; the clock that moves on at midnight. |
+| `src/features/water/reminder-schedule.ts` | Which reminders should be waiting, and what to change. No React, no phone. |
+| `src/features/water/reminder-host.tsx` | Mounted once for the whole app: keeps the schedule right and handles taps. |
+| `src/features/water/reminders.ts` / `reminders.web.ts` | Talks to the phone (`expo-notifications`). Only touches notifications whose id starts with `water:`. |
+| `src/features/water/reminder-settings.tsx` / `reminder-store.ts` / `reminder-permission.ts` | The form, the saved settings, and the permission. |
+| `src/lib/volume.ts` | ml ↔ fl oz, formatting, parsing and limits. |
+
+## Tests
+
+```bash
+node scripts/test-water.mts
+```
+
+```bash
+node scripts/test-water-reminders.mts
+```
+
+Run both again with `TZ=America/New_York` in front to cover daylight saving. The security rules are in `supabase/tests/database/05_water.test.sql`, and `./scripts/test-sync-streams.py` checks that no drink or goal reaches anyone else.
+
+Reminders need a development build (`npx expo run:ios` or `run:android`), because Expo Go doesn't include this app's notification setup.
+
+## Releasing it
+
+1. Apply `supabase/migrations/20261227100000_water_tracking.sql` to the hosted project ([database.md](database.md)).
+2. Deploy `powersync/sync-config.yaml` ([sync.md](sync.md)).
+3. Only then release the app, as a **new build**: `expo-notifications` is native code, so an over-the-air update isn't enough.
+
+Skipping 1 or 2 is not harmless: the app keeps retrying the drinks it can't upload, and every later change from that phone waits behind them.

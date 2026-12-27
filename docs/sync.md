@@ -59,12 +59,14 @@ PowerSync reads Postgres with a role that **bypasses RLS**. So `powersync/sync-c
 
 | Stream | Rows |
 |---|---|
-| `my_data` | Your profile, exercises, plans, plan exercises, workouts, sets and weigh-ins |
+| `my_data` | Your profile, exercises, plans, plan exercises, workouts, sets, weigh-ins, drinks and water goals |
 | `my_links_as_trainer` / `my_links_as_client` | Your trainer links and sent plans, on either side |
 | `exercise_library` | The shared exercises (no owner) |
 | `my_clients` | For each **active** client: profile, custom exercises, workouts, sets, weigh-ins |
 | `my_trainers` | For each **active** trainer: profile and custom exercises |
 | `plans_sent_to_me` | Plans a trainer sent you that are still **pending**, while the link is active |
+
+Water never goes to a trainer or client: `my_clients` and `my_trainers` leave out drinks and goals.
 
 Child tables (`plan_exercises`, `workout_sets`) carry the owner's id themselves. That keeps each stream at one bucket per user, which matters because PowerSync allows 1,000 buckets per phone.
 
@@ -119,5 +121,5 @@ One-time setup. Steps 1 and 2 change the hosted database.
    3. Change the user to `powersync_role` and use the password from step 2.
    4. Keep SSL on (`verify-full`).
 5. **Client auth:** tick **Use Supabase Auth**. Leave the JWT secret empty: the project signs with asymmetric keys, which PowerSync reads from Supabase's JWKS.
-6. **Sync streams:** paste `powersync/sync-config.yaml` into the editor, then **Validate** and **Deploy**. Do this again whenever the file changes.
+6. **Sync streams:** paste `powersync/sync-config.yaml` into the editor, then **Validate** and **Deploy**. Do this again whenever the file changes, after applying any migration it needs and before releasing an app that uses the new tables.
 7. Copy the instance URL into `.env.local` as `EXPO_PUBLIC_POWERSYNC_URL`, and into EAS environment variables for store builds.

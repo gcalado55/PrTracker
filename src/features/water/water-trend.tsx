@@ -3,6 +3,7 @@ import * as React from 'react';
 import { Platform, Pressable, View } from 'react-native';
 
 import { GlassCard } from '@/components/glass/glass-card';
+import { TITLE_MAX_SCALE } from '@/components/screen';
 import { CardContent } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { formatVolumeValue, type VolumeUnit, volumeLabel } from '@/lib/volume';
@@ -10,6 +11,7 @@ import { formatVolumeValue, type VolumeUnit, volumeLabel } from '@/lib/volume';
 import { barLabel } from './format';
 import { PeriodSwitcher } from './period-switcher';
 import { WaterReadError } from './read-status';
+import { useLargeText } from './use-large-text';
 import { type Read, useWaterEntries } from './use-water';
 import { WaterChart } from './water-chart';
 import {
@@ -26,6 +28,7 @@ type Props = { now: Date; unit: VolumeUnit; goalRead: Read; goals: GoalChange[];
 
 /** Water → Trend: a bar per day (or per month of a year), the average and the days the goal was reached. */
 export function WaterTrend({ now, unit, goalRead, goals, firstRead, first }: Props) {
+  const large = useLargeText();
   const [kind, setKind] = React.useState<PeriodKind>('week');
   // A day inside the shown period; null = the current period, which moves on by itself.
   const [anchor, setAnchor] = React.useState<Date | null>(null);
@@ -81,10 +84,10 @@ export function WaterTrend({ now, unit, goalRead, goals, firstRead, first }: Pro
   return (
     <GlassCard testID="water-trend" variant="none" style={{ paddingTop: 0, paddingBottom: 8 }}>
       <CardContent className="gap-4">
-        <View className="flex-row gap-2" accessibilityRole="radiogroup">
+        <View className={large ? 'gap-2' : 'flex-row gap-2'} accessibilityRole="radiogroup">
           {KINDS.map(({ kind: k, label }) => (
             <Pressable key={k} testID={`water-period-${k}`} accessibilityRole="radio" accessibilityState={{ checked: kind === k }} onPress={() => choose(k)}
-              className={`min-h-10 flex-1 items-center justify-center rounded-lg px-2 ${kind === k ? 'bg-accent' : 'bg-foreground/5'}`}>
+              className={`min-h-10 ${large ? 'py-1' : 'flex-1'} items-center justify-center rounded-lg px-2 ${kind === k ? 'bg-accent' : 'bg-foreground/5'}`}>
               <Text className={kind === k ? 'text-accent-foreground font-semibold text-sm' : 'text-muted-foreground text-sm'}>{label}</Text>
             </Pressable>
           ))}
@@ -97,8 +100,8 @@ export function WaterTrend({ now, unit, goalRead, goals, firstRead, first }: Pro
           <Text className="text-muted-foreground text-xs">
             {bar ? (kind === 'year' ? 'Average on logged days' : 'Total') : 'Average on logged days'}
           </Text>
-          <View className="flex-row items-baseline gap-1.5">
-            <Text testID="water-trend-value" className="text-primary-text font-bold text-[34px] leading-[40px]">
+          <View className="flex-row flex-wrap items-baseline gap-x-1.5">
+            <Text testID="water-trend-value" maxFontSizeMultiplier={TITLE_MAX_SCALE} className="text-primary-text font-bold text-[34px] leading-[40px]">
               {!ready || value === null ? '–' : formatVolumeValue(value, unit)}
             </Text>
             <Text className="text-muted-foreground font-medium text-base">{volumeLabel(unit)}</Text>

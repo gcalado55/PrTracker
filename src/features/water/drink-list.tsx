@@ -75,12 +75,17 @@ function DayRow({ day, now, unit, open, onToggle, onEntry }: {
         accessibilityLabel={`${formatDay(day.date, now)}: ${formatVolume(day.totalMl, unit)}, ${count}${day.reached ? ', goal reached' : ''}`}
         onPress={onToggle}
         className="min-h-14 flex-row items-center gap-3 active:opacity-70">
-        <View className="flex-1">
-          <Text className="font-semibold">{formatDay(day.date, now)}</Text>
-          <Text className="text-muted-foreground text-sm">{count}</Text>
+        {/* Wraps under the date with large text. */}
+        <View className="flex-1 flex-row flex-wrap items-center justify-between gap-x-3">
+          <View>
+            <Text className="font-semibold">{formatDay(day.date, now)}</Text>
+            <Text className="text-muted-foreground text-sm">{count}</Text>
+          </View>
+          <View className="flex-row items-center gap-3">
+            {day.reached ? <Icon name="done" size={18} weight="bold" color="primary-text" /> : null}
+            <Text className="font-semibold">{formatVolume(day.totalMl, unit)}</Text>
+          </View>
         </View>
-        {day.reached ? <Icon name="done" size={18} weight="bold" color="primary-text" /> : null}
-        <Text className="font-semibold">{formatVolume(day.totalMl, unit)}</Text>
         <Icon name="next" size={16} color="muted-foreground" style={{ transform: [{ rotate: open ? '90deg' : '0deg' }] }} />
       </Pressable>
       {open ? (
@@ -93,7 +98,7 @@ function DayRow({ day, now, unit, open, onToggle, onEntry }: {
                 accessibilityRole="button"
                 accessibilityLabel={`${formatVolume(entry.ml, unit)} at ${formatTime(entry.at)}. Edit`}
                 onPress={() => onEntry(entry)}
-                className="min-h-12 flex-row items-center justify-between gap-3 active:opacity-70">
+                className="min-h-12 flex-row flex-wrap items-center justify-between gap-x-3 active:opacity-70">
                 <Text className="text-muted-foreground">{formatTime(entry.at)}</Text>
                 <View className="flex-row items-center gap-4">
                   <Text>{formatVolume(entry.ml, unit)}</Text>

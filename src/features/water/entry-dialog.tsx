@@ -2,7 +2,7 @@ import * as React from 'react';
 import { View } from 'react-native';
 
 import {
-  AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialog, AlertDialogCancel, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,9 +11,11 @@ import { editableVolume, ENTRY_ML, formatVolume, limitsLabel, parseVolume, QUICK
 
 import { clockText, parseClock } from './clock';
 import { DaySwitcher } from './day-switcher';
+import { FormDialogContent } from './form-dialog-content';
 import { formatDay, formatTime, TWELVE_HOUR } from './format';
 import { SAVE_FAILED } from './quick-add';
 import { TimeField } from './time-field';
+import { FIELD_MAX_SCALE } from './use-large-text';
 import { timeOn, type WaterEntry } from './water-model';
 
 /** What the dialog is for: changing an entry, or adding one to a day. */
@@ -31,10 +33,10 @@ type Props = {
 export function EntryDialog({ target, onClose, ...rest }: Props) {
   return (
     <AlertDialog open={!!target} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <AlertDialogContent className="w-[340px] max-w-full">
+      <FormDialogContent>
         {/* Mounted only while open, so the fields start fresh every time. */}
         {target ? <EntryForm target={target} onClose={onClose} {...rest} /> : null}
-      </AlertDialogContent>
+      </FormDialogContent>
     </AlertDialog>
   );
 }
@@ -105,6 +107,7 @@ function EntryForm({ target, now, unit, onClose, onSave, onDelete }: Omit<Props,
           <View className="flex-row items-center">
             <Input
               testID="water-entry-amount"
+              maxFontSizeMultiplier={FIELD_MAX_SCALE}
               className="h-11 flex-1 pr-14 font-semibold text-lg"
               value={amount}
               onChangeText={(text) => { setAmount(text); setError(null); }}
@@ -114,7 +117,7 @@ function EntryForm({ target, now, unit, onClose, onSave, onDelete }: Omit<Props,
               selectTextOnFocus
               accessibilityLabel={`Amount in ${volumeLabel(unit)}`}
             />
-            <Text className="text-muted-foreground absolute right-3 font-medium">{volumeLabel(unit)}</Text>
+            <Text maxFontSizeMultiplier={FIELD_MAX_SCALE} className="text-muted-foreground absolute right-3 font-medium">{volumeLabel(unit)}</Text>
           </View>
         </View>
         <TimeField testID="water-entry-time" label="Time" value={clock} onChange={(next) => { setClock(next); setError(null); }} />

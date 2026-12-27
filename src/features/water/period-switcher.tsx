@@ -14,7 +14,7 @@ export function PeriodSwitcher({ period, older, newer, onMove }: { period: Perio
       <Button testID="water-older" variant="ghost" size="icon" disabled={!older} onPress={() => onMove(-1)} accessibilityLabel={`Previous ${period.kind}`}>
         <Icon name="back" size={18} color={older ? 'foreground' : 'muted-foreground'} />
       </Button>
-      <Text testID="water-period" accessibilityLiveRegion="polite" className="font-medium text-sm">{periodLabel(period)}</Text>
+      <Text testID="water-period" accessibilityLiveRegion="polite" className="shrink text-center font-medium text-sm">{periodLabel(period)}</Text>
       <Button testID="water-newer" variant="ghost" size="icon" disabled={!newer} onPress={() => onMove(1)} accessibilityLabel={`Next ${period.kind}`}>
         <Icon name="next" size={18} color={newer ? 'foreground' : 'muted-foreground'} />
       </Button>

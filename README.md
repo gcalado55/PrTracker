@@ -105,6 +105,7 @@ For a local visual preview without a backend, set `EXPO_PUBLIC_LOCAL_PREVIEW=1` 
 - [UI resources](docs/ui-resources.md): fonts, icons, components, glass, licenses, test status
 - [Design tokens](docs/design-tokens.md): colors, type scale, icon list
 - [Database](docs/database.md): tables, security rules, running and testing Supabase locally
+- [Water](docs/water.md): drinks, goal, trend and reminders, and the release order
 - [Sign-in and accounts](docs/auth.md): guest sign-in, account deletion, running the app against local Supabase
 - [Body weight](docs/body-weight.md): the Progress screen, units, how the averages are calculated
 - [Offline sync](docs/sync.md): the on-device database, PowerSync, who sees what, running sync locally, connecting the hosted project

@@ -42,7 +42,7 @@ const WEB_TOP_CLIP = 8;
 export const TITLE_MAX_SCALE = 1.6;
 const COMPACT_TITLE_MAX_SCALE = 1.4;
 /** From this text size up, a header action moves below the title instead of squeezing it. */
-const STACK_HEADER_SCALE = 1.35;
+export const STACK_HEADER_SCALE = 1.35;
 
 type ScreenProps = {
   /** Navigator route name used to pause the backdrop when covered. */

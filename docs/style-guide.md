@@ -120,7 +120,7 @@ Switzer is the only font. Use the classes below; don't add other sizes.
 | Small all-caps label (exercise counter) | `text-xs font-semibold uppercase text-primary-text` |
 
 - **Numbers** are the hero. Switzer's digits are tabular, so a changing weight doesn't jump sideways.
-- **Number formats:** always format weights with `src/lib/units.ts` (`formatWeight`, `formatWeightValue`). Never format by hand, because units and decimals depend on the user's settings.
+- **Number formats:** always format weights with `src/lib/units.ts` (`formatWeight`, `formatWeightValue`) and water with `src/lib/volume.ts` (`formatVolume`). Never format by hand, because units and decimals depend on the user's settings.
 - **Case:** use sentence case everywhere ("Start workout", not "Start Workout").
 
 ## Shape and spacing
@@ -151,6 +151,11 @@ Use `<Icon>` from `@/components/icon`. Don't import Phosphor directly.
 - The latest value is large. Supporting averages use small translucent tiles.
 - Log and Trend keep their own scroll positions and share the compact title behavior.
 - A familiar inline save uses a check icon with an accessible label. Named destinations retain text and a useful icon.
+
+**Water** (`src/app/(tabs)/water.tsx`, `src/features/water/`)
+- The day's total and what's left come first. Individual drinks are on their own screen.
+- With large text, rows become columns (`useLargeText()`), and forms scroll (`FormDialogContent`).
+- Show a reached goal with a check as well as color.
 
 **Today** (`src/features/today/`)
 - Present the selected workout first in an open section. Keep the day selector compact and use a small lime accent for selection.
@@ -185,7 +190,7 @@ Use `<Icon>` from `@/components/icon`. Don't import Phosphor directly.
 
 ## Background: topographic lines
 - **Built in:** `<Screen>` draws it (`src/components/topo/topo-backdrop.tsx`), so every screen gets it without extra work.
-- **Tabs** (Today, Plans, Exercises, Progress, Profile) show the lines from top to bottom, so the background stays the same when switching tabs.
+- **Tabs** (Today, Plans, Exercises, Water, Progress, Profile) show the lines from top to bottom, so the background stays the same when switching tabs.
 - **Dense pushed screens** (logging sets, Weigh-ins) pass `backdrop="faded"`, so the lines fade out from the top third down and numbers sit on a plain background. `backdrop="none"` turns it off; only use that for a real reason.
 - **One background for the whole app:** screens share the wave phase, so switching tabs preserves the motion.
 - **Motion:** staggered waves bend the contours and change their spacing over a 60-second loop. Motion pauses with Reduce Motion or Battery Saver on, while unfocused, or when the backdrop is covered.

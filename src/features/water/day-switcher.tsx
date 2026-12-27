@@ -15,7 +15,7 @@ export function DaySwitcher({ day, now, onDay, testID = 'water-day' }: { day: Da
       <Button testID={`${testID}-previous`} variant="ghost" size="icon" accessibilityLabel="Previous day" onPress={() => onDay(addDays(day, -1))}>
         <Icon name="back" size={18} />
       </Button>
-      <Text testID={testID} accessibilityLiveRegion="polite" className="font-semibold">{formatDay(day, now)}</Text>
+      <Text testID={testID} accessibilityLiveRegion="polite" className="shrink text-center font-semibold">{formatDay(day, now)}</Text>
       <Button testID={`${testID}-next`} variant="ghost" size="icon" accessibilityLabel="Next day" disabled={isToday} onPress={() => onDay(addDays(day, 1))}>
         <Icon name="next" size={18} color={isToday ? 'muted-foreground' : 'foreground'} />
       </Button>
