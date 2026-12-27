@@ -98,7 +98,7 @@ function DayRow({ day, now, unit, open, onToggle, onEntry }: {
                 accessibilityRole="button"
                 accessibilityLabel={`${formatVolume(entry.ml, unit)} at ${formatTime(entry.at)}. Edit`}
                 onPress={() => onEntry(entry)}
-                className="min-h-12 flex-row flex-wrap items-center justify-between gap-x-3 active:opacity-70">
+                className="min-h-12 flex-row flex-wrap content-center items-center justify-between gap-x-3 active:opacity-70">
                 <Text className="text-muted-foreground">{formatTime(entry.at)}</Text>
                 <View className="flex-row items-center gap-4">
                   <Text>{formatVolume(entry.ml, unit)}</Text>

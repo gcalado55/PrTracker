@@ -97,6 +97,7 @@ Migration `supabase/migrations/<timestamp>_water_tracking.sql`. Choose the times
 - **After a long absence:** with the suggested schedule of 7 reminders a day, they continue for at least 8 days without opening the app. At the 15-a-day limit, they continue through the third following day.
 - **Permission:** requested only when reminders are turned on. On Android, create the channel first, because the prompt does not appear without one. Recheck permission on returning to the foreground, and link to the phone's settings when blocked.
 - **Timing:** use normal delivery, which may be a few minutes late. Do not request Android's exact alarm permission.
+  - **Correction on 2026-12-26:** Android may hold a normal alarm for 75% of the time left until it is due, at most one hour. The approved choice is kept, and the longer delay is reported to the user.
 - **Activation:** a listener under the signed-in app shell opens Water on Log, then clears the response so it is not handled twice. It covers a closed app through `useLastNotificationResponse`.
 - **Account deletion:** cancel water reminders inside `deleteAccount`, because the app shell may unmount before it can react. On account change, cancel reminders of any other user.
 - **Configuration:** add the `expo-notifications` plugin with `enableRemoteNotifications: false`. No push service or server work is needed.

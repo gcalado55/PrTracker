@@ -212,6 +212,7 @@ PrTracker has no way to record water intake. People who want to drink enough hav
 - Reminders need a notification capability the app does not have yet, so they require a new native build and must be checked on iOS and Android. Reminders are not supported in the web version, which must say so.
 - A phone only knows about drinks recorded on another device after it has synced. Until then its reminders use the entries it has.
 - Phones may deliver a reminder a few minutes late to save battery, or silence it in a focus mode. This is not a failure of AC-37.
+  - **Found on 2026-12-26, during implementation:** on Android 12 and later the delay can be longer than a few minutes, up to an hour while the phone is idle. Exact times need an extra permission. The user has not decided on this yet.
 
 ## Resolved questions
 
