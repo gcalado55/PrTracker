@@ -73,8 +73,9 @@ export function wantedReminders({ settings, userId, goals, entries, unit, now }:
 }
 
 /**
- * What to change on the phone. A changed reminder is cancelled and added again;
- * identical ones stay, and notifications that aren't Water's are left alone.
+ * What to change on the phone. Adding a reminder replaces the one with the same id, so a
+ * changed one isn't cancelled first: closing the app halfway never leaves a time without
+ * its reminder. Identical ones stay, and notifications that aren't Water's are left alone.
  */
 export function planChanges(
   scheduled: readonly { id: string; at: number | null; body: string | null }[],
@@ -87,7 +88,7 @@ export function planChanges(
     if (!isWaterReminder(id)) continue;
     const match = byId.get(id);
     if (match && match.at.getTime() === at && match.body === body) keep.add(id);
-    else cancel.push(id);
+    else if (!match) cancel.push(id);
   }
   return { cancel, add: wanted.filter((reminder) => !keep.has(reminder.id)) };
 }

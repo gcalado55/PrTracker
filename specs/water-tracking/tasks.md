@@ -126,6 +126,17 @@ Run `npx expo lint` and `npx tsc --noEmit` at the end of every batch. Tick a tas
     - **iPhone 17e simulator, iOS 27.2:** arrived 1.7 s late with the app closed. Only the backend was cut off, because the simulator cannot turn off the phone's own networking.
     - **Not run:** iOS with networking off, and any physical phone.
 
+- [x] **T22: Deliver Android reminders at exact times.** AC-36, AC-37, AC-42 to AC-44. Added by the user on 2026-12-27
+  - **Files:** modify `app.json`, `reminders.ts`, `reminders.web.ts`, `reminder-permission.ts`, `reminder-host.tsx`, `reminder-settings.tsx` and `reminder-schedule.ts`.
+  - **Dependencies:** T17.
+  - **Done when:** Water offers Android's exact alarm permission once reminders are on. Waiting reminders become exact when it is allowed, and are all set again after it is taken away and the app is opened. None is missing while they are being changed. A reminder arrives on time with the app closed, airplane mode on and the screen off.
+  - **Result:** passed on 2026-12-27, on the Android 17 emulator.
+    - **Delivery:** the 10:30 reminder arrived at 10:30:18, 18 s late, with the app closed, airplane mode on and the screen off. The day before, without the permission, one was 6 min 39 s late. One measurement each, and the computer was overloaded during this one.
+    - **Permission:** the offer opened Android's page and disappeared once allowed. All 60 waiting reminders became exact. Taking it away closed the app and removed all 60; opening the app set all 60 again as inexact.
+    - **Found and fixed:** changed reminders were cancelled before being set again, so closing the app halfway could lose some. They are now replaced in place, and 60 stayed waiting throughout.
+    - **iPhone 17e simulator, iOS 27.2:** all 60 texts changed in place without duplicates, and the offer is not shown.
+    - **Not run:** any physical phone.
+
 ## F. Final checks
 
 - [ ] **T19: Check offline use and sync.** AC-23, AC-25, AC-26

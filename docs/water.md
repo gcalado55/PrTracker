@@ -35,7 +35,9 @@ Off until you turn them on in **Water → Log → Reminders**. Only then does th
 - **The settings stay on the phone**, per account, so two phones don't both remind you. Deleting the account or switching accounts removes the old account's reminders.
 - **They need no server and no signal.** The phone holds up to 60 at a time: at least the next three days at 15 a day, longer with fewer. The list is renewed whenever the app is open.
 - **A drink logged on another device** counts only after this phone opens the app and syncs.
-- **Android may deliver them late.** The app uses Android's normal alarms, which may arrive up to an hour late while the phone is idle. Exact times need the "Alarms & reminders" permission, which the app doesn't ask for.
+- **Android needs a second permission for exact times**, "Alarms & reminders" (`SCHEDULE_EXACT_ALARM`). Recent Android versions start with it off, and it can only be allowed on a system page, so **Allow exact times** appears under Reminders once notifications are on. Without it, reminders still come, but up to an hour late while the phone is idle.
+- **Taking that permission away on Android stops the waiting reminders** until the app is opened again, because Android cancels them. The app sets them again at every start.
+- **Don't switch to `USE_EXACT_ALARM`.** It needs no question, but Google Play only accepts it from apps such as alarm clocks and calendars.
 - **iPhone hides waiting reminders while notifications are off**, so ones that are out of date can only be cleared once notifications are on and the app has been opened.
 - The web version has none.
 
@@ -63,7 +65,7 @@ From the text size where screen titles stack (`STACK_HEADER_SCALE`), rows become
 | `src/features/water/reminder-schedule.ts` | Which reminders should be waiting, and what to change. No React, no phone. |
 | `src/features/water/reminder-host.tsx` | Mounted once for the whole app: keeps the schedule right and handles taps. |
 | `src/features/water/reminders.ts` / `reminders.web.ts` | Talks to the phone (`expo-notifications`). Only touches notifications whose id starts with `water:`. |
-| `src/features/water/reminder-settings.tsx` / `reminder-store.ts` / `reminder-permission.ts` | The form, the saved settings, and the permission. |
+| `src/features/water/reminder-settings.tsx` / `reminder-store.ts` / `reminder-permission.ts` | The form, the saved settings, and the two permissions. |
 | `src/lib/volume.ts` | ml ↔ fl oz, formatting, parsing and limits. |
 
 ## Tests

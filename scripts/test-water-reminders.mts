@@ -67,12 +67,18 @@ assert.deepEqual(planChanges(before, wanted()), { cancel: [], add: [] });
 const next = wanted({ settings: { ...on, start: 10 * 60 } });
 const change = planChanges(before, next);
 assert.ok(!change.cancel.includes('rest-timer'));
-const after = [...before.filter((r) => !change.cancel.includes(r.id)), ...asScheduled(change.add)];
-assert.deepEqual(after.filter((r) => r.id !== 'rest-timer').map((r) => r.id).sort(), next.map((r) => r.id).sort());
+const apply = (from: typeof before, { cancel, add }: typeof change) => {
+  const byId = new Map(from.filter((r) => !cancel.includes(r.id)).map((r) => [r.id, r]));
+  for (const r of asScheduled(add)) byId.set(r.id, r);
+  return [...byId.values()].filter((r) => r.id !== 'rest-timer').sort((a, b) => a.id.localeCompare(b.id));
+};
+const sorted = (list: typeof next) => asScheduled(list).sort((a, b) => a.id.localeCompare(b.id));
+assert.deepEqual(apply(before, change), sorted(next));
 assert.equal(planChanges(before, []).cancel.length, before.length - 1);
-// Another account's reminders go too; the same time in a new time zone is replaced.
+// Another account's reminders go too. A changed one is replaced, never cancelled first.
 assert.equal(planChanges(before, wanted({ userId: 'u2' })).cancel.length, before.length - 1);
 const moved = asScheduled(wanted()).map((r) => ({ ...r, at: r.at + 3_600_000 }));
-assert.equal(planChanges(moved, wanted()).cancel.length, moved.length);
+assert.deepEqual(planChanges(moved, wanted()), { cancel: [], add: wanted() });
+assert.deepEqual(apply(moved, planChanges(moved, wanted())), sorted(wanted()));
 
 console.log('water reminders ok');

@@ -43,24 +43,48 @@ export async function askPermission(): Promise<Permission> {
   }));
 }
 
+/** Always true on iPhone and before Android 12. Newer Android starts with no. */
+export async function readExactTimes(): Promise<boolean> {
+  return (await Notifications.getExactAlarmPermissionsAsync()).granted;
+}
+
+/** Opens Android's page for it. Never resolves if it's taken away there, because Android then closes the app. */
+export async function askExactTimes(): Promise<boolean> {
+  return (await Notifications.requestExactAlarmPermissionsAsync()).granted;
+}
+
+/**
+ * Whether the waiting reminders were set with exact times; null when that's not known.
+ * Android keeps a reminder the way it was set, and drops the exact ones when the permission
+ * is taken away, while the list below still names them. That also closes the app, so on
+ * Android they are all set again after each start and each time the permission changes.
+ */
+let setExact: boolean | null = Platform.OS === 'android' ? null : true;
+
 async function apply(wanted: readonly Reminder[]) {
   if (wanted.length) await ensureChannel();
+  const exact = await readExactTimes();
+  const setAgain = exact !== setExact;
   const scheduled = await Notifications.getAllScheduledNotificationsAsync();
   const { cancel, add } = planChanges(
     scheduled.map(({ identifier, content }) => ({
-      id: identifier, at: typeof content.data?.at === 'number' ? content.data.at : null, body: content.body,
+      id: identifier, at: !setAgain && typeof content.data?.at === 'number' ? content.data.at : null, body: content.body,
     })),
     wanted
   );
   for (const id of cancel) await Notifications.cancelScheduledNotificationAsync(id);
   for (const { id, at, body } of add) {
-    if (at.getTime() <= Date.now()) continue;
+    if (at.getTime() <= Date.now()) {
+      await Notifications.cancelScheduledNotificationAsync(id);
+      continue;
+    }
     await Notifications.scheduleNotificationAsync({
       identifier: id,
       content: { title: 'Water', body, data: { at: at.getTime() } },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
     });
   }
+  setExact = exact;
 }
 
 let queue: Promise<unknown> = Promise.resolve();

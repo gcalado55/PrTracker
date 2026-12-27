@@ -10,5 +10,11 @@ export async function readPermission(): Promise<Permission> {
 export async function askPermission(): Promise<Permission> {
   return 'blocked';
 }
+export async function readExactTimes(): Promise<boolean> {
+  return true;
+}
+export async function askExactTimes(): Promise<boolean> {
+  return true;
+}
 export async function applyReminders(_wanted: readonly Reminder[]): Promise<void> {}
 export function useReminderTap(_onTap: () => void) {}

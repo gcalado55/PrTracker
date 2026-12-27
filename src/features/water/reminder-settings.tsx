@@ -13,7 +13,7 @@ import { TodaySection } from '@/features/today/today-section';
 import { clockText, parseClock } from './clock';
 import { FormDialogContent } from './form-dialog-content';
 import { formatTime, TWELVE_HOUR } from './format';
-import { type Permission, requestPermission, usePermission } from './reminder-permission';
+import { type Permission, requestExactTimes, requestPermission, useExactTimes, usePermission } from './reminder-permission';
 import { EVERY_HOURS, MAX_PER_DAY, type ReminderSettings, reminderTimes, scheduleProblem } from './reminder-schedule';
 import { saveReminderSettings, useReminderSettings } from './reminder-store';
 import { REMINDERS_SUPPORTED } from './reminders';
@@ -53,9 +53,10 @@ function ReminderCard({ settings, permission, hasGoal, editing, onEditing, onSav
   onSave: (settings: ReminderSettings) => Promise<void>;
 }) {
   const large = useLargeText();
+  const exact = useExactTimes();
   const [problem, setProblem] = React.useState(false);
-  const allow = () => {
-    requestPermission().then(() => setProblem(false), () => setProblem(true));
+  const ask = (request: () => Promise<unknown>) => {
+    request().then(() => setProblem(false), () => setProblem(true));
   };
 
   return (
@@ -80,12 +81,22 @@ function ReminderCard({ settings, permission, hasGoal, editing, onEditing, onSav
               <Text accessibilityLiveRegion="polite" className="text-destructive text-sm">
                 Reminders can’t be shown, because notifications are off for PrTracker on this phone.
               </Text>
-              <Button testID="reminders-allow" variant="outline" size="sm" onPress={permission === 'ask' ? allow : () => { void Linking.openSettings(); }}>
+              <Button testID="reminders-allow" variant="outline" size="sm" onPress={permission === 'ask' ? () => ask(requestPermission) : () => { void Linking.openSettings(); }}>
                 <Text>{permission === 'ask' ? 'Allow notifications' : 'Open phone settings'}</Text>
               </Button>
-              {problem ? <Text className="text-destructive text-sm">Something went wrong. Please try again.</Text> : null}
             </View>
           )}
+          {permission === 'granted' && exact === false ? (
+            <View testID="reminders-inexact" className="items-start gap-3">
+              <Text className="text-muted-foreground text-sm">
+                Android may deliver them up to an hour late. Allow exact times to get them on time.
+              </Text>
+              <Button testID="reminders-exact" variant="outline" size="sm" onPress={() => ask(requestExactTimes)}>
+                <Text>Allow exact times</Text>
+              </Button>
+            </View>
+          ) : null}
+          {problem ? <Text accessibilityLiveRegion="polite" className="text-destructive text-sm">Something went wrong. Please try again.</Text> : null}
         </View>
       ) : (
         <View className="items-start gap-3">

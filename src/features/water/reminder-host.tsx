@@ -3,7 +3,7 @@ import * as React from 'react';
 
 import { useSession } from '@/features/auth/auth-provider';
 
-import { usePermission } from './reminder-permission';
+import { useExactTimes, usePermission } from './reminder-permission';
 import { type Reminder, wantedReminders } from './reminder-schedule';
 import { useReminderSettings } from './reminder-store';
 import { applyReminders, REMINDERS_SUPPORTED, useReminderTap } from './reminders';
@@ -29,6 +29,7 @@ function Scheduler() {
   const userId = useSession().user.id;
   const settings = useReminderSettings(userId);
   const permission = usePermission();
+  const exact = useExactTimes();
   const now = useNow();
   const { unit } = useVolumeUnit();
   const today = startOfDay(now);
@@ -38,7 +39,7 @@ function Scheduler() {
   const applied = React.useRef<string | null>(null);
 
   React.useEffect(() => {
-    if (!settings || !permission) return;
+    if (!settings || !permission || exact === null) return;
     let wanted: Reminder[] = [];
     if (settings.enabled && permission === 'granted') {
       // Until the drinks and the goal are read, keep what's already scheduled.
@@ -47,7 +48,8 @@ function Scheduler() {
     }
     // The permission counts too: while notifications are off, iOS hides the reminders it still
     // holds, so they can only be cleared once they're allowed again.
-    const signature = `${permission}${JSON.stringify(wanted)}`;
+    // Exact times too: a waiting reminder keeps the kind it was set with.
+    const signature = `${permission}${exact}${JSON.stringify(wanted)}`;
     if (signature === applied.current) return;
     applied.current = signature;
     applyReminders(wanted).catch((error) => {
@@ -55,7 +57,7 @@ function Scheduler() {
       if (applied.current === signature) applied.current = null;
       console.warn('[water] Could not update reminders', error);
     });
-  }, [settings, permission, entriesReady, goalsReady, goals, entries, unit, now, userId]);
+  }, [settings, permission, exact, entriesReady, goalsReady, goals, entries, unit, now, userId]);
 
   useReminderTap(openWater);
   return null;
