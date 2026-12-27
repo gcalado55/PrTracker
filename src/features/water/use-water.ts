@@ -1,3 +1,4 @@
+import type { CompilableQuery } from '@powersync/common';
 import { toCompilableQuery } from '@powersync/drizzle-driver';
 import { useQuery } from '@powersync/react';
 import { and, asc, eq, gte, lt } from 'drizzle-orm';
@@ -15,13 +16,21 @@ import { addDays, dayKey, type GoalChange, type WaterEntry } from './water-model
 /** A local read. `ready` is false until these exact rows are here, so nothing shows 0 by mistake. */
 export type Read = { ready: boolean; error: boolean; retry: () => void };
 
-type QueryState = { isLoading: boolean; error?: Error; fetchReason?: string; refresh?: (signal?: AbortSignal) => Promise<void> };
-function readOf({ isLoading, error, fetchReason, refresh }: QueryState): Read {
+/** PowerSync's own default for how often a live read may run again. */
+const THROTTLE_MS = 30;
+
+/** A live read of this phone's rows that can be tried again after it failed. */
+function useRead<T>(query: CompilableQuery<T>): Read & { data: T[] } {
+  const [attempt, setAttempt] = React.useState(0);
+  // Live reads have no `refresh`, and after an error they wait for the next change to the
+  // table. A changed option makes them run again at once.
+  const { data, isLoading, error, fetchReason } = useQuery(query, [], { throttleMs: THROTTLE_MS + attempt });
   return {
+    data,
     // 'settings-changed': the rows still belong to the previous day or period.
     ready: !isLoading && !error && fetchReason !== 'settings-changed',
     error: !!error,
-    retry: () => { void refresh?.(); },
+    retry: () => setAttempt((count) => count + 1),
   };
 }
 
@@ -49,7 +58,7 @@ export function useWaterEntries(start: Date, end: Date): Read & { entries: Water
   const to = end.getTime();
   // Phone and server timestamps have different text forms and compare wrongly at exactly
   // midnight, so read a day more on both sides and filter on the parsed times.
-  const query = useQuery(toCompilableQuery(
+  const { data, ready, error, retry } = useRead(toCompilableQuery(
     db
       .select({ id: waterEntries.id, drunk_at: waterEntries.drunk_at, amount_ml: waterEntries.amount_ml })
       .from(waterEntries)
@@ -59,37 +68,35 @@ export function useWaterEntries(start: Date, end: Date): Read & { entries: Water
         lt(waterEntries.drunk_at, toTimestamp(addDays(end, 1)))
       ))
   ));
-  const { data } = query;
   const entries = React.useMemo(
     () => data
       .map((row) => ({ id: row.id, at: parseTimestamp(row.drunk_at), ml: row.amount_ml }))
       .filter(({ at }) => at.getTime() >= from && at.getTime() < to),
     [data, from, to]
   );
-  return { ...readOf(query), entries };
+  return { ready, error, retry, entries };
 }
 
 /** Every goal change the user made. */
 export function useWaterGoals(): Read & { goals: GoalChange[] } {
   const userId = useSession().user.id;
-  const query = useQuery(toCompilableQuery(
+  const { data, ready, error, retry } = useRead(toCompilableQuery(
     db
       .select({ id: waterGoals.id, effective_on: waterGoals.effective_on, goal_ml: waterGoals.goal_ml, set_at: waterGoals.set_at })
       .from(waterGoals)
       .where(eq(waterGoals.user_id, userId))
   ));
-  const { data } = query;
   const goals = React.useMemo(
     () => data.map((row) => ({ id: row.id, effectiveOn: row.effective_on, ml: row.goal_ml, setAt: parseTimestamp(row.set_at) })),
     [data]
   );
-  return { ...readOf(query), goals };
+  return { ready, error, retry, goals };
 }
 
 /** When the user logged their first drink, or null. */
 export function useFirstEntry(): Read & { first: Date | null } {
   const userId = useSession().user.id;
-  const query = useQuery(toCompilableQuery(
+  const { data, ready, error, retry } = useRead(toCompilableQuery(
     db
       .select({ drunk_at: waterEntries.drunk_at })
       .from(waterEntries)
@@ -97,9 +104,9 @@ export function useFirstEntry(): Read & { first: Date | null } {
       .orderBy(asc(waterEntries.drunk_at))
       .limit(1)
   ));
-  const at = query.data[0]?.drunk_at;
+  const at = data[0]?.drunk_at;
   const first = React.useMemo(() => (at ? parseTimestamp(at) : null), [at]);
-  return { ...readOf(query), first };
+  return { ready, error, retry, first };
 }
 
 /** Changes, saved on the phone at once and synced later. They throw when the phone can't save. */
