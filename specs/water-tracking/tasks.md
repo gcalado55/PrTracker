@@ -151,6 +151,16 @@ Run `npx expo lint` and `npx tsc --noEmit` at the end of every batch. Tick a tas
     - **Independent recheck at `79808ca`:** 45 of 46 criteria pass, and AC-1 waits for Training. It found that the indicators' row blocked touches beside it (R1). Fixed and checked on Android and web, along with the selected unit in Profile on web.
     - **Not run:** physical phones; the R1 fix on iPhone.
 
+- [x] **T24: Let the water move with the phone.** AC-47, requested on 2026-12-27
+  - **Files:** create `water-tilt.ts`. Modify `water-visual.tsx`, `progress-paged-screen.tsx` (`usePageActive`) and `scripts/test-water.mts`.
+  - **Dependencies:** T23.
+  - **Done when:** AC-47 is seen on Android, and the amount in the tilted glass is tested from empty to full.
+  - **Result:** passed on the Android 17 emulator with simulated gravity.
+    - **Tilt:** the surface stays level at 25° both ways at 20%, 50% and 100%, and lies level with the phone flat. A recording shows it swing over and settle.
+    - **Sensor:** on only on Log with water in the glass. Off on Trend, Drinks and Today, in the background, with Reduce Motion and with Battery Saver.
+    - **Web:** 0, 25, 50, 75 and 100% show at their marks, without motion. A full glass now stops 10 px under the rim.
+    - **Not run:** iPhone (the simulator has no motion sensor) and physical phones, so the strength of the slosh is not judged by hand.
+
 ## F. Final checks
 
 - [ ] **T19: Check offline use and sync.** AC-23, AC-25, AC-26

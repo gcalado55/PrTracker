@@ -11,6 +11,7 @@
 **Log** is about one day. ‹ › move by a day, never past today.
 
 - **The glass** fills up to the goal and stays full above it. Beside it: the total, the percentage and what's left.
+  - **It tilts with the phone:** the surface stays level in the world, up to 30°, with a light slosh. It never changes how much water the glass holds. Still on the web, and with Reduce Motion or Battery Saver on.
 - **Drinks** opens every single drink on its own screen.
 - **Adding:** two quick amounts (250 and 500 ml, or 8 and 16 fl oz) and any other amount from 10 to 3,000 ml. On an earlier day, adding asks for the time.
 - **This week:** Monday to Sunday, with a check for each day that reached its goal. Always the current week. Hidden until a day has a goal.
@@ -62,6 +63,7 @@ From the text size where screen titles stack (`STACK_HEADER_SCALE`), rows become
 | `src/app/drinks.tsx` | The Drinks screen. |
 | `src/features/water/water-card.tsx` | The card on Today. |
 | `src/features/water/water-log.tsx` | Log. Uses `water-visual.tsx` (the glass), `quick-add.tsx`, `day-switcher.tsx`, `goal-week.tsx` and `water-goal-dialog.tsx`. |
+| `src/features/water/water-visual.tsx` / `water-tilt.ts` | The glass and its motion sensor, and the math of the tilted surface. The sensor (`useAnimatedSensor`, gravity) runs only while the glass can be seen and has water in it. |
 | `src/features/water/water-trend.tsx` / `water-chart.tsx` | Trend, and its bar graph (`react-native-svg`). |
 | `src/features/water/drink-list.tsx` / `entry-dialog.tsx` | The days with their drinks, and the form to change one. |
 | `src/features/water/water-model.ts` | Days, periods, goal history, totals and averages. No React, no database. |

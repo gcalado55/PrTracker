@@ -64,7 +64,7 @@ Migration `supabase/migrations/<timestamp>_water_tracking.sql`. Choose the times
 
 | Component | Behavior |
 | --- | --- |
-| `water-visual.tsx` | A glass that fills from the bottom, using theme lime tokens because the style guide allows no other accent color. Animate the height of a clipped view, not an SVG clip path, which does not redraw on Android. Announced as one element with total, goal and progress. |
+| `water-visual.tsx` | A glass that fills from the bottom, using theme lime tokens because the style guide allows no other accent color. Move and turn a still drawing inside a clipped view, not an SVG clip path, which does not redraw on Android. The surface follows gravity (`water-tilt.ts`, Reanimated's `useAnimatedSensor`; AC-47). Announced as one element with total, goal and progress. |
 | `quick-add.tsx` | Two quick amounts and a custom amount with inline errors. Buttons are never disabled by animation. |
 | `day-switcher.tsx` | Previous and next day, with the shown date. |
 | `src/app/drinks.tsx`, `drink-list.tsx`, `entry-dialog.tsx` | The Drinks screen, opened from Log like Weigh-ins from Progress: one month at a time, a row per day, and the opened day's entries. Entry rows open a dialog to change amount, day and time, or to delete with confirmation. Adding on an earlier day uses the same dialog. |

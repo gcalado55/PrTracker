@@ -16,6 +16,10 @@ import { TopoBackdrop } from '@/components/topo/topo-backdrop';
 import { useBackdropVisibility } from '@/components/topo/use-backdrop-visibility';
 import { Text } from '@/components/ui/text';
 
+const PageActive = React.createContext(true);
+/** Whether the page this is on is the one showing. */
+export function usePageActive() { return React.useContext(PageActive); }
+
 type ScreenProps = { title: string; subtitle?: string; action?: React.ReactNode; backdrop?: 'lines' | 'faded' | 'none'; onBack?: () => void };
 type PagedScreenProps = Pick<ScreenProps, 'title' | 'subtitle' | 'action' | 'backdrop'> & {
   backdropRoute?: string;
@@ -106,7 +110,7 @@ export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backd
                 <ElasticScrollPage key={`${resetKey}:${p.key}`} width={width} active={i === index} elastic={elastic}
                   header={header} headerOffset={headerOffset} topPadding={insets.top + 12 - (Platform.OS === 'web' ? 8 : 0)}
                   bottomPadding={tabBarTop + PAGE_LINES_SPACE + 16}>
-                  {p.content}
+                  <PageActive.Provider value={i === index}>{p.content}</PageActive.Provider>
                 </ElasticScrollPage>
               ))}
             </Animated.View>

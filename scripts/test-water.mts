@@ -7,6 +7,7 @@ import {
   addDays, barsIn, dayKey, drinkDays, editedTime, entriesOn, fillOf, goalOn, goalPercent, goalReached, hasNewer, hasOlder, parseDayKey, periodOf, shiftPeriod, startOfDay,
   sumMl, summarizePeriod, timeOn, totalsByDay,
 } from '../src/features/water/water-model.ts';
+import { limitSwing, MAX_TILT, middleHeight, surfaceTilt } from '../src/features/water/water-tilt.ts';
 import type { GoalChange, WaterEntry } from '../src/features/water/water-model.ts';
 import {
   editableVolume, ENTRY_ML, formatVolume, formatVolumeLeft, GOAL_ML, limitsLabel, parseEditedVolume, parseVolume, QUICK_AMOUNTS, resolveVolumeUnit, SUGGESTED_GOAL, toMl,
@@ -15,6 +16,42 @@ import {
 let next = 0;
 const entry = (at: Date, ml: number): WaterEntry => ({ id: `e${next++}`, at, ml });
 const goal = (effectiveOn: string, ml: number | null, setAt = new Date(2026, 0, 1)): GoalChange => ({ id: `g${next++}`, effectiveOn, ml, setAt });
+
+// The tilted glass (AC-47).
+{
+  const near = (a: number, b: number, by: number, what: string) => assert.ok(Math.abs(a - b) <= by, `${what}: ${a} is not ${b}`);
+  const g = 9.81, deg = Math.PI / 180;
+  // Gravity along the screen with the phone turned clockwise and leaning back.
+  const held = (turn: number, lean = 0) => surfaceTilt(g * Math.cos(lean * deg) * Math.sin(turn * deg), -g * Math.cos(lean * deg) * Math.cos(turn * deg));
+  assert.equal(held(0), 0);
+  // The surface turns the other way than the phone, by as much.
+  near(held(20), -20 * deg, 1e-9, 'clockwise');
+  near(held(-20), 20 * deg, 1e-9, 'counterclockwise');
+  near(held(20, 50), -20 * deg, 1e-9, 'leaning back while reading');
+  near(held(80), -MAX_TILT, 1e-9, 'limit');
+  // Flat on a table: level, whatever the noise says.
+  assert.equal(surfaceTilt(0, 0), 0);
+  assert.equal(surfaceTilt(0.3, 0.2), 0);
+  // No jumps on the way round, upside down included.
+  for (let turn = -180; turn < 180; turn++) near(held(turn), held(turn + 1), 1.01 * deg, `turning past ${turn}`);
+  for (let lean = 0; lean < 90; lean++) near(held(25, lean), held(25, lean + 1), 2 * deg, `leaning past ${lean}`);
+  assert.equal(limitSwing(0.1), 0.1);
+  assert.ok(limitSwing(2) < 45 * deg && limitSwing(-2) === -limitSwing(2));
+
+  // The tilted glass holds as much as the level one, from empty to full.
+  const width = 120, height = 168, steps = 4000;
+  for (const level of [0, 2, 20, 42, 84, 126, 158, 168]) {
+    for (const angle of [0, 5, 15, 30, 40, -30]) {
+      const middle = middleHeight(level, angle * deg, width, height);
+      let area = 0;
+      for (let i = 0; i < steps; i++) {
+        const x = ((i + 0.5) / steps - 0.5) * width;
+        area += Math.min(height, Math.max(0, middle - x * Math.tan(angle * deg))) * (width / steps);
+      }
+      near(area / width, level, 0.05, `level ${level} at ${angle}°`);
+    }
+  }
+}
 
 // Units and limits (AC-8, AC-15, AC-24).
 assert.equal(resolveVolumeUnit(null, 'kg'), 'ml');
