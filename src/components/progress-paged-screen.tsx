@@ -114,8 +114,10 @@ export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backd
         </GestureDetector>
         {/* Content scrolling down fades out before it reaches the page lines and the tab bar. */}
         <BottomFade bottom={tabBarTop} height={PAGE_LINES_SPACE + 24} />
+        {/* `box-none`: only the lines take touches; beside them, the page underneath does. */}
         <View
           testID="page-lines"
+          pointerEvents="box-none"
           accessibilityRole="tablist"
           className="absolute right-0 left-0 flex-row justify-center"
           style={{ bottom: tabBarTop }}>

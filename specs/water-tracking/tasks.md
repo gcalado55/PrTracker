@@ -148,7 +148,8 @@ Run `npx expo lint` and `npx tsc --noEmit` at the end of every batch. Tick a tas
     - **AC-31:** the page indicators measure 40 and 44 by 40 px on web. All six tab labels fit at Android's largest text.
     - **Web:** eight 8 fl oz drinks show 100%. An unchanged goal stays 2,000 ml. The current month says "average starts tomorrow". Two instant custom adds save one drink. Editing an amount keeps the seconds. The Today card announces its total.
     - **Tests only:** the repeated hour of a clock change. **Code only:** the spoken total on phones, and the unit's loading and error states.
-    - **Not run:** iPhone and physical phones.
+    - **Independent recheck at `79808ca`:** 45 of 46 criteria pass, and AC-1 waits for Training. It found that the indicators' row blocked touches beside it (R1). Fixed and checked on Android and web, along with the selected unit in Profile on web.
+    - **Not run:** physical phones; the R1 fix on iPhone.
 
 ## F. Final checks
 

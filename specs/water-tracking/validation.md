@@ -1,126 +1,131 @@
 # Water tracking — independent validation
 
-Verdict: **FAIL — 41 of 46 criteria pass, 5 fail.** Four failures are observed defects (AC-31, AC-41, AC-43, AC-45) and one is blocked (AC-1). AC-41, AC-43 and AC-45 fail on Android only as far as tested.
+Verdict: **45 of 46 criteria pass. AC-1 fails because it is blocked: Training is not merged.** No criterion fails because of a defect. One new defect of low to medium severity (R1) remains.
 
-Validated on 2026-12-27 on branch `feat/water-tracking` at `8fef62b`, against base `1509634`. The backend was the local one. No physical phone was used. Where an entry relies on the implementer's notes in `tasks.md` instead of an independent check, it says so.
+Validated on 2026-12-27 on branch `feat/water-tracking` at `79808ca`, against base `1509634`. The backend was the local one. No physical phone was used.
+
+History: the first validation, at `8fef62b` on the same day, passed 41 of 46. AC-31, AC-41, AC-43 and AC-45 failed as defects and AC-1 was blocked. `79808ca` fixes those defects.
+
+"Carried forward" marks evidence from `8fef62b` that was not collected again, because the fix does not change that behaviour.
 
 Where the evidence comes from:
 
 - **Web:** the browser preview at 360 × 780, light and dark.
-- **Android:** an Android 17 emulator at 360 × 780 dp with the current debug build.
-- **iOS:** an iPhone 17e simulator (iOS 27.2) with the current debug build. This was a short pass, limited to what is stated below.
-- **Model:** the project's test scripts and a separate throwaway script.
+- **Android:** an Android 17 emulator at 360 × 780 dp with the current debug build, including the new native module.
+- **iOS:** an iPhone 17e simulator (iOS 27.2) with the existing debug build and the current JavaScript.
+- **Model:** the project's test scripts.
 
 ## Checks
 
 All commands ran from the worktree.
 
-- `node scripts/test-water.mts` — PASS, exit 0. Also exit 0 with `TZ=America/New_York`, `TZ=Pacific/Auckland` and `TZ=Europe/Lisbon`.
-- `node scripts/test-water-reminders.mts` — PASS, exit 0, in the same four zones.
+- `node scripts/test-water.mts` and `node scripts/test-water-reminders.mts` — PASS, exit 0, in the default zone and with `TZ=America/New_York`, `TZ=Pacific/Auckland` and `TZ=Europe/Lisbon`.
 - `node scripts/test-today.mts` — PASS, exit 0.
 - `node scripts/test-weigh-in-months.mts` — PASS, exit 0.
 - `npx tsc --noEmit` — PASS, exit 0.
 - `npx expo lint` — PASS, exit 0.
 - `git diff --check 1509634..HEAD` — PASS, exit 0.
 - `supabase test db` — PASS, exit 0: 5 files, 150 tests.
-- `./scripts/test-sync-streams.py` — PASS, exit 0, while a trainer and client are linked and after unlinking.
-- `npx expo-doctor` — **FAIL, exit 1.** One check failed: 14 packages are behind the versions Expo expects. One is new in this branch (`expo-notifications` 58.1.11, expected `~58.1.12`). The implementer says the other 13 were already behind on the base and that the registry did not have 58.1.12; neither was checked here.
-- No native rebuild was made. The existing Android and iOS debug builds were installed and ran.
+- `./scripts/test-sync-streams.py` — PASS, exit 0.
+- `npx expo-doctor` — **FAIL, exit 1.** One check failed: 14 packages are behind the versions Expo expects, the same number as before. One is new in this branch (`expo-notifications` 58.1.11, expected `~58.1.12`). The implementer says the other 13 were already behind on the base; that was not checked here.
+- No native rebuild was made.
 
 ## Acceptance criteria
 
 ### Navigation and Today
 
 - **AC-1 — FAIL (blocked):** Training is not merged, so the required bar cannot be shown. The bar reads Today, Plans, Exercises, Water, Progress, Profile. Water has a visible label, an outlined icon when idle and a filled one when selected.
-- **AC-2 — PASS:** Water opened on Log for today, including after leaving from Trend. Swiping and the page indicators both changed page. Android's screen reader said "selected. Log. Tab", and iOS exposes the names and the selected state. On web the selected state is not exposed (see Other findings).
-- **AC-3 — PASS:** Web and iOS show one water card with the total and, with a goal, the goal and progress. It has no graph, list, custom amount or goal form.
-- **AC-4 — PASS:** On web, one quick-add created one 250 ml entry, updated the total and stayed on Today. The rest of the card opened Water on Log on web and iOS.
-- **AC-5 — PASS:** Selecting Tuesday 22 December on web left the card on today's total.
-- **AC-6 — PASS:** The card worked on an empty Today and with the workout read forced to fail (1,450 → 1,700 ml). With the water read forced to fail, workout content stayed visible and the card offered "Try again", which restored it.
+- **AC-2 — PASS:** Water opened on Log for today on all three platforms. The page indicators changed page on web and iOS, and expose their name and selected state on web, Android and iOS. Swiping is carried forward.
+- **AC-3 — PASS:** Web and iOS show one water card with the total and, with a goal, the goal and progress. It has no graph, list, custom amount or goal form. *(Carried forward from `8fef62b`.)*
+- **AC-4 — PASS:** On web, one quick-add created one 250 ml entry, updated the total and stayed on Today. The rest of the card opened Water on Log on iOS.
+- **AC-5 — PASS:** Selecting Tuesday 22 December on web left the card on today's total. *(Carried forward from `8fef62b`.)*
+- **AC-6 — PASS:** With the drinks read, and separately the unit read, forced to fail, workout content stayed visible and "Try again" restored the card. Use without plans or workouts was seen on all three platforms. The failed workout read is carried forward.
 
 ### Recording and changing drinks
 
-- **AC-7 — PASS:** Three fast activations created three entries and added exactly 750 ml.
-- **AC-8 — PASS:** `12,5`, `330.5`, `10` and `3000` were saved. Empty, `abc`, `9`, `9.99` and `3000.1` showed a message beside the field and saved nothing.
-- **AC-9 — PASS:** Log lists no entries. Drinks opened with the shown day open, days and entries newest first, with totals and a check mark for reached days. Going back returned to the same day on Log.
-- **AC-10 — PASS:** Editing amount and time updated the list and totals, and moving the day moved the entry. A future time was refused with "That time hasn't happened yet."
-- **AC-11 — PASS:** The confirmation names amount and time ("500 ml · Today, 13:52" on iOS). Cancel changed nothing. Confirm removed the entry and updated the totals.
-- **AC-12 — PASS:** Stepping back and forward works, and next is disabled on today. Adding on an earlier day requires a time (empty and `25` were refused) and is recorded on that day. The day is always named.
-- **AC-46 — PASS:** The week runs Monday to Sunday with cross, check and hourglass symbols and a spoken status for each day ("Sunday: goal not reached yet"). Its counts matched Trend at "1 of 3" and "2 of 4" goal days.
+- **AC-7 — PASS:** Eight fast quick-adds created eight entries with exactly their total. Three instant activations of the custom add created one, as intended for one typed amount.
+- **AC-8 — PASS:** `12,5`, `330.5`, `10` and `3000` were saved. Empty, `abc`, `9`, `9.99` and `3000.1` showed a message beside the field and saved nothing. *(Carried forward from `8fef62b`.)*
+- **AC-9 — PASS:** Log lists no entries. Drinks opened with the shown day open, days and entries newest first, with totals and a check mark for reached days. Going back returned to the same day on Log. *(Carried forward from `8fef62b`.)*
+- **AC-10 — PASS:** Changing only the amount on web updated the total and kept the exact saved time. Changing the time or day, and refusing a future time, are carried forward; model tests cover the new `editedTime`, including the repeated hour.
+- **AC-11 — PASS:** The confirmation names amount and time ("500 ml · Today, 13:52" on iOS). Cancel changed nothing. Confirm removed the entry and updated the totals. *(Carried forward from `8fef62b`.)*
+- **AC-12 — PASS:** Stepping back and forward works, and next is disabled on today. Adding on an earlier day requires a time (empty and `25` were refused) and is recorded on that day. The day is always named. *(Carried forward from `8fef62b`.)*
+- **AC-46 — PASS:** The week runs Monday to Sunday with cross, check and hourglass symbols and a spoken status for each day ("Sunday: goal not reached yet"). Its counts matched Trend at "1 of 3" and "2 of 4" goal days. *(Carried forward from `8fef62b`.)*
 
 ### Goal
 
-- **AC-13 — PASS:** Model fills are 0, 0.25, 1 and 1. On web the water was 42 of 168 px at 500 ml and 168 px at 2,000 and 2,600 ml, with the number reading 2,600.
-- **AC-14 — PASS:** Without a goal, Log shows the total and an invitation, with no percentage or result.
-- **AC-15 — PASS:** The form starts at 2,000 ml (64 in fl oz) and saves nothing until confirmed. 500 and 10,000 were accepted. 499, 10,001, empty and `abc` were refused with an explanation.
-- **AC-16 — PASS:** After changing 2,000 to 3,000 ml, a past day with 2,500 ml stayed reached and today with 2,500 ml was not. Removing the goal left earlier results unchanged. Checked in the model and on web.
+- **AC-13 — PASS:** Model fills are 0, 0.25, 1 and 1. On web the water was 42 of 168 px at 500 ml and 168 px at 2,000 and 2,600 ml, with the number reading 2,600. *(Carried forward from `8fef62b`.)*
+- **AC-14 — PASS:** Without a goal, Log shows the total and an invitation, with no percentage or result. *(Carried forward from `8fef62b`.)*
+- **AC-15 — PASS:** The form starts at 2,000 ml and saves nothing until confirmed. Opening it in fl oz and saving unchanged kept exactly 2,000 ml. The limits are carried forward; the parsing they use did not change.
+- **AC-16 — PASS:** After changing 2,000 to 3,000 ml, a past day with 2,500 ml stayed reached and today with 2,500 ml was not. Removing the goal left earlier results unchanged. Checked in the model and on web. *(Carried forward from `8fef62b`.)*
 
 ### Trend
 
-- **AC-17 — PASS:** Trend opened on the current week. Week showed 7 positions, month 30 or 31, year 12, with future positions empty.
-- **AC-18 — PASS:** With 321 entries over 400 days, the year bars equalled separately calculated averages of logged days without today.
-- **AC-19 — PASS:** With four goal changes, the line stepped at each change and was absent in the months without a goal.
-- **AC-20 — PASS:** Older and newer moved by exactly one week, month or year. Newer was disabled on the current period and older in the first one.
-- **AC-21 — PASS:** Dragging named the bar and its value ("Thu, Dec 24 · nothing logged") without changing page. Defect D2 below concerns the current month's wording in Year.
-- **AC-22 — PASS:** The exact scenario gave 1,500 ml and 1 of 3, then 2 of 4, in the model and on web.
+- **AC-17 — PASS:** Trend opened on the current week. Week showed 7 positions, month 30 or 31, year 12, with future positions empty. *(Carried forward from `8fef62b`.)*
+- **AC-18 — PASS:** With 321 entries over 400 days, the year bars equalled separately calculated averages of logged days without today. *(Carried forward from `8fef62b`.)*
+- **AC-19 — PASS:** With four goal changes, the line stepped at each change and was absent in the months without a goal. *(Carried forward from `8fef62b`.)*
+- **AC-20 — PASS:** Older and newer moved by exactly one week, month or year. Newer was disabled on the current period and older in the first one. *(Carried forward from `8fef62b`.)*
+- **AC-21 — PASS:** The current month with drinks from today only now reads "average starts tomorrow", and an empty month "nothing logged". Dragging is carried forward.
+- **AC-22 — PASS:** The exact scenario gave 1,500 ml and 1 of 3, then 2 of 4, in the model and on web. *(Carried forward from `8fef62b`.)*
 
 ### Time and units
 
-- **AC-23 — PASS:** Entries at 23:59:59 and 00:00 fell on different days. Moving the browser clock past midnight changed Today and Water without a restart. Model tests in four zones found no duplicate or missing day around clock changes.
-- **AC-24 — PASS:** An unset preference gave ml with kg and fl oz with lb, and was independent once chosen. All amounts and the quick amounts changed (8 and 16 fl oz), and totals were unchanged after switching back.
+- **AC-23 — PASS:** Entries at 23:59:59 and 00:00 fell on different days. Moving the browser clock past midnight changed Today and Water without a restart. Model tests in four zones found no duplicate or missing day around clock changes. *(Carried forward from `8fef62b`.)*
+- **AC-24 — PASS:** Changing to fl oz on web updated every amount and the quick amounts. Water now waits for the unit before showing amounts. Defaults and switching back are carried forward.
 
 ### Storage, sync and privacy
 
-- **AC-25 — PASS (emulator):** In airplane mode with the backend unreachable, adding, editing, deleting, changing the goal and viewing Trend worked and survived two restarts. After reconnecting, the server had exactly the expected rows, without duplicates.
-- **AC-26 — PASS (Android and web):** Each added one drink while offline on the same account. After reconnecting, both showed 950 ml and the server had 3 distinct rows. The second device was the web build, not a second phone.
-- **AC-27 — PASS:** `05_water.test.sql` covers strangers, an active trainer and an active client, for reading and changing. The sync script confirms that the rows are not sent to them.
-- **AC-28 — PASS:** Covered by the database tests. Deleting the account in the Android app also left no entries or goals on the server.
-- **AC-29 — PASS:** Forced read failures showed an error and retry, with "–" instead of 0. Forced save failures showed an error, left the total alone and kept the typed amount. The loading state was confirmed by reading `water-log.tsx`.
-- **AC-30 — PASS:** Log explains the first drink and Trend says that there is no graph yet. Neither shows an average or result.
+- **AC-25 — PASS (emulator):** In airplane mode with the backend unreachable, adding, editing, deleting, changing the goal and viewing Trend worked and survived two restarts. After reconnecting, the server had exactly the expected rows, without duplicates. *(Carried forward from `8fef62b`.)*
+- **AC-26 — PASS (Android and web):** Each added one drink while offline on the same account. After reconnecting, both showed 950 ml and the server had 3 distinct rows. The second device was the web build, not a second phone. *(Carried forward from `8fef62b`.)*
+- **AC-27 — PASS:** `05_water.test.sql` covers strangers, an active trainer and an active client, for reading and changing. The sync script confirms that the rows are not sent to them. *(Carried forward from `8fef62b`.)*
+- **AC-28 — PASS:** Covered by the database tests. Deleting the account in the Android app also left no entries or goals on the server. *(Carried forward from `8fef62b`.)*
+- **AC-29 — PASS:** A forced failure of the unit read now also shows an error and retry on Water and on the Today card, with "–" instead of 0. A failed save showed an error and did not add. The save error clears after a successful retry. While only the unit is loading, Water is blank for a moment, without a loading text (see Other findings).
+- **AC-30 — PASS:** Log explains the first drink and Trend says that there is no graph yet. Neither shows an average or result. *(Carried forward from `8fef62b`.)*
 
 ### Display and accessibility
 
-- **AC-31 — FAIL (defect, low):** The page indicator that is not selected is a 28 px wide touch target, below the required 40 px (`src/components/progress-paged-screen.tsx:170-171` extends only its height). The component is shared with Progress and predates this work. At Android's largest text size, tab labels are also cut to "Exerci…" and "Progre…". The rest passes: no horizontal scrolling at 360 px in either theme, and Log, Trend and Today stay usable at the largest text.
-- **AC-32 — PASS (Android):** With TalkBack on, every Log element was reachable and read in order: "950. ml. of 2,500 ml · 38%. 1,550 ml to go". Adding announced "Added. 1,200 ml in total.", and each bar was read without dragging. VoiceOver itself was not run; the iOS labels were read from the accessibility tree.
-- **AC-33 — PASS:** Reached and missed use a check, a cross or an hourglass, plus words.
-- **AC-34 — PASS (iOS):** With Reduce Motion on, a screen recording showed the water jump to its new level in one step. The graph uses the same `withTiming` behaviour (`water-chart.tsx:85`), confirmed by reading only. Fast repeated adds were not delayed.
-- **AC-35 — PASS:** Water uses the shared paged screen, background route and elastic scrolling, as Progress does (`src/app/(tabs)/water.tsx`). Changing tabs showed no visible break. Background position was not measured frame by frame.
+- **AC-31 — PASS:** The page indicators measure 44 and 40 by 40 on web, Android and iOS. At Android's largest text size all six tab labels are complete, because they no longer grow while there are six tabs. Nothing scrolls sideways at 360 px in either theme. Defect R1 below concerns the area beside the indicators; every control can still be scrolled clear of it. Water and Trend at the largest text are carried forward.
+- **AC-32 — PASS (Android):** With TalkBack on, adding 500 ml on Log announced "Added. 500 ml in total.", now read from the database, and the indicators read "Trend. Tab" and "selected". On web the Today card's live text changed to "Water: 250 ml". Reading the whole of Log and each bar is carried forward. VoiceOver was not run.
+- **AC-33 — PASS:** Reached and missed use a check, a cross or an hourglass, plus words. *(Carried forward from `8fef62b`.)*
+- **AC-34 — PASS (iOS):** With Reduce Motion on, a screen recording showed the water jump to its new level in one step. The graph uses the same `withTiming` behaviour (`water-chart.tsx:85`), confirmed by reading only. Fast repeated adds were not delayed. *(Carried forward from `8fef62b`.)*
+- **AC-35 — PASS:** Water uses the shared paged screen, background route and elastic scrolling, as Progress does (`src/app/(tabs)/water.tsx`). Changing tabs showed no visible break. Background position was not measured frame by frame. *(Carried forward from `8fef62b`.)*
 
 ### Reminders
 
-- **AC-36 — PASS (Android):** On a new install, opening the app and Water asked nothing. The phone's question appeared only after "Turn on". On iOS nothing was asked on opening, and reminders turned on without a visible question, so the iOS question itself was not verified.
-- **AC-37 — PASS:** The form starts at 09:00 to 21:00 every 2 hours. iOS had exactly the seven times on each full day, and Android the matching times. 15 a day was accepted, and 16 was refused with "16 reminders a day is too many. 15 at most." The refusal of an end that is not later than the start is covered by the model test.
-- **AC-38 — PASS:** The model test gives exactly "750 ml left to reach your goal today." Real reminders gave "1,550 ml left…" on Android and "1.500 ml left…" waiting on iOS.
-- **AC-39 — PASS (Android):** Reaching the goal removed the rest of that day's reminders and kept the next day's. Deleting an entry brought back 19:00 and 21:00.
-- **AC-40 — PASS:** The model test covers 14:40 and 14:20 exactly. On Android a 12:36 drink removed only the 13:00 reminder.
-- **AC-41 — FAIL (defect, medium, Android):** A single reminder opens Water on Log and today from closed, background and open; iOS from closed also passes. But Android groups two or more waiting reminders by itself. Tapping that closed group opened the app on its last screen (Drinks) and cleared them all. Reproduced twice, with 19 and with 2 reminders. `src/features/water/reminders.ts:102-109` handles only taps on a single reminder.
-- **AC-42 — PASS:** Changing the schedule left 60 waiting, with no duplicates or old times (Android and iOS). "Turn off" left 0 on iOS. Deleting the account left 0 on Android. The app has no sign-out control, so signing out could not be tried; its code clears them by the same change of account.
-- **AC-43 — FAIL (defect, medium, Android):** Refusing permission works: once shows "Allow notifications", twice shows "Open phone settings", and other features kept working. But if only the "Water reminders" category is turned off in Android's settings, Water still says that reminders run every 2 hours, and the 19:00 reminder was not shown. `src/features/water/reminders.ts:21-28` checks only the permission for the whole app.
-- **AC-44 — PASS (Android):** In airplane mode with the app closed, the 15:00 reminder arrived about 2 seconds late. Reminders continued through three following days, by moving the clock, without opening the app. Those days said only "Your goal today is 2,500 ml." On iOS one reminder was delivered with the app closed; networking was on.
-- **AC-45 — FAIL (defect, medium to high, Android):** After changing the zone from Recife to Tokyo, reminders stayed on the old times (03:00, 05:00… in Tokyo) and Log stayed on the old day. This held after more than 65 seconds in the open app and after leaving and reopening it. Only ending the app's process and starting it again corrected it. The running app appears to keep the zone that it started with (`src/features/water/use-water.ts:38-52`). Not tested on iOS, because the simulator uses the Mac's zone. The reminder controls themselves met the size and screen reader checks.
+- **AC-36 — PASS:** On new installs on Android and iOS, opening the app and Water asked nothing. The phone's question appeared only after "Turn on".
+- **AC-37 — PASS:** The form starts at 09:00 to 21:00 every 2 hours. iOS had exactly the seven times on each full day, and Android the matching times. 15 a day was accepted, and 16 was refused with "16 reminders a day is too many. 15 at most." The refusal of an end that is not later than the start is covered by the model test. *(Carried forward from `8fef62b`.)*
+- **AC-38 — PASS:** The model test gives exactly "750 ml left to reach your goal today." Real reminders gave "1,550 ml left…" on Android and "1.500 ml left…" waiting on iOS. *(Carried forward from `8fef62b`.)*
+- **AC-39 — PASS (Android):** Reaching the goal removed the rest of that day's reminders, kept the next day's, and took the shown reminder off the phone's list. Bringing them back by deleting an entry is carried forward.
+- **AC-40 — PASS:** The model test covers 14:40 and 14:20 exactly. On Android a drink at about 16:37 also held back the 17:00 reminder.
+- **AC-41 — PASS:** Three reminders in a row with the Android app closed left only the newest, and tapping it opened Water on Log and today. It did the same with the app left on Drinks after two reminders, and right after a time zone change. iOS opened Water on Log from closed. Tapping with the app already open is carried forward.
+- **AC-42 — PASS:** On iOS a changed schedule left 60 waiting with no old times. Deleting the account on Android left 0. "Turn off" is carried forward. The app has no sign-out control, so signing out could not be tried; its code clears them by the same change of account.
+- **AC-43 — PASS (Android):** With only the "Water reminders" category off, Water says so and its button opens that category's page. Turning it on and going back set all 60 reminders. Refusing the app's permission is carried forward.
+- **AC-44 — PASS (Android):** Offline and without opening the app, reminders arrived within a second of 09:00 and 11:00 on 29 December and of 09:00 on 1 January, stating only the day's goal. The clock was moved through the days between, whose reminders were replaced by the newest before being checked one by one. They also came back after a restart of the phone and after installing the app again over itself, without duplicates. On iOS one was delivered with the app closed; networking was on.
+- **AC-45 — PASS (Android):** After changing from Recife to Tokyo and coming back to the app, reminders moved to 09:00, 11:00, 13:00 and 15:00 Tokyo time in the same process, with one restart of the app's JavaScript. Three quick changes also caused one restart, with no loop or crash. While the app stays open without leaving it, the old times remain until the next return to it. Not run on iOS.
 
 ## Blocked and not run
 
-- **AC-1:** needs Training to be merged. This is the only criterion that fails for this reason.
-- No physical phone was used, so battery saving, real delays and two real phones are not covered.
-- iOS was not tested for networking off, a time zone change, refused permission, VoiceOver, the largest text, or offline sync.
-- Android's "Allow exact times" offer was not tested, because the emulator already allowed exact times. Its behaviour is the implementer's claim.
+- **AC-1:** needs Training to be merged.
+- No physical phone and no release build were used. Battery saving, real delays, two real phones, and the new module and the restart in a release build are not covered.
+- iOS was not tested for a time zone change (the simulator uses the Mac's zone), networking off, refused permission, VoiceOver, the largest text or offline sync.
+- Updating from a build without the new module was not tested, only installing the current build over itself.
+- Deleting the account while a reminder is showing was not tested.
 
-## Other defects
+## Remaining defects
 
-No criterion fails because of these.
+- **R1 (low to medium, made worse by `79808ca`):** The row that holds the page indicators spans the whole width and takes every touch, so the 40 pt above the tab bar are dead on both sides of the indicators. It was 19 pt before. On a 360 × 780 screen with no goal set, "Set goal" rests exactly there when Water opens: three taps on it on Android did nothing, and it worked after scrolling up. On iOS, scrolling that starts there does nothing either. Progress uses the same row. The cause is in `src/components/progress-paged-screen.tsx:117-121`, where the container does not let touches through.
+  - **Fixed after this validation, checked by the implementer only:** the row now lets touches through beside the indicators. On Android at 360 × 780 with no goal, one tap on "Set goal" without scrolling opened the form, a scroll and a sideways swipe that start in that band worked, and both indicators still changed page. On web, the points beside the indicators reach the page. Not repeated on iOS.
 
-- **D1 (medium):** Eight 8 fl oz drinks with a 64 fl oz goal show "64 fl oz of 64 fl oz · 99%" beside "Goal reached". The percentage ignores the small tolerance that the goal result uses (`src/features/water/water-log.tsx:133`).
-- **D2 (medium to low):** In Year, the current month reads "nothing logged" when its only drinks are from today; 4,553 ml had been logged. The average correctly leaves today out, but the words are wrong (`water-chart.tsx:35`, `water-trend.tsx:111`).
-- **D3 (low):** Opening the goal form in fl oz and saving it unchanged turns 2,000 ml into 2,000.058 ml. Eight 250 ml drinks then read "99% · 1 ml to go" and do not reach the goal (`water-goal-dialog.tsx:35,48`). The drink form already protects unchanged amounts.
+## Checked and fixed since `8fef62b`
+
+- **D1:** eight 8 fl oz drinks with a 64 fl oz goal show 100%, and seven show 87%.
+- **D2 and D3:** see AC-21 and AC-15.
+- Fixed and seen: reminders clearing from the phone's list (Android and iOS), double custom add, the spoken total, the Today card's announcement and selected states on web, seconds kept when editing, the unit's failed read, "You had no goal in this period." in Trend, and the lingering save error.
+- "Allow exact times" on Android, not tested before: with it off, reminders had windows of up to an hour and Water offered it. The button opened Android's page, and allowing it set all 60 again at exact times.
 
 ## Other findings (low)
 
-- Delivered reminders stay in Android's list for days, including "…left to reach your goal today" after the goal is reached.
-- Two immediate activations of the custom add save the amount twice (`quick-add.tsx:33`).
-- The spoken total can be wrong after a failed read or fast repeated adds (`water-log.tsx:50`, `water-card.tsx:47`).
-- On web, the Today card does not announce the new total (`announce.ts:8`), and page indicators, tabs and radio buttons do not expose their selected state.
-- Editing only an entry's amount drops its seconds. In the repeated hour of a clock change, it moves the entry one hour earlier (`entry-dialog.tsx:72`, `water-model.ts:99`).
-- The volume unit ignores loading and errors, so a fl oz user can briefly see ml (`use-volume-unit.ts`).
-- Trend suggests "Set a daily goal…" for past periods without one, even if a goal exists now (`water-trend.tsx:132`).
-- A save error on the Today card stays after a successful "Try again" of the read (`water-card.tsx`).
+- After a time zone change, coming back to the app restarts it on Today, so anything half typed is lost (`src/lib/time-zone.ts:20-25`).
+- If the unit read fails while Water is open, the page is replaced by the error and a typed amount is lost (`src/app/(tabs)/water.tsx:29-41`).
+- While the unit is loading, Water and Drinks are blank instead of showing a loading text (`src/app/(tabs)/water.tsx:30`, `src/app/drinks.tsx:25-27`). Found by reading; it lasts only a moment.
+- With six tabs, the tab labels no longer follow the phone's text size at all, on every tab (`src/components/glass/glass-tab-bar.tsx:27`).
+- On web, the unit choices in Profile still do not expose which one is selected (`src/features/weight/units-card.tsx`). Fixed after this validation: they now expose it, seen on web by the implementer.
