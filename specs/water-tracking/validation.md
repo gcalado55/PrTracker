@@ -4,6 +4,8 @@ Verdict: **45 of 46 criteria pass. AC-1 fails because it is blocked: Training is
 
 Validated on 2026-12-27 on branch `feat/water-tracking` at `79808ca`, against base `1509634`. The backend was the local one. No physical phone was used.
 
+**Update by the implementer, 2026-12-27, not independently validated:** Training is now merged into this branch (`main` at `a39c01e`), and AC-1 passes. The bar reads Today, Training, Water, Progress, Profile on web and Android. R1 is fixed, see below. Tab labels grow with the text size again, up to 1.2 times, and all five fit at 360 × 780 with Android's largest text. AC-47, the water that moves with the phone, was added after this report; see T24.
+
 History: the first validation, at `8fef62b` on the same day, passed 41 of 46. AC-31, AC-41, AC-43 and AC-45 failed as defects and AC-1 was blocked. `79808ca` fixes those defects.
 
 "Carried forward" marks evidence from `8fef62b` that was not collected again, because the fix does not change that behaviour.

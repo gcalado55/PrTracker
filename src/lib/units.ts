@@ -61,3 +61,25 @@ export function parseWeightInput(text: string): number | null {
   const value = Number(normalized);
   return Number.isFinite(value) && value > 0 ? value : null;
 }
+
+/** What the database accepts for a lifted weight (workout_sets check constraint). */
+export const LIFT_WEIGHT_KG = { max: 1000 } as const;
+
+/** "61.25" / "135" (no unit): up to two decimals, so small plates show and whole numbers stay short. */
+export function formatLiftValue(kg: number, unit: WeightUnit): string {
+  return String(Math.round(fromKg(kg, unit) * 100) / 100);
+}
+
+/** "61.25 kg" / "135 lb". */
+export function formatLift(kg: number, unit: WeightUnit): string {
+  return `${formatLiftValue(kg, unit)} ${unit}`;
+}
+
+/**
+ * Like parseWeightInput, but accepts zero (a bodyweight set can have no added
+ * weight) and only the two decimals formatLiftValue shows, so 0.001 isn't saved as "0 kg".
+ */
+export function parseLiftInput(text: string): number | null {
+  const normalized = text.trim().replace(',', '.');
+  return /^\d{1,4}(\.\d{0,2})?$/.test(normalized) ? Number(normalized) : null;
+}

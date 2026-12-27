@@ -13,8 +13,7 @@ import { Glass } from './glass';
 /** Route name -> icon. Routes not listed here are hidden from the bar. */
 const TAB_ICONS: Record<string, IconName> = {
   index: 'today',
-  plans: 'plans',
-  exercises: 'exercises',
+  training: 'exercises',
   water: 'water',
   progress: 'progress',
   profile: 'profile',
@@ -23,8 +22,6 @@ const TAB_ICONS: Record<string, IconName> = {
 export const TAB_BAR_HEIGHT = 64;
 /** Five labels share a fixed-height bar, so they grow only a little with the phone's text size. */
 const LABEL_MAX_SCALE = 1.2;
-/** With six tabs the longest labels only fit at their normal size on a small phone. */
-const CROWDED_LABEL_MAX_SCALE = 1;
 
 /**
  * Floating glass tab bar, identical on iOS and Android.
@@ -32,7 +29,6 @@ const CROWDED_LABEL_MAX_SCALE = 1;
  */
 export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
-  const crowded = state.routes.filter((route) => TAB_ICONS[route.name]).length > 5;
 
   return (
     <View
@@ -67,7 +63,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Bott
                 onPress={onPress}
                 className="flex-1 items-center justify-center gap-0.5 py-2">
                 <Icon name={icon} size={20} weight={focused ? 'fill' : 'bold'} color={focused ? 'foreground' : 'muted-foreground'} />
-                <Text numberOfLines={1} maxFontSizeMultiplier={crowded ? CROWDED_LABEL_MAX_SCALE : LABEL_MAX_SCALE} className={cn('text-[11px]', focused ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground')}>
+                <Text numberOfLines={1} maxFontSizeMultiplier={LABEL_MAX_SCALE} className={cn('text-[11px]', focused ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground')}>
                   {label}
                 </Text>
               </Pressable>

@@ -161,6 +161,17 @@ Run `npx expo lint` and `npx tsc --noEmit` at the end of every batch. Tick a tas
     - **Web:** 0, 25, 50, 75 and 100% show at their marks, without motion. A full glass now stops 10 px under the rim.
     - **Not run:** iPhone (the simulator has no motion sensor) and physical phones, so the strength of the slosh is not judged by hand.
 
+- [x] **T25: Bring in Training and finish AC-1.** AC-1, AC-31
+  - **Files:** merge of `main` at `a39c01e`. Conflicts in `progress-paged-screen.tsx`, `glass-tab-bar.tsx`, both `_layout.tsx` files, `alert-dialog.tsx` and `style-guide.md`.
+  - **Dependencies:** T24.
+  - **Done when:** the bar reads Today, Training, Water, Progress, Profile, and Water and Training both work on the shared paged screen.
+  - **Result:** passed on web and the Android 17 emulator.
+    - **Tab bar:** five tabs in that order. The labels grow again and fit at Android's largest text.
+    - **Paged screen:** Training switches between Plans and Exercises and remembers its page, and `/exercises` opens it there. Water starts over on Log after a tab change. Touches beside the indicators reach the page on both.
+    - **Water:** adding, the goal, Drinks and the tilting glass work as before.
+    - **Checks:** water and reminder tests in four zones, body map, exercise, Today, background clock and weigh-in tests, 157 database tests, the sync test, typecheck and lint pass. `expo-doctor` still fails on the same 14 outdated packages.
+    - **Not run:** iPhone.
+
 ## F. Final checks
 
 - [ ] **T19: Check offline use and sync.** AC-23, AC-25, AC-26

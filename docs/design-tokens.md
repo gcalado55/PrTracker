@@ -68,7 +68,7 @@ From tweakcn's `--radius: 0.5rem` (8px): `--radius-sm` 4 · `md` 6 · `lg` 8 · 
 | Name | Phosphor icon | Meaning |
 |---|---|---|
 | `today` | Barbell | Today tab, start workout |
-| `plans` | ClipboardText | Plans tab |
+| `plans` | ClipboardText | Plans |
 | `history` | ClockCounterClockwise | History tab |
 | `progress` | ChartLineUp | Progress tab |
 | `profile` | UserCircle | Profile tab |
@@ -79,6 +79,10 @@ From tweakcn's `--radius: 0.5rem` (8px): `--radius-sm` 4 · `md` 6 · `lg` 8 · 
 | `reminder` | Bell | Water reminders |
 | `pr` | Trophy | Personal record |
 | `add` | Plus | Add exercise, set, plan |
+| `search` | MagnifyingGlass | Search exercises |
+| `edit` | PencilSimple | Edit your own exercise |
+| `archive` | Archive | Archive an exercise, open archived ones |
+| `exercises` | Barbell | Training tab, exercises |
 | `done` | Check | Complete a set |
 | `back` / `next` | CaretLeft / CaretRight | Navigation |
 | `close` | X | Close, dismiss; in red, a missed day in This week |

@@ -92,7 +92,7 @@ Reminders need a development build (`npx expo run:ios` or `run:android`), becaus
 
 ## Releasing it
 
-1. Apply `supabase/migrations/20261227100000_water_tracking.sql` to the hosted project ([database.md](database.md)).
+1. Apply `supabase/migrations/20261227100000_water_tracking.sql` to the hosted project ([database.md](database.md)). Training's migrations have earlier and later dates (`20261227090000`, `20261227110000`). They don't depend on this one, but if the later one is already there, `supabase db push` asks for `--include-all`.
 2. Deploy `powersync/sync-config.yaml` ([sync.md](sync.md)).
 3. Only then release the app, as a **new build**: `expo-notifications` is native code, so an over-the-air update isn't enough.
 

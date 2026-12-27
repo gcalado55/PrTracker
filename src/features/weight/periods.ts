@@ -190,6 +190,31 @@ export function axisLabel(date: Date, grouping: Grouping): string {
   return DAY_SHORT.format(date);
 }
 
+/**
+ * Where a day / week / month sits on the chart: the middle of the part inside
+ * the window, in milliseconds, so gaps in the data show as gaps.
+ */
+export function middleOf(start: Date, grouping: Grouping, window: Window): number {
+  const from = Math.max(start.getTime(), window.start.getTime());
+  const to = Math.min(addPeriods(start, grouping, 1).getTime(), window.end.getTime());
+  return (from + to) / 2;
+}
+
+/**
+ * Date labels under the chart: every Nth day / week / month, at most `max`,
+ * counted back from the newest so it's always labelled.
+ */
+export function axisMarks(window: Window, grouping: Grouping, max = 5, label = axisLabel): { at: number; label: string }[] {
+  const every = Math.max(1, Math.ceil(periodsIn(window, grouping) / max));
+  const marks: { at: number; label: string }[] = [];
+  for (
+    let d = startOf(addPeriods(window.end, 'day', -1), grouping);
+    d >= startOf(window.start, grouping);
+    d = addPeriods(d, grouping, -every)
+  ) marks.push({ at: middleOf(d, grouping, window), label: label(d, grouping) });
+  return marks;
+}
+
 /** The window as text: "21 Nov – 20 Dec 2026", "21 Nov 2025 – 20 Dec 2026", "20 Dec 2026". */
 export function windowLabel(window: Window): string {
   const last = addPeriods(window.end, 'day', -1);

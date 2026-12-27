@@ -16,7 +16,7 @@ Supabase Postgres is the server copy of the data. Each phone keeps its own copy 
 | `exercises` | `owner_id` null = the global library; otherwise a user's custom exercise. `body_region` + optional `muscle`, equipment and kind. Archived (`archived_at`), never deleted. | `owner_id` |
 | `plans` | Training plans ("Monday Chest"). `weekdays` is a bitmask: Mon = 1, Tue = 2, … Sun = 64. `source_assignment_id` is set when the plan is a copy of one a trainer sent. | `owner_id` |
 | `plan_exercises` | The exercises in a plan, with target sets, rep range (`target_reps_min`–`target_reps_max`), weight and rest. | `owner_id` |
-| `workouts` | One gym session. Keeps the plan's `name`, so history still reads well if the plan is renamed or deleted. | `user_id` |
+| `workouts` | One gym session. Keeps the plan's `name`, so history still reads well if the plan is renamed or deleted. `origin` is `exercise` for the workout that collects a day's sets logged from exercises, otherwise `workout` (see [exercises.md](exercises.md)). | `user_id` |
 | `workout_sets` | One set: reps, weight, time or distance, RPE (1–10 in half steps), warm-up flag. `completed_at` null = planned, not done yet. | `user_id` |
 | `body_weights` | Weigh-ins. | `user_id` |
 | `water_entries` | One row per drink: when and how many millilitres (10–3,000). | `user_id` |
@@ -40,7 +40,7 @@ PRs (personal records) aren't stored. The app computes them from `workout_sets`.
 
 ## The exercise library
 
-106 global exercises (`owner_id` null), added by `supabase/migrations/20261206130000_exercise_library.sql`.
+109 global exercises (`owner_id` null), added by `supabase/migrations/20261206130000_exercise_library.sql` and `20261227110000_tibialis.sql`.
 
 Each exercise has two levels (`supabase/migrations/20261206125000_exercise_muscles.sql`):
 - **`body_region`**: the broad group the app shows first.
@@ -69,6 +69,7 @@ A check constraint keeps every muscle inside its own region. "chest / biceps" is
 | | hamstrings | 6 | Romanian Deadlift, Dumbbell Romanian Deadlift, Good Morning, Lying Leg Curl, Seated Leg Curl, Nordic Curl |
 | | glutes | 4 | Hip Thrust, Sumo Deadlift, Glute Bridge, Cable Kickback |
 | | calves | 3 | Standing Calf Raise, Seated Calf Raise, Dumbbell Calf Raise |
+| | tibialis | 3 | Tibialis Raise, Tib Bar Raise, Tibialis Raise Machine |
 | | adductors | 1 | Hip Adduction Machine |
 | | abductors | 1 | Hip Abduction Machine |
 | full_body | – | 7 | Power Clean, Clean and Jerk, Snatch, Thruster, Kettlebell Swing, Turkish Get-up, Burpee |

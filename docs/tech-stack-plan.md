@@ -57,7 +57,8 @@ There's no existing code. This is a greenfield project.
 prtracker/
   src/
     app/               # Expo Router screens
-      (tabs)/today, plans, history, progress, profile
+      (tabs)/today, training, progress, profile
+      exercise/        # details, create, edit, archived
       workout/[id].tsx # live workout logger
       plan/[id].tsx    # plan editor
       invite/[code].tsx # deep link: trainer invite
@@ -117,7 +118,7 @@ We check it on the iOS 26 simulator, iOS 18 (fallback path), and an Android emul
 - `exercises`: id, owner_id (null = global library), name, muscle_group, equipment, kind (weight_reps | bodyweight | time | distance)
 - `plans`: id, owner_id, name ("Monday Chest"), notes, weekday(s) optional, source_assignment_id (set when copied from a trainer)
 - `plan_exercises`: id, plan_id, exercise_id, position, target_sets, target_reps, target_weight, rest_seconds, notes
-- `workouts`: id, user_id, plan_id (nullable), started_at, ended_at, notes
+- `workouts`: id, user_id, plan_id (nullable), started_at, ended_at, origin (workout | exercise), notes
 - `workout_sets`: id, workout_id, exercise_id, position, reps, weight_kg, rpe, is_warmup, completed_at
 - `body_weights`: id, user_id, measured_at, weight_kg
 - `trainer_clients`: id, trainer_id, client_id, status (invited | active | ended), invite_code
@@ -149,7 +150,7 @@ We check it on the iOS 26 simulator, iOS 18 (fallback path), and an Android emul
    5. The client sees it in an inbox and taps **Add to my plans**, which copies the plan into the client's own plans.
    - Because the client gets a copy, the client's history stays stable if the trainer edits the plan later.
 
-**Navigation (tabs):** Today · Plans · History · Progress · Profile. It's a custom floating glass tab bar with Phosphor icons, and it's the same on both platforms.
+**Navigation (tabs):** Today · Training · Progress · Profile. Training holds the Plans and Exercises pages; a Water tab is planned between Training and Progress. It's a custom floating glass tab bar with Phosphor icons, and it's the same on both platforms.
 
 ---
 

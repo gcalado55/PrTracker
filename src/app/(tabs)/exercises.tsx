@@ -1,16 +1,9 @@
-import { Screen } from '@/components/screen';
-import { GlassCard } from '@/components/glass/glass-card';
-import { CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Redirect } from 'expo-router';
 
-export default function ExercisesScreen() {
-  return (
-    <Screen title="Exercises" backdropRoute="exercises" collapsibleTitle subtitle="Your exercise library.">
-      <GlassCard>
-        <CardHeader>
-          <CardTitle>Coming soon</CardTitle>
-          <CardDescription>Exercise management will be available here.</CardDescription>
-        </CardHeader>
-      </GlassCard>
-    </Screen>
-  );
+/**
+ * The old exercises tab is now a page of Training. Keeps old links working. In (tabs), so
+ * it doesn't open a second copy of the tabs.
+ */
+export default function OldTabRedirect() {
+  return <Redirect href={{ pathname: '/training', params: { page: 'exercises' } }} />;
 }
