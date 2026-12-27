@@ -82,6 +82,8 @@ function AppShell() {
           <Stack.Screen name="exercise/[id]/edit" />
           <Stack.Screen name="exercise/new" />
           <Stack.Screen name="exercise/archived" />
+          <Stack.Screen name="exercise/all" />
+          <Stack.Screen name="exercise/group/[group]" />
           <Stack.Screen name="lab" options={{ presentation: 'modal' }} />
         </Stack>
         {/* Dialogs (React Native Reusables) render here, above every screen. */}

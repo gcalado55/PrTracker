@@ -76,6 +76,8 @@ Plans and Exercises are separate placeholder tabs. People cannot browse exercise
 
 ### Exercise library
 
+Since 2026-12-27, [the body map](../exercise-body-map/spec.md) changes how AC-5 and AC-6 are met, and removes the recent section (AC-7).
+
 - **AC-5:** Exercises lists all shared exercises and the person's own unarchived exercises by body region. Another person's exercises never appear.
 - **AC-6:** Searching "press" lists every exercise with "press" in its name, ignoring case. Combining search with a body region applies both. No matches shows an empty state offering to create an exercise with that name.
 - **AC-7:** After recording Bench Press, it appears in a recent section, with the most recently recorded exercise first. The section is hidden while there are no recorded exercises.

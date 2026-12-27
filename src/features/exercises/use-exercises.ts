@@ -5,8 +5,7 @@ import { newId } from '@/db/ids';
 import { useSession } from '@/features/auth/auth-provider';
 
 import { createExerciseActions } from './exercise-actions';
-import { recentExercises } from './exercise-model';
-import { EXERCISES_SQL, type ExerciseRow, RECENT_SQL, toExercise } from './exercise-queries';
+import { EXERCISES_SQL, type ExerciseRow, toExercise } from './exercise-queries';
 import { useRead } from './use-read';
 
 /** The library: shared exercises and the user's own. Archived ones are kept apart. Local and instant. */
@@ -30,14 +29,6 @@ export function useExercise(id: string) {
   if (found && found !== lastRead) setLastRead(found);
   const exercise = found ?? (status !== 'ready' && lastRead?.id === id ? lastRead : null);
   return { exercise, status, retry };
-}
-
-/** The exercises done most recently, out of `active` (from useExercises). */
-export function useRecentExercises(active: Parameters<typeof recentExercises>[0]) {
-  const userId = useSession().user.id;
-  const { data, status, retry } = useRead<{ exercise_id: string }>(RECENT_SQL, [userId]);
-  const recent = React.useMemo(() => recentExercises(active, data.map((row) => row.exercise_id)), [active, data]);
-  return { recent, status, retry };
 }
 
 /** Everything the exercise screens write, for the signed-in user. */

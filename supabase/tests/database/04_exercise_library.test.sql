@@ -20,7 +20,7 @@ select is_empty(
                                 'front_delts','side_delts','rear_delts',
                                 'biceps','triceps','forearms',
                                 'abs','obliques',
-                                'quads','hamstrings','glutes','calves','adductors','abductors']) m
+                                'quads','hamstrings','glutes','calves','tibialis','adductors','abductors']) m
      where not exists (select 1 from public.exercises e where e.owner_id is null and e.muscle = m) $$,
   'every muscle has at least one exercise');
 
@@ -46,6 +46,13 @@ select is(
 select is(
   (select body_region || '/' || muscle from public.exercises where owner_id is null and name = 'Hammer Curl'),
   'arms/biceps', 'Hammer Curl is an arms / biceps exercise');
+
+select is(
+  (select count(*)::int from public.exercises where owner_id is null and body_region = 'legs' and muscle = 'tibialis'),
+  3, 'the library has three tibialis exercises');
+select throws_ok(
+  $$ insert into public.exercises (name, body_region, muscle, equipment) values ('Wrong Shin', 'arms', 'tibialis', 'other') $$,
+  '23514', null, 'tibialis belongs to legs');
 
 select is_empty(
   $$ select k from unnest(array['weight_reps','bodyweight','time','distance']) k

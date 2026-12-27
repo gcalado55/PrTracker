@@ -36,7 +36,7 @@ PRs (personal records) aren't stored. The app computes them from `workout_sets`.
 
 ## The exercise library
 
-106 global exercises (`owner_id` null), added by `supabase/migrations/20261206130000_exercise_library.sql`.
+109 global exercises (`owner_id` null), added by `supabase/migrations/20261206130000_exercise_library.sql` and `20261227110000_tibialis.sql`.
 
 Each exercise has two levels (`supabase/migrations/20261206125000_exercise_muscles.sql`):
 - **`body_region`**: the broad group the app shows first.
@@ -65,6 +65,7 @@ A check constraint keeps every muscle inside its own region. "chest / biceps" is
 | | hamstrings | 6 | Romanian Deadlift, Dumbbell Romanian Deadlift, Good Morning, Lying Leg Curl, Seated Leg Curl, Nordic Curl |
 | | glutes | 4 | Hip Thrust, Sumo Deadlift, Glute Bridge, Cable Kickback |
 | | calves | 3 | Standing Calf Raise, Seated Calf Raise, Dumbbell Calf Raise |
+| | tibialis | 3 | Tibialis Raise, Tib Bar Raise, Tibialis Raise Machine |
 | | adductors | 1 | Hip Adduction Machine |
 | | abductors | 1 | Hip Abduction Machine |
 | full_body | – | 7 | Power Clean, Clean and Jerk, Snatch, Thruster, Kettlebell Swing, Turkish Get-up, Burpee |

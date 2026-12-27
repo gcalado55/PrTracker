@@ -148,7 +148,7 @@ export function createExerciseActions({ database, userId, newId, clock = () => n
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [id, workoutId, userId, exerciseId, (last?.position ?? -1) + 1, values.reps, values.weightKg,
           values.durationSeconds, values.distanceM, values.isWarmup ? 1 : 0, toTimestamp(doneAt),
-          // The server's default would only arrive with sync, and Recent needs it now.
+          // When it was recorded, which can differ from its day. The server's default would be when it synced.
           toTimestamp(now)]);
       return id;
     }),
