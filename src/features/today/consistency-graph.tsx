@@ -20,6 +20,8 @@ const GAP = 4;
 const MAX_WIDTH = 560;
 const LABEL = 'text-muted-foreground text-[11px] leading-[14px]';
 const LABEL_MAX_SCALE = 1.2;
+/** Fits a W at the largest label size. */
+const LETTER_WIDTH = 14;
 
 /** One status square, as wide as its column. Partial is half full and missed has a cross, so neither relies on color alone. */
 function StatusCell({ status, isToday, future }: { status: Status; isToday?: boolean; future?: boolean }) {
@@ -40,15 +42,18 @@ export function ConsistencyGraph({ days, now, unavailable }: { days: ActivityDay
     {unavailable ? <Text className="text-muted-foreground">Activity history unavailable.</Text> : <>
       <View testID="consistency-graph" className="w-full" style={{ gap: GAP, maxWidth: MAX_WIDTH }}>
         <View className="flex-row" style={{ gap: GAP }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
-          <View style={{ width: 12 }} />
+          <View style={{ width: LETTER_WIDTH }} />
           {months.map((month, index) => <View key={index} className="h-4 flex-1">
             {/* Wider than its column: the next columns have no name of their own. */}
             {month ? <Text numberOfLines={1} maxFontSizeMultiplier={LABEL_MAX_SCALE} className={cn(LABEL, 'absolute left-0 top-0 w-12')}>{month.toLocaleDateString(undefined, { month: 'short' })}</Text> : null}
           </View>)}
         </View>
         <View className="flex-row" style={{ gap: GAP }}>
-          <View style={{ width: 12, gap: GAP }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
-            {DAYS.map((day, index) => <View key={index} className="flex-1 justify-center"><Text maxFontSizeMultiplier={LABEL_MAX_SCALE} className={LABEL}>{day}</Text></View>)}
+          <View style={{ width: LETTER_WIDTH }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+            {/* Out of the layout, so the squares alone set the height. Large text would otherwise push the letters off their rows. */}
+            <View className="absolute inset-0" style={{ gap: GAP }}>
+              {DAYS.map((day, index) => <View key={index} className="flex-1 justify-center"><Text maxFontSizeMultiplier={LABEL_MAX_SCALE} className={LABEL}>{day}</Text></View>)}
+            </View>
           </View>
           {weeks.map((week, index) => <View key={index} accessible accessibilityLabel={weekSummary(week)} className="flex-1" style={{ gap: GAP }}>
             {week.map((day, dayIndex) => <StatusCell key={dayIndex} status={day ? activityStatus(day) : 'none'} isToday={!!day && dayKey(day.date) === today} future={day?.future} />)}
