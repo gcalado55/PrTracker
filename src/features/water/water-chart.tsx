@@ -17,6 +17,9 @@ const PLOT_H = HEIGHT - PAD.top - PAD.bottom;
 const GRID_OPACITY = 0.14;
 /** Opacity of the other bars while one is touched. */
 const DIM = 0.35;
+/** Today's bar, while it can still grow. */
+const OUTLINE = 1.5;
+const UNFINISHED_FILL = 0.25;
 /** Steps between grid lines, in the user's unit: the first that gives at most 4 lines. */
 const STEPS: Record<VolumeUnit, number[]> = { ml: [250, 500, 1000, 2000, 5000, 10000], fl_oz: [8, 16, 32, 64, 128, 256] };
 
@@ -37,13 +40,14 @@ export function describeBar(bar: Bar, kind: PeriodKind, unit: VolumeUnit): strin
   if (bar.future) return `${barLabel(bar.start, kind)}: still to come`;
   if (bar.ml === null) return `${barLabel(bar.start, kind)}: ${bar.todayOnly ? TODAY_ONLY : 'nothing logged'}`;
   const amount = `${formatVolume(bar.ml, unit)}${kind === 'year' ? ' a day on average' : ''}`;
-  return `${barLabel(bar.start, kind)}: ${amount}${bar.reached ? ', goal reached' : ''}`;
+  return `${barLabel(bar.start, kind)}: ${amount}${bar.unfinished ? ' so far' : ''}${bar.reached ? ', goal reached' : ''}`;
 }
 
 /**
  * Bars from zero, with the goal as a dashed line that steps where the goal
  * changed. A bar at its goal has a check above it, so the result doesn't
- * depend on colour. Touch and drag to read one bar.
+ * depend on colour. Today is an outline until its goal is reached, because it
+ * isn't over. Touch and drag to read one bar.
  */
 export function WaterChart({ bars, kind, unit, selected, onSelect }: Props) {
   const [width, setWidth] = React.useState(0);
@@ -140,9 +144,13 @@ export function WaterChart({ bars, kind, unit, selected, onSelect }: Props) {
                 {bars.map((bar, i) => {
                   if (!bar.ml) return null;
                   const h = Math.max((bar.ml / top) * PLOT_H, 2);
+                  // The outline is drawn inside the bar's own size.
+                  const line = bar.unfinished ? OUTLINE : 0;
+                  const barH = Math.max(h - line, 0.5);
                   return (
-                    <Rect key={bar.start.getTime()} x={PAD.left + (i + 0.5) * slot - barW / 2} y={PLOT_H - h} width={barW} height={h}
-                      rx={Math.min(4, barW / 3, h / 2)} fill={barColor} opacity={selected === null || selected === i ? 1 : DIM} />
+                    <Rect key={bar.start.getTime()} x={PAD.left + (i + 0.5) * slot - barW / 2 + line / 2} y={PLOT_H - h + line / 2} width={barW - line} height={barH}
+                      rx={Math.min(4, barW / 3, barH / 2)} fill={barColor} fillOpacity={bar.unfinished ? UNFINISHED_FILL : 1}
+                      stroke={barColor} strokeWidth={line} opacity={selected === null || selected === i ? 1 : DIM} />
                   );
                 })}
               </Svg>

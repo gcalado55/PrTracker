@@ -62,7 +62,7 @@ Use `<Screen>` for the title, subtitle, topographic backdrop, scrolling, 20 px p
 
 ### Open sections
 
-Progress places Body weight, Goal and This week directly on the background. Follow that hierarchy for informational sections.
+Progress places This week, Body weight and Goal directly on the background. Follow that hierarchy for informational sections.
 
 - Align headings and content with the screen title. Use a muted 20 px icon and a concise heading where helpful.
 - Lead with the most important value or workout. Place supporting details immediately below it.
@@ -147,13 +147,15 @@ Use `<Icon>` from `@/components/icon`. Don't import Phosphor directly.
 ## Patterns to copy
 
 **Progress** (`src/app/(tabs)/progress.tsx`, `src/features/weight/`)
-- Open Body weight, Goal and This week sections share the screen's left alignment.
+- Open This week, Body weight and Goal sections share the screen's left alignment.
 - The latest value is large. Supporting averages use small translucent tiles.
 - Log and Trend keep their own scroll positions and share the compact title behavior.
 - A familiar inline save uses a check icon with an accessible label. Named destinations retain text and a useful icon.
 
 **Water** (`src/app/(tabs)/water.tsx`, `src/features/water/`)
-- The day's total and what's left come first. Individual drinks are on their own screen.
+- The week, the day's total and what's left come first. A page with a goal has its week at the very top, using `WeekTracker` (`src/components/week-tracker.tsx`), and no week without a goal. Don't build another one. Individual drinks are in History.
+- A day's result against an amount is a ring that fills to its share, with a check at the goal. A red cross is for a past day with nothing recorded, and an hourglass for today until something is, as in the week on Progress and Water. Days before the first record have neither. Never use a cross for a partial result.
+- A quick add offers Undo in place, without a timer, instead of asking first.
 - With large text, rows become columns (`useLargeText()`), and forms scroll (`FormDialogContent`).
 - Show a reached goal with a check as well as color.
 
@@ -166,7 +168,7 @@ Use `<Icon>` from `@/components/icon`. Don't import Phosphor directly.
 - `PagedScreen` with `showLabels` names its pages, because Plans and Exercises are places of their own. Progress keeps bare lines. With named pages, the title needs no subtitle.
 - On tabs with pages (Training, Water, Progress), content ends where the tab bar starts. Only the background lines continue behind it.
 - Long lists use plain rows with `<Separator />`, not glass. Filters use `ChoiceChips`, which wrap: a sideways-scrolling row would compete with the page swipe.
-- To switch between views of the same thing (Front and Back), use `SegmentedSwitch`: one joined control, so it doesn't look like buttons that open something.
+- To switch between views of the same thing (Front and Back, or Week, Month and Year), use `SegmentedSwitch`: one joined control, so it doesn't look like buttons that open something.
 - The body map shows one side at a time, large, with its buttons below as equal tiles from margin to margin, name above count. `tileColumns` drops from three columns to two or one before a name would break. Muscles are neutral; lime marks only the one being touched. Everything the drawing does, a button does too.
 - When a finger covers what it's choosing, name the choice in a small label above the finger (`TouchLabel` in `body-map.tsx`). When the page's title leaves no room above, put it beside the finger.
 - Forms keep what was typed when a save fails, and say so beside the button.

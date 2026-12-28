@@ -2,7 +2,7 @@
 
 Status: approved by the user on 2026-12-26. Items marked **(default)** were proposed by Claude and confirmed by that approval.
 
-Changed at the user's request on 2026-12-26: individual drinks are on their own Drinks screen, opened from Log, instead of being listed on Log. This changes AC-9 to AC-11. Log also shows the current week's goal days (AC-46). On 2026-12-27 the user added that the water moves with the phone (AC-47).
+Changed at the user's request on 2026-12-26: individual drinks are on their own Drinks screen, opened from Log, instead of being listed on Log. This changes AC-9 to AC-11. Log also shows the current week's goal days (AC-46). On 2026-12-27 the user added that the water moves with the phone (AC-47), and approved a new layout with Undo: [layout.md](layout.md) (AC-48 to AC-59) changes AC-9, AC-12 and AC-46.
 
 ## Problem
 

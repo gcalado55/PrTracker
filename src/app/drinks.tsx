@@ -7,7 +7,7 @@ import { useNow } from '@/features/water/use-water';
 import { useVolumeUnit } from '@/features/water/use-volume-unit';
 import { parseDayKey, startOfDay } from '@/features/water/water-model';
 
-/** Water → Drinks: every drink by day, one month at a time. `day` (YYYY-MM-DD) starts open. */
+/** Water → History: every drink by day, one month at a time. `day` (YYYY-MM-DD) starts open. */
 export default function DrinksScreen() {
   const { day } = useLocalSearchParams<{ day?: string }>();
   const now = useNow();
@@ -21,7 +21,7 @@ export default function DrinksScreen() {
   }
 
   return (
-    <Screen title="Drinks" subtitle="Tap a day to see or change its drinks." backdropRoute="drinks" backdrop="faded" collapsibleTitle onBack={back}>
+    <Screen title="History" subtitle="Tap a day to see or change its drinks." backdropRoute="drinks" backdrop="faded" collapsibleTitle onBack={back}>
       {unitRead.ready
         ? <DrinkList day={asked && asked < today ? asked : today} now={now} unit={unit} />
         : <WaterReadError reads={[unitRead]} />}

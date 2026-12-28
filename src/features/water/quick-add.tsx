@@ -5,6 +5,7 @@ import { Icon } from '@/components/icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
+import { cn } from '@/lib/utils';
 import { ENTRY_ML, formatVolume, limitsLabel, parseVolume, QUICK_AMOUNTS, toMl, type VolumeUnit, volumeLabel } from '@/lib/volume';
 
 import { FIELD_MAX_SCALE, useLargeText } from './use-large-text';
@@ -68,7 +69,8 @@ export function QuickAdd({ unit, onAdd }: { unit: VolumeUnit; onAdd: (ml: number
             <Input
               testID="water-input"
               maxFontSizeMultiplier={FIELD_MAX_SCALE}
-              className="h-11 pr-14 font-semibold text-lg"
+              // A typed amount is bold; the hint isn't, or it reads as one.
+              className={cn('h-12 pr-14', text ? 'font-semibold text-lg' : 'text-base')}
               value={text}
               onChangeText={(next) => {
                 setText(next);
@@ -82,8 +84,8 @@ export function QuickAdd({ unit, onAdd }: { unit: VolumeUnit; onAdd: (ml: number
             />
             <Text maxFontSizeMultiplier={FIELD_MAX_SCALE} className="text-muted-foreground absolute right-3 font-medium">{volumeLabel(unit)}</Text>
           </View>
-          <Button testID="water-add" variant="secondary" size="icon" onPress={addTyped} accessibilityLabel="Add this amount">
-            <Icon name="done" size={20} weight="bold" />
+          <Button testID="water-add" variant="secondary" size="icon" className="h-12 w-12" onPress={addTyped} accessibilityLabel="Add this amount">
+            <Icon name="add" size={20} />
           </Button>
         </View>
         {error ? <Text testID="water-error" accessibilityLiveRegion="polite" className="text-destructive text-sm">{error}</Text> : null}

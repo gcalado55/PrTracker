@@ -14,7 +14,7 @@ export type Goal = { goalKg: number; startKg: number };
  */
 export function useGoalWeight() {
   const userId = useSession().user.id;
-  const { data } = useQuery(
+  const { data, isLoading, error } = useQuery(
     toCompilableQuery(
       db
         .select({ goalKg: profiles.goal_weight_kg, startKg: profiles.goal_start_kg })
@@ -35,5 +35,6 @@ export function useGoalWeight() {
     [userId]
   );
 
-  return { goal, canChange: !!row, setGoal };
+  /** `ready` is false until the goal is read, or couldn't be. */
+  return { goal, ready: !isLoading || !!error, canChange: !!row, setGoal };
 }

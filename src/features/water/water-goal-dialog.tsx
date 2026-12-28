@@ -34,10 +34,12 @@ export function WaterGoalDialog({ open, onOpenChange, ...rest }: Props) {
 function GoalForm({ goalMl, unit, onSave, onDone }: Omit<Props, 'open' | 'onOpenChange'> & { onDone: () => void }) {
   const [text, setText] = React.useState(goalMl === null ? String(SUGGESTED_GOAL[unit]) : editableVolume(goalMl, unit));
   const [error, setError] = React.useState<string | null>(null);
+  const [removing, setRemoving] = React.useState(false);
   const busy = React.useRef(false);
 
   async function run(ml: number | null) {
     if (busy.current) return;
+    setError(null);
     busy.current = true;
     try {
       await onSave(ml);
@@ -52,6 +54,24 @@ function GoalForm({ goalMl, unit, onSave, onDone }: Omit<Props, 'open' | 'onOpen
     const ml = parseEditedVolume(text, unit, GOAL_ML, goalMl);
     if (ml === null) setError(`Enter a goal ${limitsLabel(GOAL_ML, unit)}.`);
     else void run(ml);
+  }
+
+  if (removing) {
+    return (
+      <>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Remove your daily goal?</AlertDialogTitle>
+          <AlertDialogDescription>From today on, you’ll have no goal. Earlier days keep the goal they had.</AlertDialogDescription>
+        </AlertDialogHeader>
+        {error ? <Text accessibilityLiveRegion="polite" className="text-destructive text-sm">{error}</Text> : null}
+        <AlertDialogFooter>
+          <AlertDialogCancel><Text>Cancel</Text></AlertDialogCancel>
+          <Button testID="water-goal-confirm-remove" variant="destructive" onPress={() => { void run(null); }}>
+            <Text>Remove goal</Text>
+          </Button>
+        </AlertDialogFooter>
+      </>
+    );
   }
 
   return (
@@ -84,12 +104,13 @@ function GoalForm({ goalMl, unit, onSave, onDone }: Omit<Props, 'open' | 'onOpen
       </View>
       <AlertDialogFooter>
         <Button testID="water-goal-save" onPress={save}><Text>Save</Text></Button>
+        <AlertDialogCancel><Text>Cancel</Text></AlertDialogCancel>
+        {/* Last here is first on a phone: away from Save. */}
         {goalMl !== null ? (
-          <Button testID="water-goal-remove" variant="ghost" onPress={() => { void run(null); }}>
+          <Button testID="water-goal-remove" variant="ghost" onPress={() => { setError(null); setRemoving(true); }}>
             <Text className="text-destructive">Remove goal</Text>
           </Button>
         ) : null}
-        <AlertDialogCancel><Text>Cancel</Text></AlertDialogCancel>
       </AlertDialogFooter>
     </>
   );

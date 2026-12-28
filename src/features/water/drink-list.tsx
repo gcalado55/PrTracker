@@ -15,7 +15,7 @@ import { useFirstEntry, useWaterActions, useWaterEntries, useWaterGoals } from '
 import { type DrinkDay, drinkDays, hasNewer, hasOlder, periodOf, shiftPeriod, type WaterEntry } from './water-model';
 
 /**
- * The Drinks screen: a month at a time, one row per day with its total and a
+ * Water's History: a month at a time, one row per day with its total and a
  * check when the goal was reached. Tapping a day opens its drinks, and tapping
  * a drink changes or deletes it. `day` starts open.
  */

@@ -6,7 +6,7 @@ import { Icon, type IconName } from '@/components/icon';
 import { Button } from '@/components/ui/button';
 import { CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
-import { WeekCircles } from '@/components/week-circles';
+import { WeekTracker } from '@/components/week-tracker';
 import { formatWeight, formatWeightChange, formatWeightValue, type WeightUnit } from '@/lib/units';
 
 import { GoalDialog } from './goal-dialog';
@@ -147,15 +147,14 @@ function capitalize(text: string): string {
  * This week, Monday to Sunday, and the streak. Each day's circle: a lime check for a
  * weigh-in, a red X for a missed day, an hourglass for today while it's still open.
  */
-export function WeekSection({ weighIns }: { weighIns: WeighIn[] }) {
+export function WeightWeek({ weighIns }: { weighIns: WeighIn[] }) {
   const days = thisWeek(weighIns);
   const inARow = streak(weighIns);
   const loggedToday = days.some((d) => d.isToday && d.logged);
 
   return (
-    <Section
-      testID="week-section"
-      icon="calendar"
+    <WeekTracker
+      testID="weight-week"
       title="This week"
       action={
         <View className="flex-row items-center gap-1">
@@ -165,22 +164,14 @@ export function WeekSection({ weighIns }: { weighIns: WeighIn[] }) {
             {inARow > 1 ? `${inARow} days in a row` : inARow === 1 ? '1 day in a row' : 'No streak yet'}
           </Text>
         </View>
-      }>
-      <View className="gap-3">
-        <WeekCircles
-          days={days.map((d) => ({
-            date: d.date,
-            isToday: d.isToday,
-            state: d.logged ? 'done' : d.missed ? 'missed' : d.isToday ? 'open' : d.isFuture ? 'future' : 'none',
-            status: d.logged ? 'weighed in' : d.isToday ? 'not weighed in yet' : d.isFuture ? 'still to come' : 'no weigh-in',
-          }))}
-        />
-        {loggedToday ? null : (
-          <Text className="text-muted-foreground text-sm">
-            {inARow > 0 ? 'Weigh in today to keep your streak going.' : 'Weigh in today to start a streak.'}
-          </Text>
-        )}
-      </View>
-    </Section>
+      }
+      days={days.map((d) => ({
+        date: d.date,
+        isToday: d.isToday,
+        mark: { state: d.logged ? 'done' : d.missed ? 'missed' : d.isToday ? 'open' : d.isFuture ? 'future' : 'none' },
+        status: d.logged ? 'weighed in' : d.isToday ? 'not weighed in yet' : d.isFuture ? 'still to come' : 'no weigh-in',
+      }))}
+      note={loggedToday ? undefined : inARow > 0 ? 'Weigh in today to keep your streak going.' : 'Weigh in today to start a streak.'}
+    />
   );
 }

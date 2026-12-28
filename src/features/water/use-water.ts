@@ -113,8 +113,11 @@ export function useFirstEntry(): Read & { first: Date | null } {
 export function useWaterActions() {
   const userId = useSession().user.id;
   return React.useMemo(() => ({
-    async add(ml: number, at = new Date()) {
-      await db.insert(waterEntries).values({ id: newId(), user_id: userId, drunk_at: toTimestamp(at), amount_ml: ml });
+    /** Returns the new drink's id, so it can be undone. */
+    async add(ml: number, at = new Date()): Promise<string> {
+      const id = newId();
+      await db.insert(waterEntries).values({ id, user_id: userId, drunk_at: toTimestamp(at), amount_ml: ml });
+      return id;
     },
     /** Today's total straight from the database: what's on screen can be a moment behind. */
     async totalToday(): Promise<number> {
