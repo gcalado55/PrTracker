@@ -71,7 +71,7 @@ function ReminderCard({ settings, permission, hasGoal, editing, onEditing, onSav
               <Text testID="reminders-summary" className="font-semibold">{everyLabel(settings.everyHours)}</Text>
               <Text className="text-muted-foreground text-sm">{`${timeLabel(settings.start)} to ${timeLabel(settings.end)}`}</Text>
             </View>
-            <Button testID="reminders-edit" variant="ghost" size="sm" accessibilityLabel="Edit reminders" onPress={() => onEditing(true)}>
+            <Button testID="reminders-edit" variant="ghost" accessibilityLabel="Edit reminders" onPress={() => onEditing(true)}>
               <Text>Edit</Text>
             </Button>
           </View>
@@ -86,7 +86,7 @@ function ReminderCard({ settings, permission, hasGoal, editing, onEditing, onSav
                   ? 'Reminders can’t be shown, because “Water reminders” is turned off in this phone’s notification settings.'
                   : 'Reminders can’t be shown, because notifications are off for PrTracker on this phone.'}
               </Text>
-              <Button testID="reminders-allow" variant="outline" size="sm" onPress={() => ask(ALLOW[permission])}>
+              <Button testID="reminders-allow" variant="outline" onPress={() => ask(ALLOW[permission])}>
                 <Text>{permission === 'ask' ? 'Allow notifications' : 'Open phone settings'}</Text>
               </Button>
             </View>
@@ -96,7 +96,7 @@ function ReminderCard({ settings, permission, hasGoal, editing, onEditing, onSav
               <Text className="text-muted-foreground text-sm">
                 Android may deliver them up to an hour late. Allow exact times to get them on time.
               </Text>
-              <Button testID="reminders-exact" variant="outline" size="sm" onPress={() => ask(requestExactTimes)}>
+              <Button testID="reminders-exact" variant="outline" onPress={() => ask(requestExactTimes)}>
                 <Text>Allow exact times</Text>
               </Button>
             </View>
@@ -106,7 +106,7 @@ function ReminderCard({ settings, permission, hasGoal, editing, onEditing, onSav
       ) : (
         <View className="items-start gap-3">
           <Text className="text-muted-foreground">Get a nudge to drink during the day, on this phone.</Text>
-          <Button testID="reminders-set-up" variant="outline" size="sm" onPress={() => onEditing(true)}>
+          <Button testID="reminders-set-up" variant="outline" onPress={() => onEditing(true)}>
             <Icon name="add" size={18} />
             <Text>Set up reminders</Text>
           </Button>

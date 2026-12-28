@@ -1,9 +1,10 @@
 import * as Haptics from 'expo-haptics';
 import * as React from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { GlassCard } from '@/components/glass/glass-card';
 import { TITLE_MAX_SCALE } from '@/components/screen';
+import { SegmentedSwitch } from '@/components/segmented-switch';
 import { CardContent } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { formatVolumeValue, type VolumeUnit, volumeLabel } from '@/lib/volume';
@@ -11,24 +12,22 @@ import { formatVolumeValue, type VolumeUnit, volumeLabel } from '@/lib/volume';
 import { barLabel } from './format';
 import { PeriodSwitcher } from './period-switcher';
 import { WaterReadError } from './read-status';
-import { useLargeText } from './use-large-text';
 import { type Read, useWaterEntries } from './use-water';
 import { TODAY_ONLY, WaterChart } from './water-chart';
 import {
   barsIn, dayKey, type GoalChange, goalOn, hasNewer, hasOlder, type PeriodKind, periodOf, shiftPeriod, startOfDay, summarizePeriod, totalsByDay,
 } from './water-model';
 
-const KINDS: { kind: PeriodKind; label: string }[] = [
-  { kind: 'week', label: 'Week' },
-  { kind: 'month', label: 'Month' },
-  { kind: 'year', label: 'Year' },
+const KINDS: { id: PeriodKind; label: string }[] = [
+  { id: 'week', label: 'Week' },
+  { id: 'month', label: 'Month' },
+  { id: 'year', label: 'Year' },
 ];
 
 type Props = { now: Date; unit: VolumeUnit; goalRead: Read; goals: GoalChange[]; firstRead: Read; first: Date | null };
 
 /** Water → Trend: a bar per day (or per month of a year), the average and the days the goal was reached. */
 export function WaterTrend({ now, unit, goalRead, goals, firstRead, first }: Props) {
-  const large = useLargeText();
   const [kind, setKind] = React.useState<PeriodKind>('week');
   // A day inside the shown period; null = the current period, which moves on by itself.
   const [anchor, setAnchor] = React.useState<Date | null>(null);
@@ -84,14 +83,7 @@ export function WaterTrend({ now, unit, goalRead, goals, firstRead, first }: Pro
   return (
     <GlassCard testID="water-trend" variant="none" style={{ paddingTop: 0, paddingBottom: 8 }}>
       <CardContent className="gap-4">
-        <View className={large ? 'gap-2' : 'flex-row gap-2'} accessibilityRole="radiogroup">
-          {KINDS.map(({ kind: k, label }) => (
-            <Pressable key={k} testID={`water-period-${k}`} accessibilityRole="radio" accessibilityState={{ checked: kind === k }} aria-checked={kind === k} onPress={() => choose(k)}
-              className={`min-h-10 ${large ? 'py-1' : 'flex-1'} items-center justify-center rounded-lg px-2 ${kind === k ? 'bg-accent' : 'bg-foreground/5'}`}>
-              <Text className={kind === k ? 'text-accent-foreground font-semibold text-sm' : 'text-muted-foreground text-sm'}>{label}</Text>
-            </Pressable>
-          ))}
-        </View>
+        <SegmentedSwitch testID="water-kind" label="Period" options={KINDS} value={kind} onChange={choose} fill />
 
         <PeriodSwitcher period={period} older={older} newer={newer} onMove={move} />
 
@@ -108,7 +100,7 @@ export function WaterTrend({ now, unit, goalRead, goals, firstRead, first }: Pro
           </View>
           <Text testID="water-trend-detail" className="text-muted-foreground text-sm">
             {bar
-              ? `${barLabel(bar.start, kind)}${bar.ml === null ? ` · ${bar.todayOnly ? TODAY_ONLY : 'nothing logged'}` : bar.reached ? ' · goal reached' : ''}`
+              ? `${barLabel(bar.start, kind)}${bar.ml === null ? ` · ${bar.todayOnly ? TODAY_ONLY : 'nothing logged'}` : bar.reached ? ' · goal reached' : bar.unfinished ? ' · so far' : ''}`
               : ready && value === null
                 ? 'Counts full days, so today shows up tomorrow.'
                 : `Touch the graph to see each ${kind === 'year' ? 'month' : 'day'}.`}

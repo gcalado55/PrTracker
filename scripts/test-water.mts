@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { parseTimestamp } from '../src/db/time.ts';
 import { clockText, parseClock } from '../src/features/water/clock.ts';
 import {
-  addDays, barsIn, dayKey, drinkDays, editedTime, entriesOn, fillOf, goalOn, goalPercent, goalReached, hasNewer, hasOlder, parseDayKey, periodOf, shiftPeriod, startOfDay,
-  sumMl, summarizePeriod, timeOn, totalsByDay,
+  addDays, barsIn, dayKey, drinkDays, editedTime, entriesOn, fillOf, goalOn, goalPercent, goalReached, hasNewer, hasOlder, parseDayKey, periodOf, sameDayInWeek, shiftPeriod, startOfDay,
+  sumMl, summarizePeriod, timeOn, totalsByDay, weekMarks,
 } from '../src/features/water/water-model.ts';
 import { limitSwing, MAX_TILT, middleHeight, surfaceTilt } from '../src/features/water/water-tilt.ts';
 import type { GoalChange, WaterEntry } from '../src/features/water/water-model.ts';
@@ -236,5 +236,43 @@ const december = (days: [string, number][]) => barsIn(periodOf('year', new Date(
 assert.deepEqual([december([['2026-12-26', 500]]).ml, december([['2026-12-26', 500]]).todayOnly], [null, true]);
 assert.deepEqual([december([]).ml, december([]).todayOnly], [null, false]);
 assert.deepEqual([december([['2026-12-25', 900], ['2026-12-26', 500]]).ml, december([['2026-12-25', 900], ['2026-12-26', 500]]).todayOnly], [900, false]);
+
+// The week on Log (AC-52, AC-53). Thursday, with a goal from Tuesday on that changes on Wednesday.
+{
+  const now = new Date(2026, 11, 24, 15);
+  const goals = [goal('2026-12-22', 2000), goal('2026-12-23', 1000)];
+  const at = (dayOfMonth: number, ml: number) => entry(new Date(2026, 11, dayOfMonth, 10), ml);
+  const marks = weekMarks(periodOf('week', now), totalsByDay([at(21, 900), at(22, 500), at(23, 1000), at(24, 250), at(24, 250)]), goals, new Date(2026, 11, 21, 10), now);
+  assert.deepEqual(marks.map((m) => m.state), ['logged', 'partial', 'reached', 'partial', 'future', 'future', 'future']);
+  assert.deepEqual(marks.map((m) => m.share), [0, 0.25, 1, 0.5, 0, 0, 0]);
+  assert.deepEqual(marks.map((m) => m.isToday), [false, false, false, true, false, false, false]);
+  assert.deepEqual(marks.map((m) => m.ml), [900, 500, 1000, 500, null, null, null]);
+  // Nothing logged: missed from the day of the first drink, with or without a goal, but not before it. Today is still open.
+  const without = (first: Date | null) => weekMarks(periodOf('week', now), new Map(), goals, first, now).map((m) => m.state).slice(0, 4);
+  assert.deepEqual(without(new Date(2026, 11, 1, 9)), ['missed', 'missed', 'missed', 'open']);
+  assert.deepEqual(without(new Date(2026, 11, 22, 23, 30)), ['none', 'missed', 'missed', 'open']);
+  assert.deepEqual(without(null), ['none', 'none', 'none', 'open']);
+  // More than the goal is still one full ring.
+  assert.equal(weekMarks(periodOf('week', now), totalsByDay([at(23, 5000)]), goals, null, now)[2].share, 1);
+
+  // The arrows keep the weekday, and stop at today.
+  assert.deepEqual(sameDayInWeek(new Date(2026, 11, 24), -1, now), new Date(2026, 11, 17));
+  assert.deepEqual(sameDayInWeek(new Date(2026, 11, 15), 1, now), new Date(2026, 11, 22));
+  assert.deepEqual(sameDayInWeek(new Date(2026, 11, 20), 1, now), new Date(2026, 11, 24));
+  assert.deepEqual(sameDayInWeek(new Date(2027, 0, 2), -1, new Date(2027, 0, 2, 9)), new Date(2026, 11, 26));
+  // Across daylight saving changes: always midnight, always the same weekday.
+  for (const start of [new Date(2026, 2, 12), new Date(2026, 9, 29), new Date(2026, 2, 26), new Date(2026, 9, 22)]) {
+    const later = sameDayInWeek(start, 1, now);
+    assert.deepEqual([later.getHours(), later.getDay()], [0, start.getDay()]);
+    assert.deepEqual(sameDayInWeek(later, -1, now), start);
+  }
+
+  // Today's bar is unfinished until its goal is reached (AC-56). A month of a year never is.
+  const open = (ml: number, on: GoalChange[]) => barsIn(periodOf('week', now), totalsByDay([at(22, 100), at(24, ml)]), on, now).map((b) => b.unfinished);
+  assert.deepEqual(open(500, goals), [false, false, false, true, false, false, false]);
+  assert.deepEqual(open(500, []), [false, false, false, true, false, false, false]);
+  assert.ok(!open(1000, goals).includes(true));
+  assert.ok(!barsIn(periodOf('year', now), totalsByDay([at(24, 500)]), goals, now).some((b) => b.unfinished));
+}
 
 console.log('water calculations ok');

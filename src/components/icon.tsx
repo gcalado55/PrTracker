@@ -1,6 +1,7 @@
 import type { IconProps as PhosphorIconProps, IconWeight } from 'phosphor-react-native';
 import * as React from 'react';
 import { ArchiveIcon } from 'phosphor-react-native/src/icons/Archive';
+import { ArrowCounterClockwiseIcon } from 'phosphor-react-native/src/icons/ArrowCounterClockwise';
 import { BarbellIcon } from 'phosphor-react-native/src/icons/Barbell';
 import { BellIcon } from 'phosphor-react-native/src/icons/Bell';
 import { CalendarBlankIcon } from 'phosphor-react-native/src/icons/CalendarBlank';
@@ -65,6 +66,7 @@ export const ICONS = {
   clients: UsersIcon,
   guest: UserCircleDashedIcon,
   delete: TrashIcon,
+  undo: ArrowCounterClockwiseIcon,
   list: ListBulletsIcon,
   calendar: CalendarBlankIcon,
   goal: TargetIcon,

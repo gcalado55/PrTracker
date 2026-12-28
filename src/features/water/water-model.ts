@@ -153,6 +153,8 @@ export type Bar = {
   future: boolean;
   /** This month, with drinks from today only: there's no average until today is over. */
   todayOnly: boolean;
+  /** Today, while more drinks can still change its result. Never a month. */
+  unfinished: boolean;
 };
 
 /** One bar per day of a week or month, or per month of a year. */
@@ -160,7 +162,9 @@ export function barsIn(period: Period, totals: ReadonlyMap<string, number>, goal
   const today = startOfDay(now);
   const bars: Bar[] = [];
   const add = (start: Date, ml: number | null, goalMl: number | null, todayOnly = false) => {
-    bars.push({ start, ml, goalMl, todayOnly, future: start > today, reached: ml !== null && goalMl !== null && goalReached(ml, goalMl) });
+    const reached = ml !== null && goalMl !== null && goalReached(ml, goalMl);
+    const unfinished = period.kind !== 'year' && start.getTime() === today.getTime() && !reached;
+    bars.push({ start, ml, goalMl, todayOnly, unfinished, reached, future: start > today });
   };
   if (period.kind !== 'year') {
     for (let day = period.start; day < period.end; day = addDays(day, 1)) {
@@ -191,6 +195,44 @@ function averageBetween(start: Date, end: Date, totals: ReadonlyMap<string, numb
     count++;
   }
   return count ? sum / count : null;
+}
+
+// --- The week on Log ---------------------------------------------------------
+
+export type WeekMark = {
+  date: Date;
+  isToday: boolean;
+  ml: number | null;
+  /** How much of that day's goal was drunk, 0 to 1. */
+  share: number;
+  /**
+   * With drinks, reached: at the goal. partial: some of it. logged: there's no goal.
+   * Without, missed: a past day. open: today, still possible. none: before the first drink ever.
+   */
+  state: 'reached' | 'partial' | 'logged' | 'missed' | 'open' | 'none' | 'future';
+};
+
+/** What the week row shows for each day, Monday to Sunday. `first` is the first drink ever logged. Missed and open mean the same as for weigh-ins. */
+export function weekMarks(week: Period, totals: ReadonlyMap<string, number>, goals: readonly GoalChange[], first: Date | null, now: Date): WeekMark[] {
+  const today = startOfDay(now).getTime();
+  const since = first === null ? Infinity : startOfDay(first).getTime();
+  return barsIn(week, totals, goals, now).map(({ start, ml, goalMl, future, reached }) => ({
+    date: start,
+    isToday: start.getTime() === today,
+    ml,
+    share: ml === null ? 0 : fillOf(ml, goalMl) ?? 0,
+    state: future ? 'future'
+      : ml !== null ? (goalMl === null ? 'logged' : reached ? 'reached' : 'partial')
+      : start.getTime() === today ? 'open'
+      : start.getTime() >= since ? 'missed' : 'none',
+  }));
+}
+
+/** The same weekday one week back or forward, but never after today. */
+export function sameDayInWeek(day: Date, by: -1 | 1, now: Date): Date {
+  const next = addDays(day, by * 7);
+  const today = startOfDay(now);
+  return next > today ? today : next;
 }
 
 export type PeriodSummary = {
