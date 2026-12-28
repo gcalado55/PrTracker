@@ -8,7 +8,7 @@ import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
 import { ENTRY_ML, formatVolume, limitsLabel, parseVolume, QUICK_AMOUNTS, toMl, type VolumeUnit, volumeLabel } from '@/lib/volume';
 
-import { FIELD_MAX_SCALE, useLargeText } from './use-large-text';
+import { FIELD_MAX_SCALE, useLargeText } from '@/components/use-large-text';
 
 export const SAVE_FAILED = 'Couldn’t save this drink. Please try again.';
 

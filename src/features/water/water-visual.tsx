@@ -6,6 +6,7 @@ import Animated, {
 import Svg, { Path } from 'react-native-svg';
 import { useResolveClassNames } from 'uniwind';
 
+import { VISUAL_HEIGHT } from '@/components/goal-summary';
 import { Icon } from '@/components/icon';
 import { usePageActive } from '@/components/progress-paged-screen';
 import { useBackdropVisibility } from '@/components/topo/use-backdrop-visibility';
@@ -13,19 +14,20 @@ import { useTopoMotion } from '@/components/topo/use-topo-motion';
 
 import { limitSwing, middleHeight, surfaceTilt } from './water-tilt';
 
-const WIDTH = 120;
-const HEIGHT = 168;
+const BORDER = 2;
+/** Inside the glass. */
+const HEIGHT = VISUAL_HEIGHT - BORDER * 2;
 /** A full glass stops here, just under the rim, so there's room for the water to move. */
 const FULL = HEIGHT - 10;
 const WAVE = 8;
-/** The water's drawing is larger than the glass, so its edges stay outside when it turns. */
-const WATER_WIDTH = WIDTH * 4;
-const WATER_HEIGHT = 260;
+/** The water's drawing is larger than the glass, so its edges stay outside when it turns: this deep, and four glasses wide. */
+const WATER_HEIGHT = 300;
 
 /** The surface, a gentle wave with one crest per glass width, and the water under it. */
-const WATER = `M0 ${WAVE / 2} Q${WIDTH / 4} 0 ${WIDTH / 2} ${WAVE / 2} ${
-  Array.from({ length: 7 }, (_, i) => `T${(WIDTH / 2) * (i + 2)} ${WAVE / 2}`).join(' ')
-} V${WATER_HEIGHT} H0 Z`;
+function waterPath(glass: number): string {
+  const crests = Array.from({ length: 7 }, (_, i) => `T${(glass / 2) * (i + 2)} ${WAVE / 2}`).join(' ');
+  return `M0 ${WAVE / 2} Q${glass / 4} 0 ${glass / 2} ${WAVE / 2} ${crests} V${WATER_HEIGHT} H0 Z`;
+}
 
 /**
  * A glass that fills from the bottom as the day's goal gets closer. On a phone
@@ -34,7 +36,8 @@ const WATER = `M0 ${WAVE / 2} Q${WIDTH / 4} 0 ${WIDTH / 2} ${WAVE / 2} ${
  * an SVG isn't redrawn on Android. withTiming jumps to the end with Reduce
  * Motion on. Decorative: the numbers beside it say the same to screen readers.
  */
-export function WaterVisual({ fill }: { /** 0 to 1; null without a goal. */ fill: number | null }) {
+export function WaterVisual({ width, fill }: { width: number; /** 0 to 1; null without a goal. */ fill: number | null }) {
+  const glass = width - BORDER * 2;
   const color = useResolveClassNames('text-primary').color as string | undefined;
   const level = useSharedValue(0);
   const tilt = useSharedValue(0);
@@ -55,7 +58,7 @@ export function WaterVisual({ fill }: { /** 0 to 1; null without a goal. */ fill
     const hidden = Math.max(0, WAVE - height);
     return {
       transform: [
-        { translateY: HEIGHT - middleHeight(height, angle, WIDTH, HEIGHT) - WAVE / 2 + hidden },
+        { translateY: HEIGHT - middleHeight(height, angle, glass, HEIGHT) - WAVE / 2 + hidden },
         { rotate: `${angle}rad` },
       ],
     };
@@ -67,12 +70,12 @@ export function WaterVisual({ fill }: { /** 0 to 1; null without a goal. */ fill
       aria-hidden
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      className="border-foreground/25 bg-foreground/5 overflow-hidden border-2"
-      style={styles.glass}>
+      className="border-foreground/25 bg-foreground/5 overflow-hidden"
+      style={[styles.glass, { width }]}>
       {moving ? <TiltSensor tilt={tilt} /> : null}
-      <Animated.View testID="water-level" style={[styles.water, water]}>
-        <Svg width={WATER_WIDTH} height={WATER_HEIGHT}>
-          <Path d={WATER} fill={color} />
+      <Animated.View testID="water-level" style={[styles.water, { left: glass * -1.5, width: glass * 4 }, water]}>
+        <Svg width={glass * 4} height={WATER_HEIGHT}>
+          <Path d={waterPath(glass)} fill={color} />
         </Svg>
       </Animated.View>
       {/* Quarter marks. */}
@@ -111,12 +114,12 @@ function TiltSensor({ tilt }: { tilt: SharedValue<number> }) {
 
 const styles = StyleSheet.create({
   glass: {
-    width: WIDTH + 4, height: HEIGHT + 4,
+    height: VISUAL_HEIGHT, borderWidth: BORDER,
     borderTopLeftRadius: 10, borderTopRightRadius: 10, borderBottomLeftRadius: 28, borderBottomRightRadius: 28,
   },
   // Turns around the middle of the surface.
   water: {
-    position: 'absolute', top: 0, left: (WIDTH - WATER_WIDTH) / 2, width: WATER_WIDTH, height: WATER_HEIGHT,
+    position: 'absolute', top: 0, height: WATER_HEIGHT,
     transformOrigin: ['50%', WAVE / 2, 0],
   },
 });

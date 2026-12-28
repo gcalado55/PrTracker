@@ -1,8 +1,8 @@
 import * as React from 'react';
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 
+import { GoalSummary } from '@/components/goal-summary';
 import { Icon } from '@/components/icon';
-import { TITLE_MAX_SCALE } from '@/components/screen';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { formatVolume, formatVolumeLeft, formatVolumeValue, type VolumeUnit, volumeLabel } from '@/lib/volume';
@@ -12,7 +12,6 @@ import { EntryDialog } from './entry-dialog';
 import { QuickAdd } from './quick-add';
 import { ReminderSettingsSection } from './reminder-settings';
 import { WaterReadError } from './read-status';
-import { useLargeText } from './use-large-text';
 import { type Read, useWaterActions, useWaterEntries } from './use-water';
 import { WaterGoalDialog } from './water-goal-dialog';
 import {
@@ -35,7 +34,6 @@ export function WaterLog({ now, unit, goalRead, goals, firstRead, first, picked,
   // The drink added last, which can be undone until another day shows or Water is left.
   const [added, setAdded] = React.useState<{ id: string; day: string } | null>(null);
   const [undoFailed, setUndoFailed] = React.useState(false);
-  const large = useLargeText();
   const today = startOfDay(now);
   const day = picked ?? today;
   const key = dayKey(day);
@@ -88,20 +86,20 @@ export function WaterLog({ now, unit, goalRead, goals, firstRead, first, picked,
 
       <WaterReadError reads={[read, goalRead, firstRead]} />
 
-      <View className={large ? 'gap-4' : 'flex-row items-center gap-6'}>
-        <WaterVisual fill={total === null ? 0 : goalRead.ready ? fillOf(total, goal) : 0} />
-        <View className={`items-start gap-3 ${large ? '' : 'flex-1'}`}>
-          <DayTotal total={total} failed={read.error} goal={goal} goalKnown={goalRead.ready} isToday={isToday} unit={unit} />
-          {/* A change counts from today on, so earlier days don't offer it. */}
-          {isToday && goalRead.ready ? (
-            <Button testID={goal === null ? 'water-goal-set' : 'water-goal-edit'} variant="outline" accessibilityLabel={goal === null ? 'Set daily goal' : 'Edit daily goal'}
-              onPress={() => setEditingGoal(true)}>
-              <Icon name="goal" size={18} />
-              <Text>{goal === null ? 'Set goal' : 'Edit goal'}</Text>
-            </Button>
-          ) : null}
-        </View>
-      </View>
+      <GoalSummary
+        testID="water"
+        visual={(width) => <WaterVisual width={width} fill={total === null ? 0 : goalRead.ready ? fillOf(total, goal) : 0} />}
+        value={total === null ? null : formatVolumeValue(total, unit)}
+        unit={volumeLabel(unit)}
+        goal={total !== null && goal !== null ? {
+          detail: `of ${formatVolume(goal, unit)} · ${goalPercent(total, goal)}%`,
+          left: formatVolumeLeft(total, goal, unit),
+          reached: goalReached(total, goal),
+        } : null}
+        hint={total === null ? (read.error ? null : 'Loading…') : !goalRead.ready ? null : isToday ? 'Set a goal to fill the glass.' : 'No goal for this day.'}
+        // A change counts from today on, so earlier days don't offer it.
+        button={isToday && goalRead.ready ? { name: 'daily goal', isSet: goal !== null, onPress: () => setEditingGoal(true) } : null}
+      />
 
       <View className="gap-2">
         {isToday ? (
@@ -136,38 +134,5 @@ export function WaterLog({ now, unit, goalRead, goals, firstRead, first, picked,
       <EntryDialog target={adding ? { day } : null} now={now} unit={unit} onClose={() => setAdding(false)} onSave={(ml, at) => add(ml, at)} onDelete={actions.remove} />
       <WaterGoalDialog open={editingGoal} onOpenChange={setEditingGoal} goalMl={goal} unit={unit} onSave={actions.setGoal} />
     </>
-  );
-}
-
-function DayTotal({ total, failed, goal, goalKnown, isToday, unit }: {
-  total: number | null; failed: boolean; goal: number | null; goalKnown: boolean; isToday: boolean; unit: VolumeUnit;
-}) {
-  const reached = total !== null && goal !== null && goalReached(total, goal);
-  return (
-    <View accessible accessibilityLiveRegion={Platform.OS === 'web' ? 'polite' : undefined} className="gap-1">
-      <View className="flex-row flex-wrap items-baseline gap-x-1.5">
-        <Text testID="water-total" maxFontSizeMultiplier={TITLE_MAX_SCALE} className="text-primary-text font-bold text-[44px] leading-[52px]">
-          {total === null ? '–' : formatVolumeValue(total, unit)}
-        </Text>
-        <Text className="text-muted-foreground font-medium text-lg">{volumeLabel(unit)}</Text>
-      </View>
-      {total === null ? (
-        failed ? null : <Text className="text-muted-foreground text-sm">Loading…</Text>
-      ) : goal !== null ? (
-        <>
-          <Text className="text-muted-foreground text-sm">{`of ${formatVolume(goal, unit)} · ${goalPercent(total, goal)}%`}</Text>
-          {reached ? (
-            <View className="flex-row items-center gap-1.5">
-              <Icon name="done" size={18} weight="bold" color="primary-text" />
-              <Text testID="water-reached" className="font-semibold">Goal reached</Text>
-            </View>
-          ) : (
-            <Text testID="water-left" className="font-semibold">{`${formatVolumeLeft(total, goal, unit)} to go`}</Text>
-          )}
-        </>
-      ) : goalKnown ? (
-        <Text className="text-muted-foreground text-sm">{isToday ? 'Set a goal to fill the glass.' : 'No goal for this day.'}</Text>
-      ) : null}
-    </View>
   );
 }

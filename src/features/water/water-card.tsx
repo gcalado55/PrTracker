@@ -13,7 +13,7 @@ import { confirmAdded } from './announce';
 import { SAVE_FAILED } from './quick-add';
 import { WaterReadError } from './read-status';
 import { useNow, useWaterActions, useWaterEntries, useWaterGoals } from './use-water';
-import { useLargeText } from './use-large-text';
+import { useLargeText } from '@/components/use-large-text';
 import { useVolumeUnit } from './use-volume-unit';
 import { addDays, dayKey, fillOf, goalOn, goalReached, startOfDay, sumMl } from './water-model';
 
