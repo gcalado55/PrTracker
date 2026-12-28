@@ -52,9 +52,14 @@ export function Glass({
   const screenBackdrop = useGlassBackdrop();
   const backdrop = blurTarget ?? screenBackdrop;
   const tint = useCSSVariable('--color-glass-tint');
+  const clearTint = useCSSVariable('--color-glass-clear-tint');
   const edge = useCSSVariable('--color-glass-edge');
   const isDark = theme === 'dark';
   const clear = variant === 'clear';
+  // Clear glass on Android: hardly any blur and its own tint, so the lines stay
+  // as visible as through Liquid Glass. In dark mode that also has a thin edge.
+  const androidClear = clear && Platform.OS === 'android';
+  const outlined = showEdge || (androidClear && isDark);
 
   if (LIQUID_GLASS && !forceFallback) {
     return (
@@ -79,8 +84,9 @@ export function Glass({
       <BlurView
         style={surfaceFill}
         // 'clear' blurs much less, so the background stays recognisable.
-        intensity={(Platform.OS === 'android' ? 60 : 40) * (clear ? 0.35 : 1)}
-        tint={isDark ? 'systemThinMaterialDark' : 'systemThinMaterialLight'}
+        intensity={androidClear ? 5 : (Platform.OS === 'android' ? 60 : 40) * (clear ? 0.35 : 1)}
+        // Android draws the thin light material as mid grey; the chrome one is white, like Liquid Glass.
+        tint={isDark ? 'systemThinMaterialDark' : Platform.OS === 'android' ? 'systemChromeMaterialLight' : 'systemThinMaterialLight'}
         // Android blurs only a <GlassTarget>; until one is known (first
         // render), use the plain tint so the real blur isn't disabled.
         blurMethod={backdrop ? 'dimezisBlurViewSdk31Plus' : 'none'}
@@ -91,10 +97,12 @@ export function Glass({
         pointerEvents="none"
         style={[
           surfaceFill,
-          { backgroundColor: typeof tint === 'string' ? tint : undefined, opacity: clear ? 0.35 : 1 },
+          androidClear
+            ? { backgroundColor: typeof clearTint === 'string' ? clearTint : undefined }
+            : { backgroundColor: typeof tint === 'string' ? tint : undefined, opacity: clear ? 0.35 : 1 },
         ]}
       />
-      {showEdge && (
+      {outlined && (
         <View
           pointerEvents="none"
           style={[

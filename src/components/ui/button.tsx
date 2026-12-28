@@ -103,6 +103,8 @@ function Button({ className, variant, size, ...props }: ButtonProps) {
       <Pressable
         className={cn(props.disabled && 'opacity-50', buttonVariants({ variant, size }), glassFill, className)}
         role="button"
+        // Android would fade the label and the fill separately, leaving the label paler than on iOS.
+        needsOffscreenAlphaCompositing={!!props.disabled}
         {...props}
       />
     </TextClassContext.Provider>

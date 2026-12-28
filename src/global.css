@@ -10,7 +10,7 @@
  * React Native Reusables components use them.
  *
  * App-specific tokens (not from tweakcn): primary-text, pr, glass-tint,
- * glass-edge, topo-minor, topo-major.
+ * glass-clear-tint, glass-edge, topo-minor, topo-major.
  */
 @layer theme {
   :root {
@@ -48,6 +48,8 @@
       --color-pr-foreground: #ffffff;
       /* Glass fallback (Android / iOS < 26): tint over the blurred backdrop */
       --color-glass-tint: #ffffff8c;
+      /* Android's clear glass, for cards: matched to Liquid Glass on iPhone */
+      --color-glass-clear-tint: #ffffffbf;
       --color-glass-edge: #ffffffb3;
       /* Topographic backdrop: thin contour lines and every 4th, heavier line */
       --color-topo-minor: #0b0b0c1c;
@@ -83,7 +85,8 @@
       --color-chart-5: #4a4d48;
       --color-pr: #c6f432;
       --color-pr-foreground: #0b0b0c;
-      --color-glass-tint: #18191b99;
+      --color-glass-tint: #35363899;
+      --color-glass-clear-tint: #ffffff17;
       --color-glass-edge: #ffffff2e;
       --color-topo-minor: #ffffff1c;
       --color-topo-major: #ffffff3d;
