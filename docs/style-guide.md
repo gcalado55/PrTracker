@@ -224,7 +224,7 @@ Use `<Icon>` from `@/components/icon`. Don't import Phosphor directly.
 - Use `variant="none"` for open sections, following Progress. Keep headings aligned with the screen title.
 - Controls on glass use translucent fills and subtle edges. Use `bg-foreground/5` for small stat tiles.
 - On Android, glass must blur the screen's separate `GlassTarget`. Keep the existing screen provider and shared components.
-- Preserve light-mode contrast and the existing dark-mode glass treatment.
+- Preserve light-mode contrast and the existing dark-mode glass treatment. iPhone's Liquid Glass is the reference: Android's tints (`--color-glass-tint`, `--color-glass-clear-tint`) are matched to it, so compare both platforms after changing either.
 
 ## Motion
 
