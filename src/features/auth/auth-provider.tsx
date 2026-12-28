@@ -1,7 +1,7 @@
 import type { AuthError, Session } from '@supabase/supabase-js';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as React from 'react';
 
-import { powersync } from '@/db/database';
 import { supabase } from '@/lib/supabase';
 import { LOCAL_PREVIEW, PREVIEW_USER_ID } from '@/lib/preview';
 
@@ -30,6 +30,9 @@ type AuthContextValue = AuthState & {
 };
 
 const AuthContext = React.createContext<AuthContextValue | null>(null);
+const DELETED_OWNER_KEY = 'prtracker.deleted-owner-pending-purge';
+let currentOwner: string | null = null;
+export function getCurrentAuthOwner() { return currentOwner; }
 
 function classify(error: AuthError | Error | null): StartupProblem {
   if (!error) return 'unknown';
@@ -59,12 +62,16 @@ async function getOrCreateSession(): Promise<{ session: Session } | { problem: S
       },
     };
   }
-  const { data } = await supabase.auth.getSession();
-  if (data.session) return { session: data.session };
-
-  const { data: created, error } = await supabase.auth.signInAnonymously();
-  if (error || !created.session) return { problem: classify(error) };
-  return { session: created.session };
+  try {
+    const { data, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) return { problem: classify(sessionError) };
+    if (data.session) return { session: data.session };
+    const { data: created, error } = await supabase.auth.signInAnonymously();
+    if (error || !created.session) return { problem: classify(error) };
+    return { session: created.session };
+  } catch (error) {
+    return { problem: classify(error instanceof Error ? error : null) };
+  }
 }
 
 function toAuthState(result: Awaited<ReturnType<typeof getOrCreateSession>>): AuthState {
@@ -73,35 +80,90 @@ function toAuthState(result: Awaited<ReturnType<typeof getOrCreateSession>>): Au
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = React.useState<AuthState>({ status: 'loading' });
+  const sequence = React.useRef(0);
+  const deleting = React.useRef(false);
+  const activeOwner = React.useRef<string | null>(null);
+  const pendingDeletion = React.useRef<string | null>(null);
 
   const establish = React.useCallback(async () => {
-    setState(toAuthState(await getOrCreateSession()));
+    const request = ++sequence.current;
+    currentOwner = null;
+    setState({ status: 'loading' });
+    try {
+      const deletedOwner = pendingDeletion.current ?? await AsyncStorage.getItem(DELETED_OWNER_KEY);
+      if (deletedOwner) {
+        const { deleteLocalOwner } = await import('@/db/sync-provider');
+        await deleteLocalOwner(deletedOwner);
+        await AsyncStorage.removeItem(DELETED_OWNER_KEY);
+        pendingDeletion.current = null;
+      }
+      const result = await getOrCreateSession();
+      if (request === sequence.current) {
+        activeOwner.current = 'session' in result ? result.session.user.id : null;
+        currentOwner = activeOwner.current;
+        setState(toAuthState(result));
+      }
+    } catch {
+      if (request === sequence.current) setState({ status: 'error', problem: 'unknown' });
+    }
   }, []);
 
   React.useEffect(() => {
     // State is set in the callback once the session is ready, not synchronously in the effect.
-    getOrCreateSession().then((result) => setState(toAuthState(result)));
-    if (LOCAL_PREVIEW) return;
+    let mounted = true;
+    Promise.resolve().then(() => { if (mounted) void establish(); });
+    if (LOCAL_PREVIEW) return () => { mounted = false; currentOwner = null; sequence.current++; };
     // Keep the session fresh (token refreshes, sign-outs on other tabs on web).
     // Only set state here: calling Supabase inside this callback can deadlock.
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session) setState({ status: 'signed-in', session });
+      if (pendingDeletion.current && session?.user.id === pendingDeletion.current) return;
+      if (session) {
+        sequence.current++;
+        activeOwner.current = session.user.id;
+        currentOwner = session.user.id;
+        setState({ status: 'signed-in', session });
+      } else {
+        sequence.current++;
+        activeOwner.current = null;
+        currentOwner = null;
+        setState({ status: 'loading' });
+        if (!deleting.current) setTimeout(() => { void establish(); }, 0);
+      }
     });
-    return () => data.subscription.unsubscribe();
-  }, []);
+    return () => { mounted = false; currentOwner = null; sequence.current++; data.subscription.unsubscribe(); };
+  }, [establish]);
 
   const deleteAccount = React.useCallback(async () => {
     if (LOCAL_PREVIEW) throw new Error('Account deletion is unavailable in the local preview.');
+    if (state.status !== 'signed-in') throw new Error('No account is signed in.');
+    const owner = state.session.user.id;
     const { error } = await supabase.functions.invoke('delete-account', { method: 'POST' });
     if (error) throw error;
-    // The server account is gone: wipe its rows (and unsent changes) from this device,
-    // drop the local session and start a new guest account.
-    await powersync.disconnectAndClear();
-    // (supabase-js still calls /logout, which answers 403 for a deleted user; it clears
-    // the local session regardless, so that error is expected and harmless.)
-    await supabase.auth.signOut({ scope: 'local' });
-    await establish();
-  }, [establish]);
+    const stillCurrent = activeOwner.current === owner;
+    deleting.current = true;
+    pendingDeletion.current = owner;
+    if (stillCurrent) {
+      sequence.current++;
+      activeOwner.current = null;
+      currentOwner = null;
+      setState({ status: 'loading' });
+    }
+    try {
+      await AsyncStorage.setItem(DELETED_OWNER_KEY, owner);
+      const { deleteLocalOwner } = await import('@/db/sync-provider');
+      await deleteLocalOwner(owner);
+      await AsyncStorage.removeItem(DELETED_OWNER_KEY);
+      pendingDeletion.current = null;
+      const { data } = await supabase.auth.getSession();
+      if (stillCurrent && data.session?.user.id === owner) await supabase.auth.signOut({ scope: 'local' });
+    } catch (problem) {
+      if (stillCurrent) setState({ status: 'error', problem: 'unknown' });
+      throw problem;
+    } finally {
+      deleting.current = false;
+    }
+    if (stillCurrent && activeOwner.current === null) await establish();
+  }, [establish, state]);
 
   const value = React.useMemo<AuthContextValue>(
     () => ({ ...state, retry: establish, deleteAccount }),

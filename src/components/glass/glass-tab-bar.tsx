@@ -26,7 +26,6 @@ export const TAB_BAR_HEIGHT = 64;
  */
 export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
-
   return (
     <View
       pointerEvents="box-none"

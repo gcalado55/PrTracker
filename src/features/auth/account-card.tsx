@@ -32,6 +32,7 @@ export function AccountCard() {
       <Text className="text-muted-foreground text-xs" selectable>
         Account ID {session.user.id.slice(0, 8)}
       </Text>
+      <Text className="text-muted-foreground text-sm">Personal exercise definitions stay on this device across accounts. Personal exercise logs belong to the signed-in account and are not backed up to the cloud.</Text>
     </ProfileSection>
   );
 }
@@ -71,7 +72,7 @@ export function AccountActions() {
             <AlertDialogHeader>
               <AlertDialogTitle>Delete your account?</AlertDialogTitle>
               <AlertDialogDescription>
-                This permanently deletes your workouts, plans, body weight log and trainer links. It can&apos;t be undone.
+                This permanently deletes your workouts, plans, body weight log and trainer links. Personal exercise definitions remain on this device. It can&apos;t be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
             {error ? <Text className="text-destructive text-sm">{error}</Text> : null}

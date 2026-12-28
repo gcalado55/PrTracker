@@ -4,7 +4,7 @@
 
 - **First launch:** the app creates an **anonymous (guest) account** with `supabase.auth.signInAnonymously()`. There's no form, and the user can start logging right away. It's a real Supabase user (`is_anonymous = true`) with a profile, and the security rules treat it like any signed-in user.
 - **Later launches:** the saved session is reused (AsyncStorage on iOS and Android, localStorage on web), online or offline. Tokens refresh automatically while the app is in the foreground.
-- **The first launch needs signal**, because the server has to create the account. If it fails, the app shows a "Connect to get started" screen with **Try again** instead of the tabs. If guest sign-in is turned off on the server, the screen says so.
+- **The first launch needs signal to create an account.** While sign-in is pending or has failed, the startup screen offers the device exercise library. Shared exercises and personal definitions can be browsed, created, edited and shared without an account or network. Personal workout logs require a signed-in owner.
 - **Later (not built yet):** linking Apple, Google or email to the guest account. Linking keeps the same user ID, so no data has to move.
 
 Code:
@@ -12,7 +12,7 @@ Code:
 - `src/lib/database.types.ts`: types generated from the database. Run `npm run db:types` after changing a migration.
 - `src/features/auth/auth-provider.tsx`: `AuthProvider`, `useAuth()` and `useSession()`.
 - `src/features/auth/startup-error.tsx`: the screen shown when the first sign-in fails.
-- `src/app/_layout.tsx`: the splash screen stays up until the session is known.
+- `src/app/_layout.tsx`: offers the pre-session library while account setup is pending.
 
 ## Deleting an account
 
@@ -24,7 +24,9 @@ The app can't delete users through the API: the security rules forbid it. So it 
 
 The server key exists only inside Supabase; the app never has it. The function has no dependencies (plain `fetch`). Its `verify_jwt` setting is off because step 1 already verifies the caller.
 
-Afterwards the app wipes the on-device database (including changes that were never uploaded), clears its local session and starts a new guest account.
+After confirmed deletion the app hides account screens and purges that owner's local log and recovery records before starting a new guest account. Device-wide exercise definitions remain. Unclassified pending transactions block cleanup rather than being silently discarded; startup retries the pending cleanup.
+
+Account transitions serialize preservation, disconnection and initialization. Device definitions remain visible across account changes; personal log data is scoped to its owner. A queued transaction from a previous owner blocks cache clearing and account initialization until it can be recovered safely.
 
 ## Running against the local Supabase
 

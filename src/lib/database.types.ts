@@ -27,14 +27,14 @@ isOneToOne: false
                   ]
                 },"exercises": {
                   Row: {
-                    "archived_at": string | null,"body_region": string,"created_at": string,"equipment": string,"id": string,"kind": string,"muscle": string | null,"name": string,"owner_id": string | null,"updated_at": string
+                    "archived_at": string | null,"body_region": string | null,"created_at": string,"edit_id": string | null,"edited_at": string | null,"equipment": string | null,"id": string,"kind": string | null,"muscle": string | null,"name": string,"owner_id": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"body_region": string,"created_at"?: string,"equipment": string,"id"?: string,"kind"?: string,"muscle"?: string | null,"name": string,"owner_id"?: string | null,"updated_at"?: string
+                    "archived_at"?: string | null,"body_region"?: string | null,"created_at"?: string,"edit_id"?: string | null,"edited_at"?: string | null,"equipment"?: string | null,"id"?: string,"kind"?: string | null,"muscle"?: string | null,"name": string,"owner_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "archived_at"?: string | null,"body_region"?: string,"created_at"?: string,"equipment"?: string,"id"?: string,"kind"?: string,"muscle"?: string | null,"name"?: string,"owner_id"?: string | null,"updated_at"?: string
+                    "archived_at"?: string | null,"body_region"?: string | null,"created_at"?: string,"edit_id"?: string | null,"edited_at"?: string | null,"equipment"?: string | null,"id"?: string,"kind"?: string | null,"muscle"?: string | null,"name"?: string,"owner_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -125,14 +125,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"display_name": string | null,"id": string,"is_trainer": boolean,"unit_pref": string,"updated_at": string
+                    "created_at": string,"display_name": string | null,"goal_start_kg": number | null,"goal_weight_kg": number | null,"id": string,"is_trainer": boolean,"unit_pref": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"display_name"?: string | null,"id": string,"is_trainer"?: boolean,"unit_pref"?: string,"updated_at"?: string
+                    "created_at"?: string,"display_name"?: string | null,"goal_start_kg"?: number | null,"goal_weight_kg"?: number | null,"id": string,"is_trainer"?: boolean,"unit_pref"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"display_name"?: string | null,"id"?: string,"is_trainer"?: boolean,"unit_pref"?: string,"updated_at"?: string
+                    "created_at"?: string,"display_name"?: string | null,"goal_start_kg"?: number | null,"goal_weight_kg"?: number | null,"id"?: string,"is_trainer"?: boolean,"unit_pref"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -221,7 +221,27 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "save_personal_exercise":
+{ Args: { "p_archived_at": string,"p_body_region": string,"p_edit_id": string,"p_edited_at": string,"p_equipment": string,"p_id": string,"p_kind": string,"p_muscle": string,"p_name": string,"p_owner_id": string }; Returns: {
+              "archived_at": string | null,
+"body_region": string | null,
+"created_at": string,
+"edit_id": string | null,
+"edited_at": string | null,
+"equipment": string | null,
+"id": string,
+"kind": string | null,
+"muscle": string | null,
+"name": string,
+"owner_id": string | null,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "exercises"
+        isOneToOne: true
+        isSetofReturn: false
+      } }
           }
           Enums: {
             [_ in never]: never

@@ -1,3 +1,6 @@
+import { ShareNetworkIcon } from 'phosphor-react-native/src/icons/ShareNetwork';
+import { PencilSimpleIcon } from 'phosphor-react-native/src/icons/PencilSimple';
+import { StarIcon } from 'phosphor-react-native/src/icons/Star';
 import type { IconProps as PhosphorIconProps, IconWeight } from 'phosphor-react-native';
 import * as React from 'react';
 import { BarbellIcon } from 'phosphor-react-native/src/icons/Barbell';
@@ -18,6 +21,7 @@ import { PaperPlaneTiltIcon } from 'phosphor-react-native/src/icons/PaperPlaneTi
 import { PlusIcon } from 'phosphor-react-native/src/icons/Plus';
 import { PlayIcon } from 'phosphor-react-native/src/icons/Play';
 import { ScalesIcon } from 'phosphor-react-native/src/icons/Scales';
+import { SlidersHorizontalIcon } from 'phosphor-react-native/src/icons/SlidersHorizontal';
 import { SunIcon } from 'phosphor-react-native/src/icons/Sun';
 import { TimerIcon } from 'phosphor-react-native/src/icons/Timer';
 import { TargetIcon } from 'phosphor-react-native/src/icons/Target';
@@ -40,6 +44,10 @@ export const ICONS = {
   plans: ClipboardIcon,
   history: ClockCounterClockwiseIcon,
   exercises: BarbellIcon,
+  favorite: StarIcon,
+  edit: PencilSimpleIcon,
+  share: ShareNetworkIcon,
+  filters: SlidersHorizontalIcon,
   progress: ChartLineUpIcon,
   profile: UserIcon,
   timer: TimerIcon,

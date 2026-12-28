@@ -7,7 +7,7 @@ import { Text } from '@/components/ui/text';
 import { useSession } from '@/features/auth/auth-provider';
 import { ProfileDisclosure, ProfileSection } from '@/features/profile/profile-section';
 
-import { POWERSYNC_URL } from './connector';
+import { POWERSYNC_URL, PRIVACY_COMPATIBLE_SYNC } from './connector';
 import { bodyWeights, db, exercises } from './index';
 
 /** Local changes not yet accepted by the server (PowerSync's upload queue). */
@@ -48,14 +48,17 @@ export function SyncCard() {
   if (!POWERSYNC_URL) {
     title = 'This device only';
     description = 'Sync isn’t set up in this build. Everything is saved on this phone.';
+  } else if (!PRIVACY_COMPATIBLE_SYNC) {
+    title = 'Sync paused';
+    description = 'Account sync will resume when a compatible privacy configuration is available.';
   } else if (!status.connected) {
     title = 'Offline';
     description = pending
       ? `${plural(pending, 'change')} saved on this phone, waiting to upload when you’re back online.`
-      : 'Everything is saved on this phone and syncs when you’re back online.';
+      : 'Account data syncs when you’re back online.';
   } else if (pending || status.dataFlowStatus.uploading || status.dataFlowStatus.downloading) {
     title = 'Syncing…';
-    description = pending ? `Uploading ${plural(pending, 'change')}.` : 'Getting the latest changes.';
+    description = pending ? `${plural(pending, 'change')} waiting to finish.` : 'Getting the latest changes.';
   } else {
     title = 'Up to date';
     description = status.lastSyncedAt ? `Last synced ${timeAgo(status.lastSyncedAt)}.` : 'All changes are saved.';
@@ -67,6 +70,7 @@ export function SyncCard() {
         <Text testID="sync-title" className="text-xl font-semibold">{title}</Text>
         <Text className="text-muted-foreground text-sm">{description}</Text>
       </View>
+      <Text className="text-muted-foreground text-sm">Personal exercise definitions and logs stay on this device.</Text>
       {__DEV__ ? <SyncDevTools /> : null}
     </ProfileSection>
   );

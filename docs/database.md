@@ -1,6 +1,6 @@
 # Database
 
-Supabase Postgres is the server copy of the data. Each phone keeps its own copy in SQLite (PowerSync, Phase 1 step 4) and syncs when it has signal.
+Supabase Postgres stores account-backed data. Each phone also has PowerSync SQLite. Personal exercise definitions and personal exercise logs are device-only; they are not backed up to Supabase. Logs are scoped to a signed-in account, while definitions are visible across accounts on the same device. Uninstalling the app or losing the device can lose both.
 
 - Schema: `supabase/migrations/20261206120000_core_schema.sql`
 - Security rules (RLS): `supabase/migrations/20261206120100_security_rules.sql`
@@ -12,7 +12,10 @@ Supabase Postgres is the server copy of the data. Each phone keeps its own copy 
 | Table | What it holds | Owner column |
 |---|---|---|
 | `profiles` | One per user (anonymous users included): display name, kg/lb, trainer mode. Created automatically on sign-up. | `id` |
-| `exercises` | `owner_id` null = the global library; otherwise a user's custom exercise. `body_region` + optional `muscle`, equipment and kind. Archived (`archived_at`), never deleted. | `owner_id` |
+| `exercises` | Server-backed shared catalog and retained legacy personal rows. The device library reads only shared rows from this replica. | `owner_id` |
+| `personal_exercises` | Local-only device-wide definitions, with optional classifications and stable IDs. | none |
+| `personal_exercise_sets`, `personal_exercise_workouts`, `personal_set_overrides` | Local-only personal log records and overrides for retained legacy cloud history. | `owner_id` |
+| `exercise_recovery`, `exercise_migration` | Private preservation snapshots and idempotent migration markers; not library sources. | `owner_id` |
 | `plans` | Training plans ("Monday Chest"). `weekdays` is a bitmask: Mon = 1, Tue = 2, … Sun = 64. `source_assignment_id` is set when the plan is a copy of one a trainer sent. | `owner_id` |
 | `plan_exercises` | The exercises in a plan, with target sets, rep range (`target_reps_min`–`target_reps_max`), weight and rest. | `owner_id` |
 | `workouts` | One gym session. Keeps the plan's `name`, so history still reads well if the plan is renamed or deleted. | `user_id` |
@@ -30,9 +33,9 @@ PRs (personal records) aren't stored. The app computes them from `workout_sets`.
 - **Measurements are `double precision`, not `numeric`.** PowerSync sends `numeric` to the phone as text. `double precision` stays a number.
 - **Child rows store their owner's ID** (`plan_exercises.owner_id`, `workout_sets.user_id`). The security rules and the sync rules can then filter on one column without joins. A composite foreign key, e.g. `(plan_id, owner_id) → plans (id, owner_id)`, makes sure the copy always matches the parent.
 - **No uniqueness rules on what users type.** If two offline phones both create "Hip Thrust", a unique rule would make the second upload fail forever. Only the global exercise library has unique names, because only migrations write it.
-- **Plans and workouts may only use global exercises or the owner's own.** A database trigger checks this. When a client accepts a trainer's plan that uses the trainer's custom exercises, the app copies those exercises into the client's library.
+- **Server plans and workouts may only use global exercises or the owner's legacy server exercise.** A database trigger checks this. Device-only IDs must not be written into synced plan references.
 - **Exercises are archived, not deleted.** Old workouts keep pointing at a real exercise.
-- **Deleting an account deletes everything the user owns** (cascade from `auth.users`).
+- **Deleting an account deletes its server-owned data** (cascade from `auth.users`); device-wide exercise definitions remain on the device.
 
 ## The exercise library
 
@@ -43,6 +46,10 @@ Each exercise has two levels (`supabase/migrations/20261206125000_exercise_muscl
 - **`muscle`**: the specific muscle inside that region. It's null when the exercise trains the whole region (full body, cardio), or when a user's custom exercise only names its region.
 
 A check constraint keeps every muscle inside its own region. "chest / biceps" is rejected.
+
+The checked-in catalog is generated from the library migration by `node scripts/generate-exercise-catalog.mts`; use `--check` to verify exact parity. It is read-only and is never seeded into the PowerSync upload queue.
+
+Personal saves write `personal_exercises` locally and never call the old exercise RPC. Archive and restore retain the same ID. The migration preserves locally available legacy replicas and snapshots before cache transitions, converts only verified owner data, and leaves ambiguous cases in private recovery. Cloud-only legacy rows cannot be discovered or recovered automatically. Existing server history and RPC definitions are retained; this local change does not delete them. A share code carries definition fields only, not logs or statistics.
 
 | Region | Muscle | Count | Exercises |
 |---|---|---|---|

@@ -1,16 +1,6 @@
-import { Screen } from '@/components/screen';
-import { GlassCard } from '@/components/glass/glass-card';
-import { CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useSession } from '@/features/auth/auth-provider';
+import { ExerciseLibrary } from '@/features/exercises/exercise-library';
 
 export default function ExercisesScreen() {
-  return (
-    <Screen title="Exercises" backdropRoute="exercises" collapsibleTitle subtitle="Your exercise library.">
-      <GlassCard>
-        <CardHeader>
-          <CardTitle>Coming soon</CardTitle>
-          <CardDescription>Exercise management will be available here.</CardDescription>
-        </CardHeader>
-      </GlassCard>
-    </Screen>
-  );
+  return <ExerciseLibrary owner={useSession().user.id} />;
 }

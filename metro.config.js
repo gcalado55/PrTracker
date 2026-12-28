@@ -1,3 +1,5 @@
+// Uniwind resolves its CSS entry relative to the process working directory.
+process.chdir(__dirname);
 // Learn more https://docs.expo.io/guides/customizing-metro
 const { getDefaultConfig } = require('expo/metro-config');
 const { withUniwindConfig } = require('uniwind/metro');

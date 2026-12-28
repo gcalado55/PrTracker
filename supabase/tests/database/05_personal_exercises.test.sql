@@ -1,0 +1,30 @@
+begin;
+\ir 00_helpers.sql.inc
+select no_plan();
+select tests.create_user('aaaaaaaa-0000-0000-0000-000000000001', 'alice');
+select tests.create_user('bbbbbbbb-0000-0000-0000-000000000002', 'bob');
+insert into public.exercises(id, owner_id, name) values
+ ('e3000000-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000002', 'Bob');
+select ok(not has_function_privilege('anon', 'public.save_personal_exercise(uuid,uuid,text,text,text,text,text,timestamptz,timestamptz,uuid)', 'execute'), 'anon cannot execute RPC');
+select ok(not has_function_privilege('public', 'public.save_personal_exercise(uuid,uuid,text,text,text,text,text,timestamptz,timestamptz,uuid)', 'execute'), 'public cannot execute RPC');
+select ok(has_function_privilege('authenticated', 'public.save_personal_exercise(uuid,uuid,text,text,text,text,text,timestamptz,timestamptz,uuid)', 'execute'), 'authenticated can execute RPC');
+select is((select prosecdef from pg_proc where oid = 'public.save_personal_exercise(uuid,uuid,text,text,text,text,text,timestamptz,timestamptz,uuid)'::regprocedure), false, 'RPC uses invoker security');
+select ok((select proconfig @> array['search_path=""'] from pg_proc where oid = 'public.save_personal_exercise(uuid,uuid,text,text,text,text,text,timestamptz,timestamptz,uuid)'::regprocedure), 'RPC has fixed empty search path');
+select throws_ok($$insert into public.exercises (id,name,body_region,equipment,kind) values ('e4000000-0000-0000-0000-000000000001','Missing region',null,'other','weight_reps')$$, '23514', null, 'shared classifications remain required');
+select throws_ok($$insert into public.exercises (id,name,body_region,equipment,kind) values ('e4000000-0000-0000-0000-000000000002','Bench Press','chest','barbell','weight_reps')$$, '23505', null, 'shared names remain unique');
+select tests.login('aaaaaaaa-0000-0000-0000-000000000001');
+select lives_ok($$select public.save_personal_exercise('aaaaaaaa-0000-0000-0000-000000000001','e2000000-0000-0000-0000-000000000001','Mine',null,null,null,null,null,'2026-01-01T00:00:00Z','00000000-0000-0000-0000-000000000001')$$, 'optional classifications accepted');
+select throws_ok($$select public.save_personal_exercise('bbbbbbbb-0000-0000-0000-000000000002','e2000000-0000-0000-0000-000000000002','Mine',null,null,null,null,null,'2026-01-01T00:00:00Z','00000000-0000-0000-0000-000000000001')$$, '22023', null, 'owner mismatch rejected');
+select throws_ok($$select public.save_personal_exercise('aaaaaaaa-0000-0000-0000-000000000001','e2000000-0000-0000-0000-000000000002',' ',null,null,null,null,null,'2026-01-01T00:00:00Z','00000000-0000-0000-0000-000000000001')$$, '22023', null, 'blank rejected');
+select throws_ok($$select public.save_personal_exercise('aaaaaaaa-0000-0000-0000-000000000001','e2000000-0000-0000-0000-000000000002','Mine',null,'biceps',null,null,null,'2026-01-01T00:00:00Z','00000000-0000-0000-0000-000000000001')$$, '23514', null, 'muscle requires region');
+select throws_ok($$select public.save_personal_exercise('aaaaaaaa-0000-0000-0000-000000000001','0c676f6f-dbe5-54cb-9ee6-cc31b84f2682','Mine',null,null,null,null,null,'2026-01-01T00:00:00Z','00000000-0000-0000-0000-000000000001')$$, '42501', null, 'shared ID rejected');
+select throws_ok($$select public.save_personal_exercise('aaaaaaaa-0000-0000-0000-000000000001','e3000000-0000-0000-0000-000000000001','Mine',null,null,null,null,null,'2026-01-01T00:00:00Z','00000000-0000-0000-0000-000000000001')$$, '42501', null, 'foreign ID rejected');
+select is((public.save_personal_exercise('aaaaaaaa-0000-0000-0000-000000000001','e2000000-0000-0000-0000-000000000001','Newer',null,null,null,null,null,'2026-01-02T00:00:00Z','00000000-0000-0000-0000-000000000001')).name, 'Newer', 'newer wins');
+select is((public.save_personal_exercise('aaaaaaaa-0000-0000-0000-000000000001','e2000000-0000-0000-0000-000000000001','Stale',null,null,null,null,null,'2026-01-01T00:00:00Z','00000000-0000-0000-0000-000000000001')).name, 'Newer', 'stale returns winner');
+create temp table prior_audit as select updated_at from public.exercises where id = 'e2000000-0000-0000-0000-000000000001';
+select is((public.save_personal_exercise('aaaaaaaa-0000-0000-0000-000000000001','e2000000-0000-0000-0000-000000000001','Repeated',null,null,null,null,null,'2026-01-02T00:00:00Z','00000000-0000-0000-0000-000000000001')).name, 'Newer', 'repeat does not rewrite');
+select is((select updated_at from public.exercises where id = 'e2000000-0000-0000-0000-000000000001'), (select updated_at from prior_audit), 'repeat leaves audit timestamp untouched');
+select is((public.save_personal_exercise('aaaaaaaa-0000-0000-0000-000000000001','e2000000-0000-0000-0000-000000000001','Tie',null,null,null,null,'2026-01-02T00:00:00Z','2026-01-02T00:00:00Z','00000000-0000-0000-0000-000000000002')).name, 'Tie', 'greater UUID resolves tie and archives');
+select is((public.save_personal_exercise('aaaaaaaa-0000-0000-0000-000000000001','e2000000-0000-0000-0000-000000000001','Old edit',null,null,null,null,null,'2026-01-02T00:00:00Z','00000000-0000-0000-0000-000000000001')).name, 'Tie', 'older edit cannot reverse archive');
+select * from finish();
+rollback;

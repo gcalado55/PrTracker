@@ -16,6 +16,7 @@ import { GlassBackdropProvider } from '@/components/glass/glass-backdrop';
 import { SyncProvider } from '@/db/sync-provider';
 import { AuthProvider, useAuth } from '@/features/auth/auth-provider';
 import { StartupError } from '@/features/auth/startup-error';
+import { OfflineLibrary } from '@/features/exercises/offline-library';
 import { useRestoredAppearance } from '@/lib/appearance';
 
 SplashScreen.preventAutoHideAsync();
@@ -56,15 +57,20 @@ export default function RootLayout() {
 /** Keeps the splash screen up until we know who the user is. */
 function AppShell() {
   const auth = useAuth();
+  const [offlineLibrary, setOfflineLibrary] = React.useState(false);
   const appearanceRestored = useRestoredAppearance();
-  const ready = auth.status !== 'loading' && appearanceRestored;
+  const ready = appearanceRestored;
 
   React.useEffect(() => {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
 
-  if (auth.status === 'loading') return null;
-  if (auth.status === 'error') return <StartupError problem={auth.problem} onRetry={auth.retry} />;
+  if (!appearanceRestored) return null;
+  if (offlineLibrary) return <OfflineLibrary onBack={() => setOfflineLibrary(false)} />;
+  if (auth.status === 'loading') return <StartupError problem="loading" onRetry={auth.retry} onOpenLibrary={() => setOfflineLibrary(true)} />;
+  if (auth.status === 'error') {
+    return <StartupError problem={auth.problem} onRetry={auth.retry} onOpenLibrary={() => setOfflineLibrary(true)} />;
+  }
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

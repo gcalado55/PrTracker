@@ -37,12 +37,68 @@ export const exercises = sqliteTable('exercises', {
   /** null = the shared library. */
   owner_id: text('owner_id'),
   name: text('name').notNull(),
-  body_region: text('body_region').notNull(),
+  body_region: text('body_region'),
   muscle: text('muscle'),
-  equipment: text('equipment').notNull(),
-  kind: text('kind', { enum: ['weight_reps', 'bodyweight', 'time', 'distance'] }).notNull(),
+  equipment: text('equipment'),
+  kind: text('kind', { enum: ['weight_reps', 'bodyweight', 'time', 'distance'] }),
   archived_at: text('archived_at'),
+  edited_at: text('edited_at'),
+  edit_id: text('edit_id'),
   ...timestamps,
+});
+
+/** Durable owner-scoped snapshots, never uploaded by the generic uploader. */
+export const exerciseChanges = sqliteTable('exercise_changes', {
+  id: id(),
+  exercise_id: text('exercise_id').notNull(),
+  owner_id: text('owner_id').notNull(),
+  name: text('name').notNull(),
+  body_region: text('body_region'),
+  muscle: text('muscle'),
+  equipment: text('equipment'),
+  kind: text('kind'),
+  archived_at: text('archived_at'),
+  edited_at: text('edited_at').notNull(),
+  edit_id: text('edit_id').notNull(),
+  status: text('status', { enum: ['pending', 'failed', 'acknowledged'] }).notNull(),
+  failure: text('failure', { enum: ['network', 'rejected'] }),
+});
+
+/** Device-wide definitions; these tables never enter the upload queue. */
+export const personalExercises = sqliteTable('personal_exercises', {
+  id: id(), name: text('name').notNull(), body_region: text('body_region'),
+  muscle: text('muscle'), equipment: text('equipment'), kind: text('kind'),
+  archived_at: text('archived_at'),
+});
+
+/** Private preservation records are not a source for library queries. */
+export const exerciseRecovery = sqliteTable('exercise_recovery', {
+  id: id(), owner_id: text('owner_id'), source: text('source').notNull(),
+  database_owner: text('database_owner'), source_id: text('source_id').notNull(), payload: text('payload').notNull(),
+});
+export const exerciseMigration = sqliteTable('exercise_migration', {
+  id: id(), owner_id: text('owner_id').notNull(), legacy_id: text('legacy_id').notNull(),
+  version: integer('version').notNull(),
+});
+export const personalExerciseSets = sqliteTable('personal_exercise_sets', {
+  id: id(), owner_id: text('owner_id').notNull(), workout_id: text('workout_id').notNull(),
+  exercise_id: text('exercise_id').notNull(), payload: text('payload').notNull(),
+});
+export const personalExerciseWorkouts = sqliteTable('personal_exercise_workouts', {
+  id: id(), owner_id: text('owner_id').notNull(), payload: text('payload').notNull(),
+});
+export const personalSetOverrides = sqliteTable('personal_set_overrides', {
+  id: id(), owner_id: text('owner_id').notNull(), set_id: text('set_id').notNull(),
+  deleted: integer('deleted').notNull(), payload: text('payload'),
+});
+export const exerciseKindLocks = sqliteTable('exercise_kind_locks', {
+  id: id(), kind: text('kind'), unresolved: integer('unresolved').notNull(),
+});
+/** Prevent a deleted account's cached replica from being preserved again. */
+export const exerciseDeletedOwners = sqliteTable('exercise_deleted_owners', { id: id() });
+/** Verified provenance only; missing rows are never assumed to be shared. */
+export const workoutSyncProvenance = sqliteTable('workout_sync_provenance', {
+  id: id(), owner_id: text('owner_id').notNull(), classification: text('classification').notNull(),
 });
 
 export const plans = sqliteTable('plans', {
@@ -132,6 +188,9 @@ export const planAssignments = sqliteTable('plan_assignments', {
 export const drizzleSchema = {
   profiles,
   exercises,
+  exerciseChanges,
+  personalExercises, exerciseRecovery, exerciseMigration, personalExerciseSets,
+  personalExerciseWorkouts, personalSetOverrides, exerciseKindLocks, exerciseDeletedOwners, workoutSyncProvenance,
   plans,
   planExercises,
   workouts,
@@ -142,4 +201,16 @@ export const drizzleSchema = {
 };
 
 /** The PowerSync schema, built from the Drizzle tables above. */
-export const AppSchema = new DrizzleAppSchema(drizzleSchema);
+export const AppSchema = new DrizzleAppSchema({
+  ...drizzleSchema,
+  exerciseChanges: { tableDefinition: exerciseChanges, options: { localOnly: true } },
+  personalExercises: { tableDefinition: personalExercises, options: { localOnly: true } },
+  exerciseRecovery: { tableDefinition: exerciseRecovery, options: { localOnly: true } },
+  exerciseMigration: { tableDefinition: exerciseMigration, options: { localOnly: true } },
+  personalExerciseSets: { tableDefinition: personalExerciseSets, options: { localOnly: true } },
+  personalExerciseWorkouts: { tableDefinition: personalExerciseWorkouts, options: { localOnly: true } },
+  personalSetOverrides: { tableDefinition: personalSetOverrides, options: { localOnly: true } },
+  exerciseKindLocks: { tableDefinition: exerciseKindLocks, options: { localOnly: true } },
+  exerciseDeletedOwners: { tableDefinition: exerciseDeletedOwners, options: { localOnly: true } },
+  workoutSyncProvenance: { tableDefinition: workoutSyncProvenance, options: { localOnly: true } },
+});

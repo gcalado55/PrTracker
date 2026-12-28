@@ -1,6 +1,8 @@
 # Offline sync (PowerSync)
 
-PrTracker is offline-first: every screen reads and writes a **SQLite database on the phone**, so logging a set is instant and works with no signal. [PowerSync](https://www.powersync.com) keeps that database in step with Supabase in the background.
+PrTracker uses a **SQLite database on the phone** for offline work. Personal exercise definitions are device-wide and personal exercise logs are local to the signed-in account. Neither is backed up to Supabase. Uninstalling the app or losing the device can lose this data; sharing a definition is not a backup of history.
+
+**Local revision status:** account sync is paused by default until a compatible stream endpoint is provisioned and independently verified. `EXPO_PUBLIC_POWERSYNC_PRIVACY_COMPATIBLE=1` explicitly opts a build into connecting to its configured endpoint. Never set it for the existing legacy endpoint: that endpoint can download personal definitions and logs. Shared and unrelated account sync are therefore unavailable while the opt-in is off.
 
 ```
 phone (SQLite) ── writes ──► Supabase API (RLS checks them) ──► Postgres
@@ -8,7 +10,7 @@ phone (SQLite) ── writes ──► Supabase API (RLS checks them) ──► 
       └──── rows this user may see ◄── PowerSync Service ◄─────────┘ (logical replication)
 ```
 
-- **Writes** go into the local database first and wait in an upload queue. When there's signal, the app sends them to Supabase with the user's own session, so the same security rules (RLS) apply as for any other request.
+- **Writes** go into the local database first. Personal exercises and personal logs use local-only tables; the old personal exercise RPC worker is retired. The generic uploader classifies a complete queued transaction before sending and keeps ambiguous operations queued for recovery.
 - **Downloads** come from the PowerSync Service. It reads Postgres changes and sends each phone only the rows its **sync streams** allow.
 - **Profile → Sync** shows the status: *Up to date*, *Syncing…*, or *Offline* with the number of changes waiting.
 
@@ -20,7 +22,9 @@ phone (SQLite) ── writes ──► Supabase API (RLS checks them) ──► 
 | `src/db/database.ts` / `database.web.ts` | Opens the database: op-sqlite on iOS/Android, WebAssembly SQLite in a worker on web. |
 | `src/db/index.ts` | `db`: typed Drizzle queries on the local database. |
 | `src/db/connector.ts` | Hands PowerSync the user's Supabase token; uploads queued changes to Supabase. |
-| `src/db/sync-provider.tsx` | Connects while someone is signed in. Wipes the local data when a different account signs in. |
+| `src/db/sync-provider.tsx` | Preserves cache data before serialized account transitions and gates connection on a compatible endpoint. |
+| `src/db/exercise-sync.ts` / `exercise-migration.ts` | Owner-transition coordination and private migration recovery. |
+| `src/db/personal-exercise-logs.ts` | Owner-scoped local log and legacy override operations; logger integration is deferred. |
 | `src/db/sync-card.tsx` | Profile → Sync status. Dev builds also show local row counts. |
 | `src/db/time.ts` | Writing and parsing timestamps in the local database. |
 | `powersync/sync-config.yaml` | The sync streams: which rows each user downloads. |
@@ -49,13 +53,14 @@ await db.insert(bodyWeights).values({ id: newId(), user_id, measured_at: toTimes
   - Timestamps are ISO text: `2026-12-06T18:30:00.000Z` when written on the phone, `2026-12-06T18:30:00.000000Z` when synced from Postgres. Both sort correctly as text. Read them with `parseTimestamp()` (`src/db/time.ts`): Hermes can't parse the 6-digit form.
   - Booleans are 0/1. Drizzle maps them back to `true`/`false`, and the uploader converts them for Postgres.
 - **Postgres defaults only apply once a row reaches the server.** Set every column you read back when you insert. `created_at` and `updated_at` are left to the server.
-- **Rejected changes are dropped, not retried.** If Supabase rejects a change for good (bad data, a broken constraint, a security rule), the uploader logs it and moves on. Otherwise one bad row would block every later change. Network trouble is retried.
-- **Deleting the account** wipes the local database too, including changes that were never sent.
+- **Rejected or unclassifiable queued operations remain queued.** A mixed transaction is classified before any network request; no operation is acknowledged until private handling is durable. Pending work from another owner blocks a cache clear and must be recovered before switching.
+- **Migration** preserves locally available legacy rows and queued operations privately before connection or cache clearing. It converts only a verified active owner's eligible definitions with stable IDs. Cloud-only rows cannot be recovered automatically; invalid, conflicting or foreign data stays in private recovery. Existing server history is not deleted.
+- **Account switching** retains device-wide definitions and scopes personal logs to their owner. Confirmed account deletion purges that owner's local log records but preserves device definitions. Unclassified queued work blocks cleanup rather than being silently discarded.
 - **Web** syncs in one tab at a time. Multi-tab sync uses a SharedWorker, and some embedded browsers block network requests from SharedWorkers. Web is only for development.
 
 ## Who sees what (sync streams)
 
-PowerSync reads Postgres with a role that **bypasses RLS**. So `powersync/sync-config.yaml` is what keeps one user's data off another user's phone, and it must match the read rules in `*_security_rules.sql`:
+PowerSync reads Postgres with a role that **bypasses RLS**. The existing `powersync/sync-config.yaml` is the legacy deployed baseline and still includes personal rows; it is not compatible with this local revision. Do not deploy or connect this revision to it. The following table describes that legacy baseline, not the local privacy candidate:
 
 | Stream | Rows |
 |---|---|
@@ -74,7 +79,9 @@ Child tables (`plan_exercises`, `workout_sets`) carry the owner's id themselves.
 ./scripts/test-sync-streams.py
 ```
 
-It creates a trainer, an active client, a former client and a stranger, then checks exactly which rows each one downloads, before and after a link ends. Any extra row is reported as `LEAKED`.
+The local exercise test uses the isolated `exercises-fresh` service on ports 56621 and 5680 and `powersync/local/exercise-visibility-test.yaml`. `powersync/local/exercise-visibility-fixture.sql` provisions a **test-only** classifier and backfill: a matching-owner set of a verified shared definition or a trusted ordinary-workout provenance record makes the parent visible; unknown, empty and personal-only workouts remain hidden. The prototype maintains false-by-default visibility fields on workouts and sets and prevents app roles from writing the trusted provenance table. The test covers classification changes, forged visibility flags, verified ordinary and mixed workouts, unclassified and personal-only workouts, private sets, and linked-account isolation.
+
+The prototype has not been reviewed, hardened or provisioned in production; existing legacy data has not been classified there. Backfilling ambiguous data needs verified provenance, and old clients need a compatible rollout. A separately reviewed migration, server-side authorization and classifier, endpoint configuration, data-preservation checks and coordinated rollout are required before opting in. No hosted streams, server migrations or generated types were changed in this work.
 
 ## Adding a table
 
@@ -119,5 +126,5 @@ One-time setup. Steps 1 and 2 change the hosted database.
    3. Change the user to `powersync_role` and use the password from step 2.
    4. Keep SSL on (`verify-full`).
 5. **Client auth:** tick **Use Supabase Auth**. Leave the JWT secret empty: the project signs with asymmetric keys, which PowerSync reads from Supabase's JWKS.
-6. **Sync streams:** paste `powersync/sync-config.yaml` into the editor, then **Validate** and **Deploy**. Do this again whenever the file changes.
-7. Copy the instance URL into `.env.local` as `EXPO_PUBLIC_POWERSYNC_URL`, and into EAS environment variables for store builds.
+6. Do not deploy the local exercise-visibility fixture or enable the compatibility opt-in as-is. A trusted classification mechanism, migration of existing workouts, stream validation, old-client compatibility and coordinated rollout need separate approval.
+7. After that work is complete, configure the verified compatible endpoint in `EXPO_PUBLIC_POWERSYNC_URL` and only then set `EXPO_PUBLIC_POWERSYNC_PRIVACY_COMPATIBLE=1` for that build.

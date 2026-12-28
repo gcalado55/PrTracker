@@ -8,10 +8,11 @@ import { Text } from '@/components/ui/text';
 
 import type { StartupProblem } from './auth-provider';
 
-const COPY: Record<StartupProblem, { title: string; body: string }> = {
+const COPY: Record<StartupProblem | 'loading', { title: string; body: string }> = {
+  loading: { title: 'Setting up your account', body: 'You can use the exercise library while we connect.' },
   offline: {
     title: 'Connect to get started',
-    body: 'PrTracker needs an internet connection the first time you open it, to set up your account. After that it works offline.',
+    body: 'Connect once to create an account. You can create and use exercises on this device while offline.',
   },
   'anonymous-disabled': {
     title: 'Sign-in is turned off',
@@ -24,7 +25,7 @@ const COPY: Record<StartupProblem, { title: string; body: string }> = {
 };
 
 /** Shown instead of the app when the very first sign-in fails. */
-export function StartupError({ problem, onRetry }: { problem: StartupProblem; onRetry: () => Promise<void> }) {
+export function StartupError({ problem, onRetry, onOpenLibrary }: { problem: StartupProblem | 'loading'; onRetry: () => Promise<void>; onOpenLibrary?: () => void }) {
   const [busy, setBusy] = React.useState(false);
   const spinnerColor = useCSSVariable('--color-primary-foreground');
   const { title, body } = COPY[problem];
@@ -43,13 +44,15 @@ export function StartupError({ problem, onRetry }: { problem: StartupProblem; on
       <Icon name={problem === 'offline' ? 'offline' : 'guest'} size={48} color="muted-foreground" />
       <Text className="text-center text-2xl font-bold">{title}</Text>
       <Text className="text-muted-foreground text-center">{body}</Text>
-      <Button className="mt-2 min-w-40" onPress={retry} disabled={busy}>
+      {problem !== 'loading' && <Button className="mt-2 min-w-40" onPress={retry} disabled={busy}>
         {busy ? (
           <ActivityIndicator color={typeof spinnerColor === 'string' ? spinnerColor : undefined} />
         ) : (
           <Text>Try again</Text>
         )}
-      </Button>
+      </Button>}
+      {problem === 'loading' && <ActivityIndicator />}
+      {onOpenLibrary ? <Button variant="outline" onPress={onOpenLibrary}><Text>Open exercise library</Text></Button> : null}
     </View>
   );
 }

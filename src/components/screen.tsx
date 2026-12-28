@@ -47,6 +47,9 @@ type ScreenProps = {
   subtitle?: string;
   /** Element shown on the right of the title row (e.g. an add button). */
   action?: React.ReactNode;
+  /** An action anchored above the tab bar. */
+  scrollKey?: string;
+  floatingAction?: React.ReactNode;
   /**
    * The topographic lines behind the screen. 'faded' fades them out from the
    * top third down; use it on data-heavy screens (logging sets, charts).
@@ -76,13 +79,24 @@ type ScreenProps = {
  * topographic backdrop, scrollable content, and bottom padding so nothing
  * hides under the floating glass tab bar.
  */
-export function Screen({ title, subtitle, action, backdrop = 'lines', backdropRoute, contentMaxWidth, backdropOpacity = 1, onBack, pinned, collapsibleTitle, children }: ScreenProps) {
+export function Screen({ scrollKey, title, subtitle, action, floatingAction, backdrop = 'lines', backdropRoute, contentMaxWidth, backdropOpacity = 1, onBack, pinned, collapsibleTitle, children }: ScreenProps) {
   const backdropVisible = useBackdropVisibility(backdropRoute, backdropOpacity > 0);
   const insets = useSafeAreaInsets();
   const background = useResolveClassNames('bg-background').backgroundColor as string;
   const behindContent = React.useRef<GlassTargetElement>(null);
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const drag = useDragToScroll(scrollRef);
+
+  const previousKey = React.useRef(scrollKey);
+  const libraryOffset = React.useRef(0);
+  React.useLayoutEffect(() => {
+    if (scrollKey === undefined || scrollKey === previousKey.current) return;
+    if (previousKey.current === 'library') libraryOffset.current = drag.offset.get();
+    previousKey.current = scrollKey;
+    const y = scrollKey === 'library' ? libraryOffset.current : 0;
+    const frame = requestAnimationFrame(() => scrollRef.current?.scrollTo({ y, animated: false }));
+    return () => cancelAnimationFrame(frame);
+  }, [scrollKey, scrollRef, drag.offset]);
   const rubber = useRubberBand(scrollRef, drag.offset);
   const scrollOffset = drag.offset;
   const scrollingHeader = useAnimatedStyle(() => ({
@@ -170,6 +184,9 @@ export function Screen({ title, subtitle, action, backdrop = 'lines', backdropRo
         {collapsibleTitle && !pinned ? (
           <CompactTitle title={title} offset={drag.offset} top={insets.top} />
         ) : null}
+        {floatingAction ? <View pointerEvents="box-none" style={{
+          position: 'absolute', right: 20, bottom: insets.bottom + TAB_BAR_HEIGHT + 24, zIndex: 12,
+        }}>{floatingAction}</View> : null}
         {/* Keep the web scroll compositor from painting clipped content along
             the top edge. This layer stays opaque throughout title transitions. */}
         {Platform.OS === 'web' ? (
