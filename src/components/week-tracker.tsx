@@ -10,10 +10,10 @@ import { cn } from '@/lib/utils';
 /**
  * What a day's circle shows. Each has its own shape, so none depends on color.
  * With a record, done: lime check. partial: a ring filled to `share`, 0 to 1. logged: `icon`, when there was nothing to measure it against.
- * Without, missed: red X. open: hourglass, today and still possible. none: blank, nothing to say. future: faded.
+ * Without, missed: red X. open: hourglass, today and still possible. planned: barbell, a later day with a workout. none: blank, nothing to say. future: faded.
  */
 export type DayMark =
-  | { state: 'done' | 'missed' | 'open' | 'none' | 'future' }
+  | { state: 'done' | 'missed' | 'open' | 'planned' | 'none' | 'future' }
   | { state: 'partial'; share: number }
   | { state: 'logged'; icon: IconName };
 
@@ -37,14 +37,16 @@ type Props = {
   /** For a page about one day: which day it shows, and what tapping another one does. */
   selected?: Date;
   onDay?: (day: Date) => void;
+  /** Lets days still to come be tapped, for a page that shows what's planned. */
+  canPickFuture?: boolean;
 };
 
 const LETTER = new Intl.DateTimeFormat(undefined, { weekday: 'narrow' });
 /** Letters share a row of seven, so they grow only a little with the phone's text size. */
 const LETTER_MAX_SCALE = 1.6;
 
-/** The week at the top of a page that has a goal, a circle per day. Used on Progress and Water. */
-export function WeekTracker({ testID, title, titleTestID, action, days, selected, onDay }: Props) {
+/** The week at the top of a page that has a goal, a circle per day. Used on Progress, Water and Today. */
+export function WeekTracker({ testID, title, titleTestID, action, days, selected, onDay, canPickFuture }: Props) {
   return (
     <View testID={testID} className="gap-1">
       {/* With large text the action goes under the title when both don't fit. */}
@@ -56,7 +58,7 @@ export function WeekTracker({ testID, title, titleTestID, action, days, selected
         // A little wider than the page, so the circles, not the highlight, line up with it.
         <View className="-mx-1 flex-row" accessibilityLabel={onDay ? 'Select a day' : undefined}>
           {days.map((day, index) => (
-            <Day key={day.date.getTime()} testID={`${testID}-day-${index}`} day={day} selected={selected?.getTime() === day.date.getTime()} onDay={onDay} />
+            <Day key={day.date.getTime()} testID={`${testID}-day-${index}`} day={day} selected={selected?.getTime() === day.date.getTime()} onDay={onDay} canPickFuture={canPickFuture} />
           ))}
         </View>
       ) : null}
@@ -66,8 +68,8 @@ export function WeekTracker({ testID, title, titleTestID, action, days, selected
 
 const CELL = 'min-h-16 flex-1 items-center justify-center gap-1 rounded-lg py-1.5';
 
-function Day({ testID, day: { date, isToday, mark, status }, selected, onDay }: {
-  testID: string; day: TrackerDay; selected: boolean; onDay?: (day: Date) => void;
+function Day({ testID, day: { date, isToday, mark, status }, selected, onDay, canPickFuture }: {
+  testID: string; day: TrackerDay; selected: boolean; onDay?: (day: Date) => void; canPickFuture?: boolean;
 }) {
   const label = `${date.toLocaleDateString(undefined, { dateStyle: 'full' })}${isToday ? ', today' : ''}${status ? `: ${status}` : ''}`;
   const content = (
@@ -80,10 +82,10 @@ function Day({ testID, day: { date, isToday, mark, status }, selected, onDay }: 
     </>
   );
   if (!onDay) return <View testID={testID} accessible accessibilityLabel={label} className={CELL}>{content}</View>;
-  const future = mark.state === 'future';
+  const blocked = mark.state === 'future' && !canPickFuture;
   return (
-    <Pressable testID={testID} disabled={future} onPress={() => onDay(date)}
-      accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected, disabled: future }} aria-pressed={selected}
+    <Pressable testID={testID} disabled={blocked} onPress={() => onDay(date)}
+      accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected, disabled: blocked }} aria-pressed={selected}
       className={cn(CELL, selected ? 'bg-accent' : 'active:opacity-70')}>
       {content}
     </Pressable>
@@ -109,6 +111,7 @@ function DayCircle({ mark, isToday }: { mark: DayMark; isToday: boolean }) {
       {state === 'done' ? <Icon name="done" size={16} color="primary-foreground" weight="bold" />
         : state === 'missed' ? <Icon name="close" size={14} color="destructive" weight="bold" />
         : state === 'open' ? <Icon name="pending" size={14} color="muted-foreground" weight="bold" />
+        : state === 'planned' ? <Icon name="exercises" size={14} color="muted-foreground" weight="bold" />
         : state === 'logged' ? <Icon name={mark.icon} size={14} color="muted-foreground" weight="fill" /> : null}
     </View>
   );

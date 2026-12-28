@@ -155,15 +155,17 @@ Use `<Icon>` from `@/components/icon`. Don't import Phosphor directly.
 - A familiar inline save uses a check icon with an accessible label. Named destinations retain text and a useful icon.
 
 **Water** (`src/app/(tabs)/water.tsx`, `src/features/water/`)
-- The week, the day's total and what's left come first. A page with a goal has its week at the very top, using `WeekTracker` (`src/components/week-tracker.tsx`), and no week without a goal. Don't build another one. Individual drinks are in History.
+- The week, the day's total and what's left come first. A page with a goal has its week at the very top, using `WeekTracker` (`src/components/week-tracker.tsx`), and no week without a goal. Today uses it too, for workouts. Don't build another one. Individual drinks are in History.
 - A day's result against an amount is a ring that fills to its share, with a check at the goal. A red cross is for a past day with nothing recorded, and an hourglass for today until something is, as in the week on Progress and Water. Days before the first record have neither. Never use a cross for a partial result.
 - A quick add offers Undo in place, without a timer, instead of asking first.
 - With large text, rows become columns (`useLargeText()`), and forms scroll (`FormDialogContent`).
 - Show a reached goal with a check as well as color. A share of a goal is rounded down, so 100% means reached.
 
 **Today** (`src/features/today/`)
-- Present the selected workout first in an open section. Keep the day selector compact and use a small lime accent for selection.
-- Present plans and consistency as open sections. Use glass for expandable upcoming workouts.
+- The workout comes first, in one open section: the week (`WeekTracker` with `canPickFuture`), the selected day's workout, then starting it. Keep every start action there; upcoming workouts show details only.
+- Today links to plans and starting a workout, never to Exercises or logging sets.
+- The consistency graph fills the section's width on phones.
+- Present consistency as an open section. Use glass for expandable upcoming workouts.
 - Retain loading, error, unavailable and empty states. Keep unavailable actions visibly disabled.
 
 **Training** (`src/app/(tabs)/training.tsx`, `src/features/exercises/`)

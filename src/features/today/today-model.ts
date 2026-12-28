@@ -1,3 +1,5 @@
+import type { DayMark } from '@/components/week-tracker';
+
 /** Calendar operations use local civil days, rather than fixed 24-hour intervals. */
 export function localDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -143,6 +145,18 @@ export function activityStatus(day: ActivityDay): 'done' | 'partial' | 'missed' 
   return day.completed ? 'done' : day.partial ? 'partial' : day.missed ? 'missed' : 'none';
 }
 
+/** Days with any training, finished or not. */
+export function daysTrained(days: readonly ActivityDay[]): number {
+  return days.filter(day => day.completed || day.partial).length;
+}
+
+/** The month to name above each week's column: where one begins, and the first column unless the next one already has a name. */
+export function monthStarts(weeks: readonly (readonly (ActivityDay | null)[])[]): (Date | null)[] {
+  const starts = weeks.map(week => week.find(day => day?.date.getDate() === 1)?.date ?? null);
+  if (weeks.length && !starts[0] && !starts[1]) starts[0] = weeks[0].find(day => day !== null)?.date ?? null;
+  return starts;
+}
+
 /** One short sentence per week for screen readers: only the days with something to report. */
 export function weekSummary(week: readonly (ActivityDay | null)[]): string {
   const days = week.filter((day): day is ActivityDay => day !== null);
@@ -199,3 +213,27 @@ export function selectedDay(pick: DayPick | null, owner: string, now: Date): str
 }
 
 export type Entry = { kind: 'empty'; planId: null } | { kind: 'plan'; planId: string };
+
+/** How each day of the week strip looks, and what screen readers say about it. */
+export function weekMarks(week: readonly Date[], now: Date, activity: readonly ActivityDay[], plans: readonly WeekdayPlan[], sessions: readonly Preview[]): { mark: DayMark; status: string }[] {
+  const today = dayKey(now);
+  const lookup = new Map(activity.map(day => [dayKey(day.date), day]));
+  return week.map(date => {
+    const key = dayKey(date);
+    const day = lookup.get(key);
+    const onDay = sessions.filter(item => item.date !== null && dayKey(item.date) === key);
+    if (day?.completed) return { mark: { state: 'done' }, status: 'workout done' };
+    if (day?.partial) {
+      const exercises = onDay.flatMap(item => item.exercises);
+      const total = exercises.reduce((sum, item) => sum + (item.sets ?? 0), 0);
+      const done = exercises.reduce((sum, item) => sum + (item.doneSets ?? 0), 0);
+      return { mark: { state: 'partial', share: total ? done / total : 0 }, status: 'workout not finished' };
+    }
+    if (day?.missed) return { mark: { state: 'missed' }, status: 'planned workout missed' };
+    if (key < today) return { mark: { state: 'none' }, status: 'no workout' };
+    const planned = templatesOn(plans, date).length > 0 || onDay.length > 0;
+    // As on Progress and Water, today stays open until something is recorded, planned or not.
+    if (key === today) return { mark: { state: 'open' }, status: planned ? 'workout planned' : 'no workout yet' };
+    return planned ? { mark: { state: 'planned' }, status: 'workout planned' } : { mark: { state: 'future' }, status: 'nothing planned' };
+  });
+}

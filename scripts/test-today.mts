@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { activityDays, activityStatus, activityWeeks, addDays, clockFor, dayKey, futureItems, itemsOn, plannedAhead, planPreviews, selectedDay, sessionPreviews, templatesOn, watchCalendarClock, weekDays, weekSummary, workoutStatus, workoutSummary } from '../src/features/today/today-model.ts';
+import { activityDays, activityStatus, activityWeeks, addDays, clockFor, dayKey, daysTrained, futureItems, itemsOn, monthStarts, plannedAhead, planPreviews, selectedDay, sessionPreviews, templatesOn, watchCalendarClock, weekDays, weekMarks, weekSummary, workoutStatus, workoutSummary } from '../src/features/today/today-model.ts';
 import type { Entry, Preview } from '../src/features/today/today-model.ts';
 
 const sunday = new Date(2026, 2, 8, 12);
@@ -131,4 +131,38 @@ assert.deepEqual(futureItems([{ ...entry, date: logged.startedAt }], clock), [])
 assert.equal(activityStatus(activityDays(clock, [logged], loggedSets).find(day => dayKey(day.date) === dayKey(now))!), 'done');
 assert.equal(clockFor(now, [{ ...logged, origin: 'workout' }]), now);
 assert.equal(clockFor(now, [{ ...logged, startedAt: addDays(now, 1) }]), now);
+
+// The week strip: Wednesday 16 July 2025, with a plan on Monday, Wednesday and Friday since June.
+{
+  const wednesday = new Date(2025, 6, 16, 12);
+  const week = weekDays(wednesday);
+  const plan = { id: 'p', name: 'Push', weekdays: 1 | 4 | 16, createdAt: new Date(2025, 5, 1) };
+  const states = (workouts: Parameters<typeof activityDays>[1], sets: Parameters<typeof activityDays>[2], plans = [plan]) =>
+    weekMarks(week, wednesday, activityDays(wednesday, workouts, sets, plans), plans, sessionPreviews(workouts, sets));
+  assert.deepEqual(states([], []).map(day => day.mark.state), ['missed', 'none', 'open', 'future', 'planned', 'future', 'future']);
+  assert.deepEqual(states([], [], []).map(day => day.mark.state), ['none', 'none', 'open', 'future', 'future', 'future', 'future']);
+  assert.equal(states([], [], [])[2].status, 'no workout yet');
+  assert.equal(states([], [])[4].status, 'workout planned');
+
+  const at = (day: number, hour: number) => new Date(2025, 6, day, hour);
+  const workouts = [
+    { id: 'a', name: 'Push', planId: 'p', startedAt: at(14, 9), endedAt: at(14, 10) },
+    { id: 'b', name: 'Push', planId: 'p', startedAt: at(15, 9), endedAt: null },
+    { id: 'c', name: 'Pull', planId: null, startedAt: at(19, 9), endedAt: null },
+  ];
+  const set = (id: string, position: number, completedAt: Date | null) => ({ id, workoutId: 'b', exerciseId: 'e', name: 'Row', position, completedAt });
+  const marks = states(workouts, [set('1', 0, at(15, 9)), set('2', 1, null)]);
+  assert.deepEqual(marks[0].mark, { state: 'done' });
+  assert.deepEqual(marks[1].mark, { state: 'partial', share: 0.5 });
+  assert.deepEqual(marks[5].mark, { state: 'planned' }); // a workout dated Saturday
+  assert.equal(daysTrained(activityDays(wednesday, workouts, [set('1', 0, at(15, 9))])), 2);
+
+  // 12 weeks from Monday 28 April: May starts in the first column, June in the fifth, July in the tenth.
+  const months = monthStarts(activityWeeks(activityDays(wednesday, [], [])));
+  assert.deepEqual(months.flatMap((date, index) => date ? [[index, date.getMonth()]] : []), [[0, 4], [4, 5], [9, 6]]);
+  // From Monday 21 April the first column would name April, but May starts in the next one.
+  assert.equal(monthStarts(activityWeeks(activityDays(addDays(wednesday, -7), [], [])))[0], null);
+  // From Monday 5 May no month begins in the first two columns, so the first is named after its own.
+  assert.equal(monthStarts(activityWeeks(activityDays(addDays(wednesday, 7), [], [])))[0]?.getMonth(), 4);
+}
 console.log('Today calendar assertions passed');

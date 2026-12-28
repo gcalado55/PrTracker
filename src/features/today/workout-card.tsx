@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { GlassCard } from '@/components/glass/glass-card';
 import { Icon } from '@/components/icon';
+import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { useTopoMotion } from '@/components/topo/use-topo-motion';
 import { formatMinutes, setsLabel, workoutSummary, type Preview } from './today-model';
@@ -32,16 +33,16 @@ export function RecordedWorkout({ workout, now, finished }: { workout: Preview; 
   </View>;
 }
 
-export function UnavailableEntry({ label }: { label: string }) {
-  return <View className="gap-1">
-    <View className="flex-row items-center gap-3">
-      <Pressable disabled accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: true }} className="h-10 w-10 items-center justify-center rounded-full bg-foreground/10">
-        <Icon name="play" size={18} color="muted-foreground" weight="fill" />
-      </Pressable>
-      <Text className="flex-1 font-semibold text-muted-foreground">{label}</Text>
-    </View>
-    <Text className="text-sm text-muted-foreground">Workout starting is not available yet.</Text>
-  </View>;
+/** Starts a workout. Disabled until workouts can be started; `StartUnavailable` says so once, below the last one. */
+export function StartButton({ label, main = false }: { label: string; main?: boolean }) {
+  return <Button disabled variant={main ? 'default' : 'secondary'} accessibilityState={{ disabled: true }}>
+    <Icon name="play" size={18} weight="fill" />
+    <Text className="shrink">{label}</Text>
+  </Button>;
+}
+
+export function StartUnavailable() {
+  return <Text className="text-sm text-muted-foreground">Starting a workout isn’t available yet.</Text>;
 }
 
 /** Weekday plans have a day but no time; dated workouts have both. */
@@ -68,6 +69,6 @@ export function UpcomingCard({ workout, visible }: { workout: Preview; visible: 
       <View className="flex-1"><Text className="font-semibold">{workout.name}</Text><Text className="text-sm text-muted-foreground">{upcomingDate(workout)}</Text></View>
       <Icon name="next" size={18} color="muted-foreground" style={{ transform: [{ rotate: expanded ? '90deg' : '0deg' }] }} />
     </Pressable>
-    {expanded ? <Animated.View style={style} className="gap-3 px-5 pb-5"><WorkoutDetails workout={workout} /><UnavailableEntry label={`Start ${workout.name}`} /></Animated.View> : null}
+    {expanded ? <Animated.View style={style} className="gap-3 px-5 pb-5"><WorkoutDetails workout={workout} /></Animated.View> : null}
   </GlassCard>;
 }
