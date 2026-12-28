@@ -52,7 +52,7 @@ This is the practical guide for adding a feature. Read it before you build any U
 | What | Where |
 |---|---|
 | A screen (route) | `src/app/…`. Tabs live in `src/app/(tabs)/`. Keep route files thin |
-| Feature UI, hooks and logic | `src/features/<feature>/`, for example `src/features/weight/weight-card.tsx` |
+| Feature UI, hooks and logic | `src/features/<feature>/`, for example `src/features/weight/weight-log.tsx` |
 | Shared building blocks | `src/components/` (`screen.tsx`, `icon.tsx`, `glass/`, `ui/`) |
 | Colours, font, radius | `src/global.css` (tokens) |
 
@@ -62,7 +62,7 @@ Use `<Screen>` for the title, subtitle, topographic backdrop, scrolling, 20 px p
 
 ### Open sections
 
-Progress places This week, Body weight and Goal directly on the background. Follow that hierarchy for informational sections.
+Progress places the week, the scale and today's weight directly on the background. Follow that hierarchy for informational sections.
 
 - Align headings and content with the screen title. Use a muted 20 px icon and a concise heading where helpful.
 - Lead with the most important value or workout. Place supporting details immediately below it.
@@ -147,7 +147,9 @@ Use `<Icon>` from `@/components/icon`. Don't import Phosphor directly.
 ## Patterns to copy
 
 **Progress** (`src/app/(tabs)/progress.tsx`, `src/features/weight/`)
-- Open This week, Body weight and Goal sections share the screen's left alignment.
+- Log has the same order as Water's: the week, a drawing with the value and the goal beside it (`GoalSummary`), adding, then the rest.
+- The drawing and the numbers beside it are two equal halves with 12 px between them, in line with the pairs of tiles or buttons under them. The goal button fills its half.
+- A tile without a value says what it needs, not a dash (`empty` on `Stat`).
 - The latest value is large. Supporting averages use small translucent tiles.
 - Log and Trend keep their own scroll positions and share the compact title behavior.
 - A familiar inline save uses a check icon with an accessible label. Named destinations retain text and a useful icon.
@@ -157,7 +159,7 @@ Use `<Icon>` from `@/components/icon`. Don't import Phosphor directly.
 - A day's result against an amount is a ring that fills to its share, with a check at the goal. A red cross is for a past day with nothing recorded, and an hourglass for today until something is, as in the week on Progress and Water. Days before the first record have neither. Never use a cross for a partial result.
 - A quick add offers Undo in place, without a timer, instead of asking first.
 - With large text, rows become columns (`useLargeText()`), and forms scroll (`FormDialogContent`).
-- Show a reached goal with a check as well as color.
+- Show a reached goal with a check as well as color. A share of a goal is rounded down, so 100% means reached.
 
 **Today** (`src/features/today/`)
 - Present the selected workout first in an open section. Keep the day selector compact and use a small lime accent for selection.

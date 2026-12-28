@@ -34,8 +34,6 @@ type Props = {
   action?: React.ReactNode;
   /** Monday to Sunday. Null without a goal: there's nothing to track, so only the title's line shows. */
   days: TrackerDay[] | null;
-  /** A line under the days. */
-  note?: string;
   /** For a page about one day: which day it shows, and what tapping another one does. */
   selected?: Date;
   onDay?: (day: Date) => void;
@@ -46,10 +44,11 @@ const LETTER = new Intl.DateTimeFormat(undefined, { weekday: 'narrow' });
 const LETTER_MAX_SCALE = 1.6;
 
 /** The week at the top of a page that has a goal, a circle per day. Used on Progress and Water. */
-export function WeekTracker({ testID, title, titleTestID, action, days, note, selected, onDay }: Props) {
+export function WeekTracker({ testID, title, titleTestID, action, days, selected, onDay }: Props) {
   return (
     <View testID={testID} className="gap-1">
-      <View className="min-h-12 flex-row items-center justify-between gap-2">
+      {/* With large text the action goes under the title when both don't fit. */}
+      <View className="flex-row flex-wrap items-center justify-between gap-x-2">
         <Text testID={titleTestID} role="heading" aria-level={2} accessibilityLiveRegion={onDay ? 'polite' : undefined} className="shrink font-semibold">{title}</Text>
         {action}
       </View>
@@ -61,7 +60,6 @@ export function WeekTracker({ testID, title, titleTestID, action, days, note, se
           ))}
         </View>
       ) : null}
-      {days && note ? <Text className="text-muted-foreground pt-1 text-sm">{note}</Text> : null}
     </View>
   );
 }

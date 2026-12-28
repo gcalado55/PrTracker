@@ -59,6 +59,7 @@ export default function WaterScreen() {
         </Button>
       }
       backdropRoute="water"
+      keyboardInsets
       elastic
       resetKey={visit}
       pages={[

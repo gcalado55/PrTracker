@@ -11,11 +11,11 @@ import { editableVolume, ENTRY_ML, formatVolume, limitsLabel, parseEditedVolume,
 
 import { clockText, parseClock } from './clock';
 import { DaySwitcher } from './day-switcher';
-import { FormDialogContent } from './form-dialog-content';
+import { FormDialogContent } from '@/components/form-dialog-content';
 import { formatDay, formatTime, TWELVE_HOUR } from './format';
 import { SAVE_FAILED } from './quick-add';
 import { TimeField } from './time-field';
-import { FIELD_MAX_SCALE } from './use-large-text';
+import { FIELD_MAX_SCALE } from '@/components/use-large-text';
 import { editedTime, type WaterEntry } from './water-model';
 
 /** What the dialog is for: changing an entry, or adding one to a day. */

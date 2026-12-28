@@ -4,6 +4,7 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { type SharedValue, useAnimatedReaction, useAnimatedRef, useScrollOffset } from 'react-native-reanimated';
 
 import { RubberCardMotion } from '@/components/rubber-card-motion';
+import { useKeyboardRoom } from '@/components/use-keyboard-room';
 import { useRubberBand } from '@/components/use-rubber-band';
 
 /** A single pager page with the design branch's edge pull and delayed surface motion. */
@@ -16,12 +17,13 @@ export function ElasticScrollPage({ children, header, topPadding, headerOffset, 
   active: boolean;
   bottomPadding: number;
   elastic?: boolean;
-  /** On iOS, leaves room to scroll this page's fields above the keyboard. */
+  /** Keeps this page's fields above the keyboard. */
   keyboardInsets?: boolean;
 }) {
   const ref = useAnimatedRef<Animated.ScrollView>();
   const offset = useScrollOffset(ref);
   const rubber = useRubberBand(ref, offset);
+  const keyboardRoom = useKeyboardRoom(ref, offset, keyboardInsets);
   const [viewportHeight, setViewportHeight] = React.useState(0);
   // Each page keeps its own scroll position. Only the visible page drives the title.
   useAnimatedReaction(
@@ -51,7 +53,7 @@ export function ElasticScrollPage({ children, header, topPadding, headerOffset, 
           {...(elastic ? rubber.touchProps : {})}
           style={[{
             minHeight: viewportHeight ? viewportHeight + 48 : undefined,
-            paddingTop: topPadding, paddingBottom: bottomPadding, paddingHorizontal: 20, gap: 16,
+            paddingTop: topPadding, paddingBottom: bottomPadding + keyboardRoom, paddingHorizontal: 20, gap: 16,
           }, elastic ? rubber.style : undefined]}>
           {header}
           {children}

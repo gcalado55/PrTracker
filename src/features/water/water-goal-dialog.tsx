@@ -9,8 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { editableVolume, GOAL_ML, limitsLabel, parseEditedVolume, SUGGESTED_GOAL, type VolumeUnit, volumeLabel } from '@/lib/volume';
 
-import { FormDialogContent } from './form-dialog-content';
-import { FIELD_MAX_SCALE } from './use-large-text';
+import { FormDialogContent } from '@/components/form-dialog-content';
+import { FIELD_MAX_SCALE } from '@/components/use-large-text';
 
 type Props = {
   open: boolean;

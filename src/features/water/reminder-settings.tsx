@@ -11,14 +11,14 @@ import { useSession } from '@/features/auth/auth-provider';
 import { TodaySection } from '@/features/today/today-section';
 
 import { clockText, parseClock } from './clock';
-import { FormDialogContent } from './form-dialog-content';
+import { FormDialogContent } from '@/components/form-dialog-content';
 import { formatTime, TWELVE_HOUR } from './format';
 import { type Permission, requestExactTimes, requestPermission, useExactTimes, usePermission } from './reminder-permission';
 import { EVERY_HOURS, MAX_PER_DAY, type ReminderSettings, reminderTimes, scheduleProblem } from './reminder-schedule';
 import { saveReminderSettings, useReminderSettings } from './reminder-store';
 import { openCategorySettings, REMINDERS_SUPPORTED } from './reminders';
 import { TimeField } from './time-field';
-import { useLargeText } from './use-large-text';
+import { useLargeText } from '@/components/use-large-text';
 
 const timeLabel = (minutes: number) => formatTime(new Date(2026, 0, 1, 0, minutes));
 const everyLabel = (hours: number) => (hours === 1 ? 'Every hour' : `Every ${hours} hours`);

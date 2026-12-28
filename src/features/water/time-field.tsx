@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 
 import type { ClockText } from './clock';
-import { FIELD_MAX_SCALE } from './use-large-text';
+import { FIELD_MAX_SCALE } from '@/components/use-large-text';
 
 /** Hours and minutes, with AM / PM on phones that use a 12-hour clock. */
 export function TimeField({ label, value, onChange, testID }: {
