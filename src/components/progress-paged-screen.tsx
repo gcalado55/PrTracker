@@ -153,7 +153,7 @@ export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backd
         {/* Content scrolling down fades out before it reaches the page lines and the tab bar. */}
         {pages.length > 1 ? (
           <>
-            <BottomFade bottom={fadeBottom} height={fadeHeight} solidFrom={((showLabels ? 0.35 : 0.6) * (linesSpace + 24)) / fadeHeight} strength={showLabels ? 1 : 0.85} />
+            <BottomFade bottom={fadeBottom} height={fadeHeight} solidFrom={(0.35 * (linesSpace + 24)) / fadeHeight} />
             {/* `box-none`: only the lines take touches; beside them, the page underneath does. */}
             <View
               testID="page-lines"
@@ -240,17 +240,22 @@ function ScreenHeader({
   onBack,
   blurTarget,
 }: Pick<ScreenProps, 'title' | 'subtitle' | 'action' | 'onBack'> & { blurTarget: GlassTargetRef }) {
+  const subtitleText = subtitle ? <Text className="text-muted-foreground text-base">{subtitle}</Text> : null;
   return (
     <>
       {onBack ? (
         <GlassBackButton onPress={onBack} blurTarget={blurTarget} />
       ) : null}
-      <View className="flex-row items-end justify-between gap-3">
-        <View className="flex-1">
-          <Text role="heading" aria-level={1} maxFontSizeMultiplier={TITLE_MAX_SCALE} className="font-bold text-[34px] leading-[40px] tracking-tight">{title}</Text>
-          {subtitle ? <Text className="text-muted-foreground text-base">{subtitle}</Text> : null}
+      {/* On a tab the action is on the title's line, as on Today, and the subtitle has the full width. A pushed screen's title can take two lines. */}
+      <View>
+        <View className={cn('flex-row justify-between gap-3', onBack ? 'items-end' : 'items-center')}>
+          <View className="flex-1">
+            <Text role="heading" aria-level={1} maxFontSizeMultiplier={TITLE_MAX_SCALE} className="font-bold text-[34px] leading-[40px] tracking-tight">{title}</Text>
+            {onBack ? subtitleText : null}
+          </View>
+          {action}
         </View>
-        {action}
+        {onBack ? null : subtitleText}
       </View>
     </>
   );
@@ -282,8 +287,8 @@ function StatusBarFade({ height }: { height: number }) {
 
 const FADE_BELOW_STATUS_BAR = 20;
 
-/** A band in the background colour, clear at the top and nearly solid at the bottom. Names need it solid sooner than bare lines. */
-function BottomFade({ bottom, height, solidFrom, strength }: { bottom: number; height: number; solidFrom: number; strength: number }) {
+/** A band in the background colour, clear at the top and solid from a little above the page lines down, so nothing shows beside or behind them. */
+function BottomFade({ bottom, height, solidFrom }: { bottom: number; height: number; solidFrom: number }) {
   const background = useResolveClassNames('bg-background').backgroundColor;
   const color = typeof background === 'string' ? background : 'transparent';
   return (
@@ -291,8 +296,8 @@ function BottomFade({ bottom, height, solidFrom, strength }: { bottom: number; h
       <Defs>
         <LinearGradient id="bottom-fade" x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={color} stopOpacity={0} />
-          <Stop offset={solidFrom} stopColor={color} stopOpacity={strength} />
-          <Stop offset="1" stopColor={color} stopOpacity={Math.max(strength, 0.95)} />
+          <Stop offset={solidFrom} stopColor={color} stopOpacity={1} />
+          <Stop offset="1" stopColor={color} stopOpacity={1} />
         </LinearGradient>
       </Defs>
       <Rect width="100%" height="100%" fill="url(#bottom-fade)" />
