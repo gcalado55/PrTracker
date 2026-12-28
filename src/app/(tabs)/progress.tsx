@@ -1,5 +1,5 @@
 import { PagedScreen } from '@/components/progress-paged-screen';
-import { GoalSection, WeekSection } from '@/features/weight/log-sections';
+import { GoalSection, WeightWeek } from '@/features/weight/log-sections';
 import { useGoalWeight } from '@/features/weight/use-goal-weight';
 import { useWeighInHistory, useWeighIns } from '@/features/weight/use-weigh-ins';
 import { useWeightUnit } from '@/features/weight/use-weight-unit';
@@ -7,14 +7,14 @@ import { WeightCard } from '@/features/weight/weight-card';
 import { WeightTrend } from '@/features/weight/weight-trend';
 
 /**
- * Progress: two pages you swipe between. Log first (today's weight, the goal, this week's
- * weigh-ins), then Trend (the chart).
+ * Progress: two pages you swipe between. Log first (with a goal, this week's weigh-ins;
+ * then today's weight and the goal), then Trend (the chart).
  */
 export default function ProgressScreen() {
-  const { weighIns, add } = useWeighIns();
+  const { weighIns, isLoading, add } = useWeighIns();
   const history = useWeighInHistory();
   const { unit } = useWeightUnit();
-  const { goal, canChange, setGoal } = useGoalWeight();
+  const { goal, ready, canChange, setGoal } = useGoalWeight();
 
   return (
     <PagedScreen
@@ -26,11 +26,13 @@ export default function ProgressScreen() {
         {
           key: 'log',
           label: 'Log',
-          content: (
+          // Waits for the goal, because it decides whether the week is at the top.
+          content: !ready || isLoading ? null : (
             <>
+              {/* As on Water: without a goal there's nothing to track. */}
+              {goal && weighIns.length ? <WeightWeek weighIns={weighIns} /> : null}
               <WeightCard weighIns={weighIns} unit={unit} onLog={add} />
               <GoalSection weighIns={weighIns} goal={goal} canChange={canChange} unit={unit} onSave={setGoal} />
-              <WeekSection weighIns={weighIns} />
             </>
           ),
         },
