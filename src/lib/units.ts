@@ -45,6 +45,15 @@ export function formatWeightDifference(kg: number, previousKg: number, unit: Wei
   return signed(Number(formatWeightValue(kg, unit)) - Number(formatWeightValue(previousKg, unit)));
 }
 
+/**
+ * "2.0 kg" still to go, between two weights that are both on screen, so it's subtracted
+ * from what they show. For a goal not reached yet: never "0.0", which would read as reached.
+ */
+export function formatWeightLeft(kg: number, goalKg: number, unit: WeightUnit): string {
+  const left = Math.abs(Number(formatWeightValue(goalKg, unit)) - Number(formatWeightValue(kg, unit)));
+  return `${Math.max(left, 0.1).toFixed(1)} ${unit}`;
+}
+
 function signed(value: number): string {
   const rounded = Math.round(value * 10) / 10;
   const sign = rounded > 0 ? '+' : rounded < 0 ? '−' : '±';

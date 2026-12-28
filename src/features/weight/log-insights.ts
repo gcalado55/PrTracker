@@ -2,6 +2,8 @@
  * Numbers for Progress → Log: this week's weigh-in days, the streak, the
  * recent pace and the goal. Pure functions of newest-first weigh-ins.
  */
+import { formatWeightValue, fromKg, type WeightUnit } from '@/lib/units';
+
 import type { Goal } from './use-goal-weight';
 import type { WeighIn } from './use-weigh-ins';
 
@@ -107,6 +109,8 @@ export type GoalProgress = {
   remainingKg: number;
   /** 0–1: how much of the way from the start weight is done. */
   done: number;
+  /** The same in whole percent, rounded down: 100 only once the goal is reached. */
+  percent: number;
   /** Weeks left at the recent pace; null when not moving toward the goal or no pace yet. */
   weeksLeft: number | null;
   /** True when there is a pace but it points away from the goal (or is flat). */
@@ -119,7 +123,8 @@ export function goalProgress(goal: Goal, currentKg: number, pace: number | null)
   const reached = sign * (currentKg - goal.goalKg) >= 0;
   const remainingKg = reached ? 0 : Math.abs(goal.goalKg - currentKg);
   const total = Math.abs(goal.startKg - goal.goalKg);
-  const done = reached || total === 0 ? 1 : Math.min(Math.max((sign * (currentKg - goal.startKg)) / total, 0), 1);
+  // A goal set at the current weight has no way to go, so moving off it is 0%, not 100%.
+  const done = reached ? 1 : total === 0 ? 0 : Math.min(Math.max((sign * (currentKg - goal.startKg)) / total, 0), 1);
   const towardGoal = pace === null ? null : sign * pace;
   const moving = towardGoal !== null && towardGoal >= STILL_KG_PER_WEEK;
   const weeks = moving ? remainingKg / towardGoal : null;
@@ -128,8 +133,41 @@ export function goalProgress(goal: Goal, currentKg: number, pace: number | null)
     reached,
     remainingKg,
     done,
+    // The tiny extra undoes binary fractions, such as 56.999999 for 57.
+    percent: reached ? 100 : Math.min(99, Math.floor(done * 100 + 1e-6)),
     weeksLeft: reached || weeks === null || weeks > MAX_WEEKS ? null : weeks,
     offTrack: !reached && towardGoal !== null && !moving,
+  };
+}
+
+/** The end of the scale's dial, in degrees from straight up. */
+export const MAX_ANGLE = 120;
+/** How far the dial can reach on each side of the goal, in the unit on screen. */
+const DIAL_RANGES = { kg: [10, 20, 30, 40, 50, 100, 200, 500], lb: [20, 40, 60, 80, 100, 200, 400, 1200] } as const;
+
+export type Dial = {
+  /** Where the needle points, in degrees from straight up (the goal): lighter is negative, to the left. */
+  angle: number;
+  /** The number at the top, in the unit on screen. */
+  goal: string;
+  /** The side the goal is approached from: -1 when gaining, 1 when losing. */
+  side: -1 | 1;
+};
+
+/**
+ * The scale for a weight, with the goal in the middle and kilos evenly spaced around it.
+ * It reaches far enough for the weight the goal started from, so its reach stays the same
+ * on the way there and the needle only turns back when the weight does.
+ */
+export function weightDial({ goalKg, startKg }: Goal, kg: number, unit: WeightUnit): Dial {
+  const distance = fromKg(kg - goalKg, unit);
+  const furthest = Math.max(Math.abs(distance), Math.abs(fromKg(startKg - goalKg, unit)));
+  // The small margin is for pounds, which are rounded when saved in kg.
+  const range = DIAL_RANGES[unit].find((r) => r >= furthest - 0.05) ?? furthest;
+  return {
+    angle: Math.min(Math.max((distance / range) * MAX_ANGLE, -MAX_ANGLE), MAX_ANGLE),
+    goal: formatWeightValue(goalKg, unit).replace(/\.0$/, ''),
+    side: (startKg - goalKg || kg - goalKg) > 0 ? 1 : -1,
   };
 }
 

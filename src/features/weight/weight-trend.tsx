@@ -169,16 +169,27 @@ export function WeightTrend({ weighIns, isLoading, unit, goalKg = null }: Props)
   );
 }
 
-export function Stat({ label, value, testID }: { label: string; value: string; testID?: string }) {
+export function Stat({ label, value, empty, testID }: {
+  label: string;
+  value: string | null;
+  /** Instead of the value while there's none: what it needs. */
+  empty?: string;
+  testID?: string;
+}) {
   const motion = useRubberCardMotion();
   return (
     <Animated.View onLayout={motion.onLayout} style={motion.style} className="bg-foreground/5 flex-1 rounded-xl px-4 py-3">
       <Text className="text-muted-foreground text-sm" numberOfLines={1}>
         {label}
       </Text>
-      <Text testID={testID} className="font-bold text-2xl" numberOfLines={1} adjustsFontSizeToFit>
-        {value}
-      </Text>
+      {value === null ? (
+        // As tall as a value, so the tile doesn't jump when there is one.
+        <View className="min-h-8 justify-center"><Text testID={testID} className="text-sm">{empty}</Text></View>
+      ) : (
+        <Text testID={testID} className="font-bold text-2xl" numberOfLines={1} adjustsFontSizeToFit>
+          {value}
+        </Text>
+      )}
     </Animated.View>
   );
 }

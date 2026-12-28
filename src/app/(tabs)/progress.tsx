@@ -1,14 +1,18 @@
+import { router } from 'expo-router';
+
+import { Icon } from '@/components/icon';
 import { PagedScreen } from '@/components/progress-paged-screen';
-import { GoalSection, WeightWeek } from '@/features/weight/log-sections';
+import { Button } from '@/components/ui/button';
+import { Text } from '@/components/ui/text';
 import { useGoalWeight } from '@/features/weight/use-goal-weight';
 import { useWeighInHistory, useWeighIns } from '@/features/weight/use-weigh-ins';
 import { useWeightUnit } from '@/features/weight/use-weight-unit';
-import { WeightCard } from '@/features/weight/weight-card';
+import { WeightLog } from '@/features/weight/weight-log';
 import { WeightTrend } from '@/features/weight/weight-trend';
 
 /**
- * Progress: two pages you swipe between. Log first (with a goal, this week's weigh-ins;
- * then today's weight and the goal), then Trend (the chart).
+ * Progress: two pages you swipe between. Log first (this week, the scale
+ * and today's weight), then Trend (the chart).
  */
 export default function ProgressScreen() {
   const { weighIns, isLoading, add } = useWeighIns();
@@ -19,8 +23,16 @@ export default function ProgressScreen() {
   return (
     <PagedScreen
       title="Progress"
-      subtitle="Body weight and personal records."
+      subtitle="Your weight, day by day."
+      action={
+        // The same button as Water's History.
+        <Button testID="weight-history" variant="ghost" size="sm" accessibilityLabel="See every weigh-in" onPress={() => router.push('/weigh-ins')}>
+          <Icon name="list" size={18} />
+          <Text>Weigh-ins</Text>
+        </Button>
+      }
       backdropRoute="progress"
+      keyboardInsets
       elastic
       pages={[
         {
@@ -28,12 +40,7 @@ export default function ProgressScreen() {
           label: 'Log',
           // Waits for the goal, because it decides whether the week is at the top.
           content: !ready || isLoading ? null : (
-            <>
-              {/* As on Water: without a goal there's nothing to track. */}
-              {goal && weighIns.length ? <WeightWeek weighIns={weighIns} /> : null}
-              <WeightCard weighIns={weighIns} unit={unit} onLog={add} />
-              <GoalSection weighIns={weighIns} goal={goal} canChange={canChange} unit={unit} onSave={setGoal} />
-            </>
+            <WeightLog weighIns={weighIns} unit={unit} goal={goal} canChangeGoal={canChange} onLog={add} onGoal={setGoal} />
           ),
         },
         {
