@@ -25,7 +25,7 @@ type ScreenProps = { title: string; subtitle?: string; action?: React.ReactNode;
 type PagedScreenProps = Pick<ScreenProps, 'title' | 'subtitle' | 'action' | 'backdrop'> & {
   /** For screens pushed on top of the tabs: shows the back button, and drops the space kept for the tab bar. */
   onBack?: () => void;
-  /** For pages with fields: on iOS, leaves room to scroll everything above the keyboard. */
+  /** For pages with fields: keeps them above the keyboard. */
   keyboardInsets?: boolean;
   backdropRoute?: string;
   /** Enable the elastic edge feedback and surface motion for each page. */
@@ -246,10 +246,10 @@ function ScreenHeader({
       {onBack ? (
         <GlassBackButton onPress={onBack} blurTarget={blurTarget} />
       ) : null}
-      {/* On a tab the action is on the title's line, as on Today, and the subtitle has the full width. A pushed screen's title can take two lines. */}
+      {/* On a tab the action is on the title's line, as on Today, or under it when large text leaves no room. The subtitle has the full width. A pushed screen's title can take two lines. */}
       <View>
-        <View className={cn('flex-row justify-between gap-3', onBack ? 'items-end' : 'items-center')}>
-          <View className="flex-1">
+        <View className={cn('flex-row justify-between gap-x-3', onBack ? 'items-end' : 'flex-wrap items-center')}>
+          <View className={onBack ? 'flex-1' : 'max-w-full'}>
             <Text role="heading" aria-level={1} maxFontSizeMultiplier={TITLE_MAX_SCALE} className="font-bold text-[34px] leading-[40px] tracking-tight">{title}</Text>
             {onBack ? subtitleText : null}
           </View>
