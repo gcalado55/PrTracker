@@ -226,7 +226,7 @@ Use `<Icon>` from `@/components/icon`. Don't import Phosphor directly.
 
 ## Motion
 
-- Preserve shared rubber-band scrolling and restrained surface delay.
+- Preserve shared rubber-band scrolling and restrained surface delay. Apply `useRubberCardMotion` once per surface: glass inside two tilting views turns solid dark on iOS, so a moving section stops its cards from moving on their own (see `TodaySection`).
 - Use the compact centered title transition on scroll and retain topographic wave motion.
 - Animate expansion and page changes briefly. Respect Reduce Motion and avoid repeated attention-grabbing effects.
 - Retain pressed feedback and native success haptics where applicable.

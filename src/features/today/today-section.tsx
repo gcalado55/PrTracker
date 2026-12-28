@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { Icon, type IconName } from '@/components/icon';
-import { useRubberCardMotion } from '@/components/rubber-card-motion';
+import { RubberCardMotion, useRubberCardMotion } from '@/components/rubber-card-motion';
 import { Text } from '@/components/ui/text';
 
 /** An open section, aligned with the screen title and responsive to the shared page pull. */
@@ -22,6 +22,7 @@ export function TodaySection({ title, icon, detail, children }: {
       </View>
       {detail ? <Text className="text-xs text-muted-foreground">{detail}</Text> : null}
     </View>
-    {children}
+    {/* The section moves as one. A card adding its own tilt inside it would turn its glass into a solid dark block on iOS. */}
+    <RubberCardMotion.Provider value={null}>{children}</RubberCardMotion.Provider>
   </Animated.View>;
 }
