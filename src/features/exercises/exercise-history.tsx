@@ -1,46 +1,33 @@
 import * as React from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { powersync } from '@/db/database';
+import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
+import { formatWeight } from '@/lib/units';
+import { formatDate } from '@/features/weight/format';
+import { useSessionUnit } from '@/features/workouts/session';
+import { useOptionalWorkoutScope } from '@/features/workouts/workout-scope';
+import { useWorkouts, type WorkoutWatchDatabase } from '@/features/workouts/use-workouts';
+import { exerciseActuals, type ProgressRange } from './exercise-progress';
 import { MotionSection } from './exercise-motion';
 
-type Session = { day: string; weight:number; reps:number; seconds:number; metres:number; maxWeight:number; maxReps:number; maxSeconds:number; maxMetres:number };
-
-export function ExerciseHistory({id, owner}: {id:string; owner:string|null}) {
-  const [sessions, setSessions] = React.useState<Session[]>([]);
-  const [message, setMessage] = React.useState('Loading history...');
-  React.useEffect(() => {
-    let live = true;
-    powersync.getAll<Session>(`WITH sessions AS (
-      SELECT workout_id, MAX(completed_at) AS day,
-        MAX(COALESCE(weight_kg, 0)) AS weight, MAX(COALESCE(reps, 0)) AS reps,
-        MAX(COALESCE(duration_seconds, 0)) AS seconds, MAX(COALESCE(distance_m, 0)) AS metres
-      FROM workout_sets WHERE exercise_id = ? AND user_id = ? AND completed_at IS NOT NULL
-        AND COALESCE(is_warmup, 0) = 0 GROUP BY workout_id
-    ) SELECT *, MAX(weight) OVER () AS maxWeight, MAX(reps) OVER () AS maxReps,
-      MAX(seconds) OVER () AS maxSeconds, MAX(metres) OVER () AS maxMetres
-      FROM sessions ORDER BY day DESC LIMIT 10`, [id, owner]).then(data => {
-      if (!live) return;
-      setSessions(data.reverse());
-      setMessage('Complete a working set to see your history here.');
-    }).catch(() => { if (live) setMessage('Could not load workout history.'); });
-    return () => { live = false; };
-  }, [id,owner]);
-  const last = sessions.at(-1);
-  const [metric, record, unit] = last?.maxWeight ? ['weight',last.maxWeight,'kg'] as const :
-    last?.maxMetres ? ['metres',last.maxMetres,'m'] as const :
-    last?.maxSeconds ? ['seconds',last.maxSeconds,'s'] as const : ['reps',last?.maxReps ?? 0,'reps'] as const;
-  return <MotionSection>
-    <Text className="text-lg font-semibold">History</Text>
-    {!last ? <Text className="text-muted-foreground">{message}</Text> : <>
-      <Text>Personal best {record} {unit}</Text>
-      <View className="h-20 flex-row items-end gap-2">
-        {sessions.map((row,index) => <View key={index} accessible accessibilityLabel={row.day.slice(0,10)+' '+row[metric]+' '+unit}
-          className="bg-primary flex-1 rounded-sm" style={{height: 76*row[metric]/Math.max(record,1),maxWidth:32}}/>)}
-      </View>
-      {sessions.slice(-3).reverse().map((row,index) => <View key={index} className="flex-row justify-between">
-        <Text className="text-muted-foreground">{row.day.slice(0,10)}</Text><Text>{row[metric]} {unit}</Text>
-      </View>)}
-    </>}
-  </MotionSection>;
+export function ExerciseHistory({id,owner}:{id:string;owner:string|null}) {
+ const context=useOptionalWorkoutScope();
+ if(!context || (context.scope.kind==='account' && context.scope.ownerId!==owner) || (context.scope.kind==='guest' && owner!==null)) return <MotionSection><Text className="text-lg font-semibold">History</Text><Text className="text-muted-foreground">Open your workout workspace to see local history.</Text></MotionSection>;
+ return <ScopedHistory id={id} context={context}/>;
+}
+function ScopedHistory({id,context}:{id:string;context:NonNullable<ReturnType<typeof useOptionalWorkoutScope>>}) {
+ const [range,setRange]=React.useState<ProgressRange>('year');
+ const read=useWorkouts(powersync as unknown as WorkoutWatchDatabase,context.scope,context.current);
+ const {unit}=useSessionUnit(context.scope.kind==='account'?context.scope.ownerId:null);
+ const now=new Date();
+ const rows=read.data?exerciseActuals(read.data,id,range,now):[];
+ const hasHistory=!!read.data && (range==='all' ? rows.length>0 : exerciseActuals(read.data,id,'all',now).length>0);
+ return <MotionSection><Text className="text-lg font-semibold">History</Text>
+  {hasHistory && <View className="self-start flex-row rounded-xl border border-border bg-foreground/5 p-1">{(['month','year','all'] as const).map(value=><Pressable key={value} accessibilityRole="button" accessibilityState={{selected:range===value}} aria-pressed={range===value} onPress={()=>setRange(value)} className={`min-h-12 justify-center rounded-lg px-3 active:bg-foreground/10 ${range===value?'bg-accent':''}`}><Text className={range===value?'font-semibold text-accent-foreground':'text-muted-foreground'}>{value==='month'?'Month':value==='year'?'Year':'All time'}</Text></Pressable>)}</View>}
+  {read.loading&&!read.data?<Text>Loading history…</Text>:null}
+  {read.error?<View className="gap-2"><Text accessibilityRole="alert">Could not load exercise history. {read.data?'Showing saved results.':''}</Text><Button variant="outline" onPress={read.retry}><Text>Try again</Text></Button></View>:null}
+  {read.data && rows.length===0?<Text className="text-muted-foreground">{hasHistory ? 'No recorded sets in this range.' : 'No sets recorded for this exercise yet.'}</Text>:null}
+  {rows.map(row=><View key={`${row.sessionId}:${row.id}`} className="border-border flex-row justify-between gap-2 border-b py-2"><Text className="text-muted-foreground">{formatDate(row.completedAt)}</Text><Text>{row.reps} {row.reps===1?'rep':'reps'} · {formatWeight(row.weightKg,unit,2)}</Text></View>)}
+ </MotionSection>;
 }

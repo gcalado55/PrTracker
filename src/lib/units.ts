@@ -49,3 +49,18 @@ export function parseWeightInput(text: string): number | null {
   const value = Number(normalized);
   return Number.isFinite(value) && value > 0 ? value : null;
 }
+
+/** Lift values use up to two displayed decimals; null means no selection. */
+export function parseLiftWeight(text: string, unit: WeightUnit, unchangedKg?: number): number | null {
+  const normalized = text.trim().replace(',', '.');
+  if (!/^\d{1,4}(\.\d{1,2})?$/.test(normalized)) return null;
+  const value = Number(normalized);
+  const kg = toKg(value, unit);
+  if (!Number.isFinite(value) || kg < 0 || kg > 1000 || value * (unit === 'kg' ? 1 : KG_PER_LB) > 1000) return null;
+  if (unchangedKg !== undefined && Number(formatWeightValue(unchangedKg, unit, 2)) === value) return unchangedKg;
+  return kg;
+}
+
+export function formatLiftWeight(kg: number, unit: WeightUnit): string {
+  return formatWeight(kg, unit, 2);
+}

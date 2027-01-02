@@ -38,6 +38,12 @@ export default function ProfileScreen() {
 
         <AccountActions />
 
+        <View className="gap-1">
+          <Text className="font-semibold">Legal notices</Text>
+          <Text className="text-sm text-muted-foreground">Based on GymMane by InlitX</Text>
+          <Text className="text-sm text-muted-foreground">GymMane artwork is licensed under GPL-3.0-only.</Text>
+        </View>
+
         {__DEV__ ? (
           <Link href="/lab" asChild>
             <Button variant="ghost" className="self-start">

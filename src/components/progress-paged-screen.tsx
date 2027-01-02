@@ -109,7 +109,7 @@ export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backd
           testID="page-lines"
           accessibilityRole="tablist"
           className="absolute right-0 left-0 flex-row justify-center"
-          style={{ bottom: tabBarTop + 10 }}>
+          style={{ bottom: tabBarTop + 4 }}>
           {pages.map((p, i) => (
             <PageLine key={p.key} index={i} offset={offset} width={width} label={p.label} selected={i === index} onPress={() => go(i)} />
           ))}
@@ -125,7 +125,7 @@ export function PagedScreen({ title, subtitle, action, backdrop = 'lines', backd
 }
 
 /** Height kept free above the tab bar for the page lines. */
-const PAGE_LINES_SPACE = 24;
+const PAGE_LINES_SPACE = 48;
 
 /**
  * One page's line: thin and grey, turning lime and longer as its page slides
@@ -158,8 +158,8 @@ function PageLine({
       accessibilityRole="tab"
       accessibilityLabel={label}
       accessibilityState={{ selected }}
-      hitSlop={{ top: 12, bottom: 12 }}
-      className="items-center justify-center px-1.5 py-2">
+      className="min-h-12 min-w-20 items-center justify-center gap-1 px-3">
+      <Text className={selected?'text-sm font-semibold text-foreground':'text-sm text-muted-foreground'}>{label}</Text>
       <Animated.View className="bg-foreground/20 h-[3px] overflow-hidden" style={[{ borderRadius: 2 }, line]}>
         <Animated.View className="bg-primary-text absolute inset-0" style={lime} />
       </Animated.View>

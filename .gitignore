@@ -50,3 +50,7 @@ src/uniwind-types.d.ts
 
 # PowerSync web worker files: copied by `npm run powersync:web-assets` (postinstall)
 public/@powersync/
+
+# Local Graphify tooling and generated index
+.graphify-venv/
+graphify-out/

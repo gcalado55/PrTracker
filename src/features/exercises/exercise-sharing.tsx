@@ -17,14 +17,14 @@ export function ExerciseShare({ exercise }: { exercise: ExerciseDraft }) {
   const [message, setMessage] = React.useState('');
   const code = React.useMemo(() => { try { return encodeExerciseCode(exercise); } catch { return null; } }, [exercise]);
   return <AlertDialog open={open} onOpenChange={value => { setOpen(value); if (!value) setMessage(''); }}>
-    <AlertDialogTrigger asChild><Pressable accessibilityRole="button" accessibilityLabel="Share exercise code" disabled={!code} className="size-12 items-center justify-center active:opacity-60"><Icon name="share" size={21}/></Pressable></AlertDialogTrigger>
+    <AlertDialogTrigger asChild><Pressable accessibilityRole="button" accessibilityLabel="Share exercise code" disabled={!code} className="size-12 items-center justify-center rounded-full active:bg-foreground/10"><Icon name="share" size={21}/></Pressable></AlertDialogTrigger>
     <AlertDialogContent className="w-full border-0 bg-transparent p-0 shadow-none" style={{ maxWidth: 440, maxHeight: '85%' }}>
       <View className="bg-background overflow-hidden rounded-xl"><GlassCard><CardContent className="gap-3">
         <AlertDialogTitle>Share exercise</AlertDialogTitle>
         <AlertDialogDescription>This readable code contains the definition only, without history or statistics.</AlertDialogDescription>
         <ScrollView style={{ maxHeight: 240 }}><Text selectable accessibilityLabel="Exercise sharing code">{code}</Text></ScrollView>
         <Button onPress={async () => { if (!code) return; try { const copied = await Clipboard.setStringAsync(code); setMessage(copied ? 'Code copied.' : 'Could not copy. Select the code to copy it manually.'); } catch { setMessage('Could not copy. Select the code to copy it manually.'); } }}><Text>Copy code</Text></Button>
-        {!!message && <Text accessibilityLiveRegion="polite">{message}</Text>}
+        {!!message && <Text accessibilityLiveRegion="polite" className="text-muted-foreground text-sm">{message}</Text>}
         <Button variant="outline" onPress={() => setOpen(false)}><Text>Close</Text></Button>
       </CardContent></GlassCard></View>
     </AlertDialogContent>
@@ -40,7 +40,7 @@ export function ExerciseImport({ create }: { create: (draft: ExerciseDraft) => P
   const submitting = React.useRef(false);
   function cancel() { if (busy) return; setPreview(null); setCode(''); setMessage(''); setOpen(false); }
   return <AlertDialog open={open} onOpenChange={value => { if (value) setOpen(true); else cancel(); }}>
-    <AlertDialogTrigger asChild><Pressable accessibilityRole="button" accessibilityLabel="Import exercise code" className="size-11 items-center justify-center active:opacity-60"><Icon name="plans" size={20}/></Pressable></AlertDialogTrigger>
+    <AlertDialogTrigger asChild><Pressable accessibilityRole="button" accessibilityLabel="Import exercise code" className="size-12 items-center justify-center rounded-full active:bg-foreground/10"><Icon name="import" size={21}/></Pressable></AlertDialogTrigger>
     <AlertDialogContent className="w-full border-0 bg-transparent p-0 shadow-none" style={{ maxWidth: 440, maxHeight: '85%' }}>
       <View className="bg-background overflow-hidden rounded-xl"><GlassCard><CardContent className="gap-3">
         <AlertDialogTitle>Import exercise</AlertDialogTitle>

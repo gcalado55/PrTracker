@@ -2,7 +2,7 @@
 
 PrTracker uses a **SQLite database on the phone** for offline work. Personal exercise definitions are device-wide and personal exercise logs are local to the signed-in account. Neither is backed up to Supabase. Uninstalling the app or losing the device can lose this data; sharing a definition is not a backup of history.
 
-**Local revision status:** account sync is paused by default until a compatible stream endpoint is provisioned and independently verified. `EXPO_PUBLIC_POWERSYNC_PRIVACY_COMPATIBLE=1` explicitly opts a build into connecting to its configured endpoint. Never set it for the existing legacy endpoint: that endpoint can download personal definitions and logs. Shared and unrelated account sync are therefore unavailable while the opt-in is off.
+**Local revision status:** account PowerSync is hard-paused in `src/db/connector.ts`, even when a URL and both `EXPO_PUBLIC_POWERSYNC_PRIVACY_COMPATIBLE=1` and `EXPO_PUBLIC_POWERSYNC_WORKOUTS_COMPATIBLE=1` are configured. Shared and unrelated account sync are unavailable in this build. Never use the existing legacy endpoint for this revision: it can download personal definitions and logs. The flags alone do not enable transport.
 
 ```
 phone (SQLite) ── writes ──► Supabase API (RLS checks them) ──► Postgres
@@ -24,7 +24,7 @@ phone (SQLite) ── writes ──► Supabase API (RLS checks them) ──► 
 | `src/db/connector.ts` | Hands PowerSync the user's Supabase token; uploads queued changes to Supabase. |
 | `src/db/sync-provider.tsx` | Preserves cache data before serialized account transitions and gates connection on a compatible endpoint. |
 | `src/db/exercise-sync.ts` / `exercise-migration.ts` | Owner-transition coordination and private migration recovery. |
-| `src/db/personal-exercise-logs.ts` | Owner-scoped local log and legacy override operations; logger integration is deferred. |
+| `src/db/personal-exercise-logs.ts` | Owner-scoped local exercise log and legacy override operations. |
 | `src/db/sync-card.tsx` | Profile → Sync status. Dev builds also show local row counts. |
 | `src/db/time.ts` | Writing and parsing timestamps in the local database. |
 | `powersync/sync-config.yaml` | The sync streams: which rows each user downloads. |
@@ -81,6 +81,8 @@ Child tables (`plan_exercises`, `workout_sets`) carry the owner's id themselves.
 
 The local exercise test uses the isolated `exercises-fresh` service on ports 56621 and 5680 and `powersync/local/exercise-visibility-test.yaml`. `powersync/local/exercise-visibility-fixture.sql` provisions a **test-only** classifier and backfill: a matching-owner set of a verified shared definition or a trusted ordinary-workout provenance record makes the parent visible; unknown, empty and personal-only workouts remain hidden. The prototype maintains false-by-default visibility fields on workouts and sets and prevents app roles from writing the trusted provenance table. The test covers classification changes, forged visibility flags, verified ordinary and mixed workouts, unclassified and personal-only workouts, private sets, and linked-account isolation.
 
+The separate Workouts fixture also tests owner-derived projections, withdrawals and mixed history in disposable local services. A previously withdrawn legacy session that returns to shared-only membership can lack its original targets; it remains local and pending because the current projection requires those targets. A reviewed contract and complete second-replica verification are required before lifting the transport pause. See `specs/workouts/implementation-evidence.md` for evidence and limitations.
+
 The prototype has not been reviewed, hardened or provisioned in production; existing legacy data has not been classified there. Backfilling ambiguous data needs verified provenance, and old clients need a compatible rollout. A separately reviewed migration, server-side authorization and classifier, endpoint configuration, data-preservation checks and coordinated rollout are required before opting in. No hosted streams, server migrations or generated types were changed in this work.
 
 ## Adding a table
@@ -127,4 +129,4 @@ One-time setup. Steps 1 and 2 change the hosted database.
    4. Keep SSL on (`verify-full`).
 5. **Client auth:** tick **Use Supabase Auth**. Leave the JWT secret empty: the project signs with asymmetric keys, which PowerSync reads from Supabase's JWKS.
 6. Do not deploy the local exercise-visibility fixture or enable the compatibility opt-in as-is. A trusted classification mechanism, migration of existing workouts, stream validation, old-client compatibility and coordinated rollout need separate approval.
-7. After that work is complete, configure the verified compatible endpoint in `EXPO_PUBLIC_POWERSYNC_URL` and only then set `EXPO_PUBLIC_POWERSYNC_PRIVACY_COMPATIBLE=1` for that build.
+7. A separately authorized cutover must resolve the Workouts contract and replica gaps, validate trusted backfill, old-client compatibility and rollback, and review the transport gate before any compatible endpoint or flags are enabled. Do not treat the flags as a release switch.

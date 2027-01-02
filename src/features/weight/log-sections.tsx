@@ -90,7 +90,7 @@ export function GoalSection({
         </View>
       ) : (
         <View className="gap-3">
-          <View className="flex-row items-end justify-between gap-3">
+          <View className="flex-row flex-wrap items-end justify-between gap-3">
             {/* Only the big number is lime; the words around it and the small goal weight stay plain. */}
             <Text testID="goal-remaining" className="font-bold text-2xl">
               {progress.reached ? (

@@ -6,14 +6,13 @@ import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogTit
 import { GlassCard } from '@/components/glass/glass-card';
 import { OnGlassProvider } from '@/components/glass/on-glass';
 import { Button } from '@/components/ui/button';
-import { CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { MuscleMap } from './muscle-map';
 import { ExerciseDetails } from './exercise-details';
 import { ExerciseEditor, labelChoice } from './exercise-editor';
 import { ExerciseImport } from './exercise-sharing';
-import { equipmentChoices, filterExercises, muscles, regions } from './exercise-model';
+import { equipmentChoices, filterExercises, regions } from './exercise-model';
 import type { Exercise, ExerciseDraft } from './exercise-model';
 
 type Props = {
@@ -32,7 +31,6 @@ export function ExerciseBrowser({ onDetailChange, rows, loading, error, retryRea
   const [equipment, setEquipment] = React.useState<string | null>(null);
   const [archived, setArchived] = React.useState(false);
   const [menuOpen, setMenuOpen] = React.useState(false);
-  const [filter, setFilter] = React.useState<'muscle' | 'equipment' | 'region'>('equipment');
   const [selected, setSelected] = React.useState<string | null>(null);
   const [editing, setEditing] = React.useState<'edit' | null>(null);
   const [limit, setLimit] = React.useState(30);
@@ -40,7 +38,7 @@ export function ExerciseBrowser({ onDetailChange, rows, loading, error, retryRea
   const [retrying, setRetrying] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
   const item = rows.find(row => row.id === selected);
-  const filtered = filterExercises(rows, { search, muscle, equipment, archived }).filter(row => !region || row.body_region === region);
+  const filtered = filterExercises(rows, { search, muscle, equipment, archived }).filter(row => !region || (row.body_region ?? 'other') === region);
   React.useLayoutEffect(() => {
     onDetailChange?.(item?.id ?? null);
   }, [item?.id, onDetailChange]);
@@ -48,7 +46,7 @@ export function ExerciseBrowser({ onDetailChange, rows, loading, error, retryRea
     onBrowsingChange?.(!selected && !editing && !creating && !archived && !loading && !error);
   }, [selected, editing, creating, archived, loading, error, onBrowsingChange]);
   if (loading) return <Text accessibilityLiveRegion="polite">Loading exercises…</Text>;
-  if (error) return <GlassCard><CardContent className="gap-3"><Text accessibilityRole="alert">Could not load exercises.</Text><Button variant="outline" onPress={retryRead}><Text>Try again</Text></Button></CardContent></GlassCard>;
+  if (error) return <View className="gap-2"><Text accessibilityRole="alert" className="text-destructive">Could not load exercises.</Text><Button variant="outline" className="self-start" onPress={retryRead}><Text>Try again</Text></Button></View>;
   function closeEditor() {
     if (saving) return;
     setEditing(null);
@@ -63,8 +61,8 @@ export function ExerciseBrowser({ onDetailChange, rows, loading, error, retryRea
         <View className="flex-row items-center justify-between gap-3">
           <AlertDialogTitle className="text-xl font-semibold">{editing ? 'Edit exercise' : 'New exercise'}</AlertDialogTitle>
           <Pressable accessibilityRole="button" accessibilityLabel="Close exercise editor" disabled={saving} onPress={closeEditor}
-            testID="close-exercise-editor" className="h-11 w-11 items-center justify-center active:opacity-60">
-            <Icon name="close" size={18} color="muted-foreground" />
+            testID="close-exercise-editor" className="size-12 items-center justify-center rounded-full border border-border bg-foreground/5 active:bg-foreground/15">
+            <Icon name="close" size={20} color="foreground" weight="bold" />
           </Pressable>
         </View>
         <AlertDialogDescription className="sr-only">{editing ? 'Update your personal exercise.' : 'Only the name is required.'}</AlertDialogDescription>
@@ -89,60 +87,50 @@ export function ExerciseBrowser({ onDetailChange, rows, loading, error, retryRea
   </>;
   const filtersActive = !!search.trim() || !!muscle || !!equipment || !!region;
   const unfiltered = filterExercises(rows, { search: '', muscle: null, equipment: null, archived });
-  const choices = filter === 'muscle' ? muscles : filter === 'region' ? regions : equipmentChoices;
-  const selectedChoice = { muscle, region, equipment }[filter];
   const active = [
-    { label: muscle || region, clear: () => { setMuscle(null); setRegion(null); } },
     { label: equipment, clear: () => setEquipment(null) },
     { label: archived ? 'Archived' : null, clear: () => setArchived(false) },
   ];
+  const filterCount = Number(!!search.trim()) + Number(!!muscle || !!region) + Number(!!equipment) + Number(archived);
   const visible = filtered.slice(0, limit);
   const groups = regions.map(region => ({ region, rows: visible.filter(row => (row.body_region ?? 'other') === region).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id)) })).filter(group => group.rows.length);
-  function choose(value: string | null) {
-    if (filter === 'muscle') { setMuscle(value); setRegion(null); }
-    if (filter === 'equipment') setEquipment(value);
-    if (filter === 'region') { setRegion(value); setMuscle(null); }
+  function chooseEquipment(value: string | null) {
+    setEquipment(value);
     setMenuOpen(false);
     setLimit(30);
   }
   return <>
     {editor}
-    {outstanding > 0 ? <GlassCard><CardContent className="gap-2"><Text accessibilityLiveRegion="polite">{outstanding} exercise {outstanding === 1 ? 'change' : 'changes'} waiting to sync{failed ? ` · ${failed} need attention` : ''}.</Text>{retrySync ? <Button variant="outline" disabled={retrying} onPress={async () => { setRetrying(true); setRetryError(false); try { await retrySync(); } catch { setRetryError(true); } finally { setRetrying(false); } }}><Text>Retry sync</Text></Button> : null}{retryError ? <Text accessibilityRole="alert" className="text-destructive">Could not retry sync. Please try again.</Text> : null}</CardContent></GlassCard> : null}
+    {outstanding > 0 ? <View className="border-border gap-2 border-b pb-3"><Text accessibilityLiveRegion="polite" className="text-muted-foreground text-sm">{outstanding} exercise {outstanding === 1 ? 'change' : 'changes'} waiting to sync{failed ? ` · ${failed} need attention` : ''}.</Text>{retrySync ? <Button variant="outline" className="self-start" disabled={retrying} onPress={async () => { setRetrying(true); setRetryError(false); try { await retrySync(); } catch { setRetryError(true); } finally { setRetrying(false); } }}><Text>Retry sync</Text></Button> : null}{retryError ? <Text accessibilityRole="alert" className="text-destructive">Could not retry sync. Please try again.</Text> : null}</View> : null}
     <View className="gap-2">
       <View className="flex-row items-center gap-2">
         <View className="flex-1">
-          <Input accessibilityLabel="Search exercises" className="pr-11" value={search}
+          <Input accessibilityLabel="Search exercises" className="pr-12" value={search}
             onChangeText={value => { setSearch(value); setLimit(30); }} placeholder="Search exercises" />
           {!!search && <Pressable accessibilityRole="button" accessibilityLabel="Clear search"
-            className="absolute inset-y-0 right-0 w-11 items-center justify-center" onPress={() => { setSearch(''); setLimit(30); }}>
+            className="absolute inset-y-0 right-0 w-12 items-center justify-center" onPress={() => { setSearch(''); setLimit(30); }}>
             <Icon name="close" size={18} color="muted-foreground" />
           </Pressable>}
         </View>
         {save && <ExerciseImport create={draft => save(draft)} />}
         <Pressable accessibilityRole="button" accessibilityLabel="Exercise filters" accessibilityState={{ expanded: menuOpen }}
-          className="size-11 items-center justify-center" onPress={() => setMenuOpen(!menuOpen)}>
+          className={`size-12 items-center justify-center rounded-full active:bg-foreground/10 ${menuOpen || equipment || archived ? 'border border-primary bg-accent' : ''}`} onPress={() => setMenuOpen(!menuOpen)}>
           <Icon name="filters" color={menuOpen ? 'primary-text' : 'foreground'} weight="bold" />
         </Pressable>
       </View>
-      {menuOpen && <View className="gap-2">
-        <View className="flex-row flex-wrap justify-between">
-          {(['equipment', 'muscle', 'region'] as const).map(key =>
-            <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected: filter === key }}
-              className="min-h-11 justify-center" onPress={() => setFilter(key)}>
-              <Text className={filter === key ? 'text-primary-text text-sm font-semibold' : 'text-muted-foreground text-sm'}>{labelChoice(key)}</Text>
-            </Pressable>)}
-          {!!save && <Pressable accessibilityRole="button" accessibilityState={{ selected: archived }}
-            className="min-h-11 justify-center" onPress={() => { setArchived(!archived); setLimit(30); setMenuOpen(false); }}>
-            <Text className={archived ? 'text-primary-text text-sm font-semibold' : 'text-muted-foreground text-sm'}>Archived</Text>
-          </Pressable>}
-        </View>
+      {menuOpen && <View className="gap-3">
+        <Text className="text-muted-foreground text-sm font-semibold">Equipment</Text>
         <View className="flex-row flex-wrap gap-2">
-          {[null, ...choices].map(choice =>
-            <Button key={choice ?? 'all'} size="sm" variant={selectedChoice === choice ? 'secondary' : 'outline'}
-              accessibilityState={{ selected: selectedChoice === choice }} onPress={() => choose(choice)}>
-              <Text>{choice ? labelChoice(choice) : 'All'}</Text>
-            </Button>)}
+          {[null, ...equipmentChoices].map(choice=>
+            <Pressable key={choice ?? 'all'} accessibilityRole="button" accessibilityState={{selected:equipment===choice}} onPress={()=>chooseEquipment(choice)} className={`min-h-12 justify-center rounded-lg border px-3 active:opacity-60 ${equipment===choice?'border-primary bg-accent':'border-border'}`}>
+              <Text className={equipment===choice?'text-primary-text font-semibold':'text-foreground'}>{choice?labelChoice(choice):'All equipment'}</Text>
+            </Pressable>)}
         </View>
+        {!!save && <Pressable accessibilityRole="button" accessibilityState={{selected:archived}}
+          className="min-h-12 flex-row items-center gap-2" onPress={()=>{setArchived(!archived);setLimit(30);setMenuOpen(false);}}>
+          <Icon name={archived?'done':'history'} size={20} color={archived?'primary-text':'muted-foreground'}/>
+          <Text className={archived?'text-primary-text font-semibold':'text-foreground'}>{archived?'Show active exercises':'Show archived exercises'}</Text>
+        </Pressable>}
       </View>}
       {active.some(item => item.label) && <View className="flex-row flex-wrap gap-2">
         {active.map(({ label, clear }, index) => label && (
@@ -154,15 +142,24 @@ export function ExerciseBrowser({ onDetailChange, rows, loading, error, retryRea
         ))}
       </View>}
     </View>
-    {!archived ? <MuscleMap rows={rows} region={region} muscle={muscle} onRegion={value => { setRegion(value); setMuscle(null); setLimit(30); }} onMuscle={value => { setMuscle(value); setRegion(null); setLimit(30); }} /> : null}
-    <View className="flex-row items-center justify-between"><Text role="heading" aria-level={2} className="text-lg font-semibold">{archived ? 'Archived exercises' : filtersActive ? 'Results' : 'All exercises'}</Text><Text className="text-muted-foreground text-sm">{filtered.length}</Text></View>
-    {!filtered.length ? <GlassCard><CardContent><Text>{unfiltered.length && filtersActive ? 'No exercises match these filters.' : archived ? 'No archived exercises yet.' : 'No exercises available.'}</Text></CardContent></GlassCard> : groups.map(group => <MotionSection key={group.region}>
+    <MuscleMap rows={rows} archived={archived} region={region} muscle={muscle} onRegion={value => { setRegion(value); setMuscle(null); setLimit(30); }} onMuscle={value => { setMuscle(value); setRegion(null); setLimit(30); }} />
+    <View className="flex-row items-center justify-between gap-2">
+      <View className="flex-1 gap-1">
+        <Text role="heading" aria-level={2} className="text-lg font-semibold">{archived ? 'Archived exercises' : filtersActive ? 'Results' : 'All exercises'}</Text>
+        <Text accessibilityLiveRegion="polite" className="text-muted-foreground text-sm">{filtered.length} {filtered.length===1?'exercise':'exercises'}</Text>
+      </View>
+      {filterCount > 1 ? <Pressable accessibilityRole="button" accessibilityLabel="Clear all exercise filters" className="min-h-12 justify-center px-3 active:opacity-60"
+        onPress={()=>{setSearch('');setMuscle(null);setRegion(null);setEquipment(null);setArchived(false);setMenuOpen(false);setLimit(30);}}>
+        <Text className="text-primary-text font-semibold">Clear filters</Text>
+      </Pressable>:null}
+    </View>
+    {!filtered.length ? <View className="gap-2"><Text className="text-muted-foreground">{unfiltered.length && filtersActive ? 'No exercises match these filters.' : archived ? 'No archived exercises yet.' : 'No exercises available.'}</Text>{filtersActive?<Button variant="outline" className="self-start" onPress={()=>{setSearch('');setMuscle(null);setRegion(null);setEquipment(null);setLimit(30);}}><Text>Clear filters</Text></Button>:null}</View> : groups.map(group => <MotionSection key={group.region}>
       <Text role="heading" aria-level={3} className="text-muted-foreground text-xs font-semibold tracking-widest">{labelChoice(group.region).toUpperCase()}</Text>
       {group.rows.map(row => <Pressable key={row.id} accessibilityRole="button" accessibilityLabel={`${row.name}, ${row.origin === 'personal' ? 'Personal' : 'Shared'}`} onPress={() => setSelected(row.id)} className="border-border/60 min-h-14 flex-row items-center justify-between gap-3 border-b py-2">
         <View className="min-w-0 flex-1 gap-1"><Text className="font-semibold">{row.name}</Text><Text className="text-muted-foreground text-sm">{[row.equipment, muscle ? null : row.muscle].filter((value): value is string => !!value).map(labelChoice).concat(row.origin === 'personal' ? ['Personal'] : []).join(' · ') || 'Shared'}</Text></View>
         <Icon name="next" color="muted-foreground" size={18} weight="bold" />
       </Pressable>)}
     </MotionSection>)}
-    {filtered.length > limit ? <Button variant="outline" onPress={() => setLimit(value => value + 30)}><Text>Show more exercises</Text></Button> : null}
+    {filtered.length > limit ? <Button variant="ghost" onPress={() => setLimit(value => value + 30)}><Text>Show more exercises</Text><Icon name="next" size={16} color="muted-foreground" style={{transform:[{rotate:'90deg'}]}}/></Button> : null}
   </>;
 }

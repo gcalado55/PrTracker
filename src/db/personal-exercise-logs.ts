@@ -80,3 +80,12 @@ export function createPersonalExerciseLogs(store: Store, activeOwner: () => stri
   }
   return { saveSet, overrideLegacy, deleteLocal, read };
 }
+
+/** Transaction-level kind lock for both guest and account workout scopes. */
+export async function ensurePersonalKindLock(tx: Pick<Tx, 'getOptional' | 'execute'>, exerciseId: string, expectedKind: string) {
+  const definition = await tx.getOptional<{kind:string|null; archived_at:string|null}>('SELECT kind, archived_at FROM personal_exercises WHERE id = ?', [exerciseId]);
+  if (!definition || definition.archived_at || definition.kind !== expectedKind) throw new Error('Personal exercise is unavailable or has changed.');
+  const lock = await tx.getOptional<{kind:string|null; unresolved:number}>('SELECT kind, unresolved FROM exercise_kind_locks WHERE id = ?', [exerciseId]);
+  if (lock && (lock.unresolved || lock.kind !== expectedKind)) throw new Error('Exercise kind needs recovery.');
+  await tx.execute('INSERT OR IGNORE INTO exercise_kind_locks (id, kind, unresolved) VALUES (?, ?, 0)', [exerciseId, expectedKind]);
+}

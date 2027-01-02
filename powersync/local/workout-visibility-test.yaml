@@ -1,0 +1,18 @@
+# Disposable Workouts-compatible prototype only; never deploy as-is.
+config:
+  edition: 3
+streams:
+  my_data:
+    auto_subscribe: true
+    queries:
+      - SELECT * FROM profiles WHERE id = auth.user_id()
+      - SELECT * FROM body_weights WHERE user_id = auth.user_id()
+      - SELECT * FROM plans WHERE owner_id = auth.user_id() AND workout_sync_visible = true
+      - SELECT * FROM plan_exercises WHERE owner_id = auth.user_id() AND workout_parent_visible = true
+      - SELECT * FROM workouts WHERE user_id = auth.user_id() AND workout_sync_visible = true
+      - SELECT * FROM workout_sets WHERE user_id = auth.user_id() AND workout_parent_visible = true
+      - SELECT * FROM workout_projection_fixture WHERE owner_id = auth.user_id()
+      - SELECT * FROM workout_legacy_attestation_fixture WHERE owner_id = auth.user_id() AND visible = true
+  exercise_library:
+    auto_subscribe: true
+    query: SELECT * FROM exercises WHERE owner_id IS NULL

@@ -9,10 +9,10 @@ import { Text } from '@/components/ui/text';
 import type { StartupProblem } from './auth-provider';
 
 const COPY: Record<StartupProblem | 'loading', { title: string; body: string }> = {
-  loading: { title: 'Setting up your account', body: 'You can use the exercise library while we connect.' },
+  loading: { title: 'Setting up your account', body: 'You can use workouts and exercises on this device while we connect.' },
   offline: {
     title: 'Connect to get started',
-    body: 'Connect once to create an account. You can create and use exercises on this device while offline.',
+    body: 'Workouts and exercises can be used on this device while offline.',
   },
   'anonymous-disabled': {
     title: 'Sign-in is turned off',
@@ -25,7 +25,7 @@ const COPY: Record<StartupProblem | 'loading', { title: string; body: string }> 
 };
 
 /** Shown instead of the app when the very first sign-in fails. */
-export function StartupError({ problem, onRetry, onOpenLibrary }: { problem: StartupProblem | 'loading'; onRetry: () => Promise<void>; onOpenLibrary?: () => void }) {
+export function StartupError({ problem, onRetry, onOpenLibrary, onOpenWorkouts }: { problem: StartupProblem | 'loading'; onRetry: () => Promise<void>; onOpenLibrary?: () => void; onOpenWorkouts?: () => void }) {
   const [busy, setBusy] = React.useState(false);
   const spinnerColor = useCSSVariable('--color-primary-foreground');
   const { title, body } = COPY[problem];
@@ -52,6 +52,7 @@ export function StartupError({ problem, onRetry, onOpenLibrary }: { problem: Sta
         )}
       </Button>}
       {problem === 'loading' && <ActivityIndicator />}
+      {onOpenWorkouts ? <Button variant="outline" onPress={onOpenWorkouts}><Text>Open guest workouts</Text></Button> : null}
       {onOpenLibrary ? <Button variant="outline" onPress={onOpenLibrary}><Text>Open exercise library</Text></Button> : null}
     </View>
   );

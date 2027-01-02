@@ -13,9 +13,10 @@ export function rubberDistance(distance: number) {
 export function useRubberBand(
   scrollRef: ReturnType<typeof import('react-native-reanimated').useAnimatedRef<Animated.ScrollView>>,
   offset: SharedValue<number>,
+  active = true,
 ) {
   const reduced = useReducedMotion();
-  const enabled = Platform.OS !== 'ios' && !reduced;
+  const enabled = active && Platform.OS !== 'ios' && !reduced;
   const displacement = useSharedValue(0);
   const dimensions = React.useRef({ content: 0, view: 0 });
   const maxOffset = useSharedValue(0);
@@ -30,6 +31,13 @@ export function useRubberBand(
   });
   const touch = React.useRef<{ y: number; offset: number; max: number } | null>(null);
   const wheel = React.useRef({ distance: 0, timer: undefined as ReturnType<typeof setTimeout> | undefined });
+
+  React.useEffect(() => {
+    if (!active) {
+      cancelAnimation(displacement);
+      displacement.set(0);
+    }
+  }, [active, displacement]);
 
   const release = React.useCallback(() => {
     touch.current = null;
@@ -83,7 +91,7 @@ export function useRubberBand(
   };
 
   const gestures = React.useMemo(() => {
-    const pan = Gesture.Pan().enabled(Platform.OS === 'android' && !reduced)
+    const pan = Gesture.Pan().enabled(active && Platform.OS === 'android' && !reduced)
       .activeOffsetY([-8, 8])
       .onBegin(() => {
         initialOffset.set(Math.max(0, offset.get()));
@@ -102,7 +110,7 @@ export function useRubberBand(
     pan.simultaneousWithExternalGesture(native);
     native.simultaneousWithExternalGesture(pan);
     return { pan, native };
-  }, [reduced, offset, initialOffset, maxOffset, displacement]);
+  }, [active, reduced, offset, initialOffset, maxOffset, displacement]);
 
   const setContentHeight = (height: number) => {
     dimensions.current.content = height;

@@ -110,7 +110,7 @@ function RangeCalendar({ value, onConfirm }: { value: Window; onConfirm: (window
         <AlertDialogTitle>Dates</AlertDialogTitle>
       </AlertDialogHeader>
 
-      <View className="flex-row gap-2">
+      <View className="flex-row flex-wrap gap-2">
         {PRESETS.map((p) => {
           // Green while the picked days are exactly this preset's.
           const w = p.window();
@@ -124,7 +124,7 @@ function RangeCalendar({ value, onConfirm }: { value: Window; onConfirm: (window
               testID="range-preset"
               size="sm"
               variant="secondary"
-              className={cn('h-10 flex-1 px-0', active && 'bg-accent')}
+              className={cn('h-12 min-w-14 flex-1 px-1', active && 'bg-accent')}
               onPress={() => preset(w)}
               accessibilityLabel={p.a11y}
               accessibilityState={{ selected: active }}>

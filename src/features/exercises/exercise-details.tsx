@@ -21,7 +21,11 @@ export function ExerciseDetails({ owner, rows, onSelect, exercise, onBack, onEdi
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const locked = React.useRef(false);
-  const fields = [['Body region', exercise.body_region], ['Specific muscle', exercise.muscle], ['Equipment', exercise.equipment], ['Kind', exercise.kind]] as const;
+  const fields = [
+    [exercise.muscle ? 'Muscle' : 'Region', exercise.muscle || exercise.body_region],
+    ['Equipment', exercise.equipment],
+    ['Tracking', exercise.kind],
+  ] as const;
   async function perform(action: () => Promise<void>) {
     if (locked.current) return;
     locked.current = true; setBusy(true); setError(null);
@@ -64,42 +68,39 @@ export function ExerciseDetails({ owner, rows, onSelect, exercise, onBack, onEdi
   }
   return <>
     <View className="flex-row items-center">
-      <Pressable accessibilityLabel="Back to exercises" accessibilityRole="button" className="size-12 items-center justify-center active:opacity-60" onPress={onBack}><Icon name="back"/></Pressable>
+      <Pressable accessibilityLabel="Back to exercises" accessibilityRole="button" className="size-12 items-center justify-center rounded-full active:bg-foreground/10" onPress={onBack}><Icon name="back"/></Pressable>
       <View className="flex-1"/>
-      {onEdit && !exercise.archived_at && <Pressable accessibilityLabel="Edit exercise" accessibilityRole="button" className="size-12 items-center justify-center active:opacity-60" onPress={onEdit}><Icon name="edit" size={21}/></Pressable>}
+      {onEdit && !exercise.archived_at && <Pressable accessibilityLabel="Edit exercise" accessibilityRole="button" className="min-h-12 flex-row items-center justify-center gap-1 rounded-full px-3 active:bg-foreground/10" onPress={onEdit}><Icon name="edit" size={19}/><Text className="font-semibold">Edit</Text></Pressable>}
       <ExerciseShare exercise={exercise} />
-      <Pressable accessibilityLabel="Favorite exercise" accessibilityState={{selected:prefs.favorite}} accessibilityRole="button" disabled={!ready || busy} className="size-12 items-center justify-center active:opacity-60" onPress={() => void save({...prefs,favorite:!prefs.favorite},false)}><Icon name="favorite" size={22} weight={prefs.favorite ? 'fill':'regular'} color={prefs.favorite ? 'primary-text':'foreground'}/></Pressable>
+      <Pressable accessibilityLabel={prefs.favorite?'Remove from favorites':'Favorite exercise'} accessibilityState={{selected:prefs.favorite}} accessibilityRole="button" disabled={!ready || busy} className="size-12 items-center justify-center rounded-full active:bg-foreground/10" onPress={() => void save({...prefs,favorite:!prefs.favorite},false)}><Icon name="favorite" size={22} weight={prefs.favorite ? 'fill':'regular'} color={prefs.favorite ? 'primary-text':'foreground'}/></Pressable>
     </View>
     {(exercise.muscle || exercise.body_region) && <MuscleMap preview rows={[]} muscle={exercise.muscle} region={exercise.muscle ? null : exercise.body_region} onRegion={() => {}} onMuscle={() => {}}/>}
     <MotionSection>
-      <View className="flex-row flex-wrap gap-y-4">
-        {fields.map(([label,value]) => value && <View key={label} className="w-1/2 gap-1 pr-2"><Text className="text-muted-foreground text-xs">{label}</Text><Text className="font-semibold">{value === 'weight_reps' ? 'Weight & reps' : labelChoice(value)}</Text></View>)}
+      <View className="flex-row flex-wrap gap-y-3">
+        {fields.map(([label,value]) => value && <View key={label} className="w-1/3 gap-1 pr-2"><Text className="text-muted-foreground text-xs">{label}</Text><Text className="font-semibold">{value === 'weight_reps' ? 'Weight & reps' : labelChoice(value)}</Text></View>)}
       </View>
-      <Text className="text-muted-foreground text-sm">{exercise.origin === 'personal' ? 'Personal' : 'Shared'}</Text>
+      {exercise.origin === 'personal' && <Text className="text-muted-foreground text-sm">Personal exercise</Text>}
       {error && !confirm && !open && <Text accessibilityRole="alert" className="text-destructive">{error}</Text>}
-    </MotionSection>
-    <MotionSection>
-      <Button variant="outline" disabled><Icon name="add" size={18}/><Text>Add to plan</Text></Button>
-      <Text className="text-muted-foreground text-sm">Available when plan creation is ready.</Text>
     </MotionSection>
     <MotionSection>
       <View className="flex-row items-center justify-between">
         <Text className="text-lg font-semibold">My training</Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Edit training preferences" disabled={!ready || busy}
-          className="min-h-12 min-w-12 flex-row items-center justify-end gap-2 active:opacity-60"
+          className="min-h-12 min-w-12 flex-row items-center justify-end gap-2 rounded-lg px-2 active:bg-foreground/10"
           onPress={() => { setError(null); setDraft(prefs); setOpen(true); }}>
           <Icon name="edit" size={17} color="muted-foreground"/>
-          <Text className="text-sm font-semibold">Edit</Text>
+          <Text className="text-sm font-semibold">Edit training</Text>
         </Pressable>
       </View>
       {!prefs.rest && !prefs.progression && !prefs.goal && !steps.length && !prefs.notes &&
-        <Text className="text-muted-foreground text-sm">Set a rest time, add a goal or save technique notes.</Text>}
+        <Text className="text-muted-foreground text-sm">Add a goal, technique steps or notes.</Text>}
       {!!prefs.rest && <View className="flex-row items-center gap-2">
         <Icon name="timer" size={17} color="muted-foreground"/>
         <Text>Rest {prefs.rest} s</Text>
       </View>}
       {!!prefs.progression && <View className="gap-1"><Text className="text-muted-foreground text-sm">Progression</Text><Text>{prefs.progression}</Text></View>}
       {!!prefs.goal && <View className="gap-1"><Text className="text-muted-foreground text-sm">Goal</Text><Text>{prefs.goal}</Text></View>}
+      {!!prefs.notes && <View className="gap-1"><Text className="text-muted-foreground text-sm">Notes</Text><Text>{prefs.notes}</Text></View>}
     </MotionSection>
     {!!steps.length && <MotionSection>
       <Text className="text-lg font-semibold">How to</Text>
@@ -109,7 +110,6 @@ export function ExerciseDetails({ owner, rows, onSelect, exercise, onBack, onEdi
       </View>)}
     </MotionSection>}
     <ExerciseHistory id={exercise.id} owner={owner}/>
-    {!!prefs.notes && <MotionSection><Text className="text-lg font-semibold">Notes</Text><Text>{prefs.notes}</Text></MotionSection>}
     {open && <AlertDialog open onOpenChange={value => { if (!value) closePreferences(); }}>
       <AlertDialogContent overlayClassName="justify-end p-0 bg-black/65"
         className="w-full gap-0 border-0 bg-transparent p-0 shadow-none animate-none"
@@ -144,12 +144,12 @@ export function ExerciseDetails({ owner, rows, onSelect, exercise, onBack, onEdi
     </AlertDialog>}
     {!!similar.length && <MotionSection>
       <Text className="text-lg font-semibold">Similar exercises</Text>
-      {similar.map(row => <Pressable key={row.id} accessibilityRole="button" onPress={() => onSelect(row.id)} className="min-h-12 flex-row items-center justify-between gap-2 border-b border-border/60 active:opacity-60">
+      {similar.map(row => <Pressable key={row.id} accessibilityRole="button" onPress={() => onSelect(row.id)} className="min-h-12 flex-row items-center justify-between gap-2 border-b border-border/60 active:bg-foreground/5">
         <Text className="flex-1">{row.name}</Text><Icon name="next" size={18} color="muted-foreground"/>
       </Pressable>)}
     </MotionSection>}
-      {exercise.origin === 'personal' && onArchive && !exercise.archived_at ? <Button variant="outline" onPress={() => { setError(null); setConfirm('archive'); }}><Text>Archive exercise</Text></Button> : null}
-      {exercise.origin === 'personal' && onRestore && exercise.archived_at ? <Button onPress={() => { setError(null); setConfirm('restore'); }} disabled={busy}><Text>Restore exercise</Text></Button> : null}
+      {exercise.origin === 'personal' && onArchive && !exercise.archived_at ? <Button variant="ghost" className="self-start" onPress={() => { setError(null); setConfirm('archive'); }}><Text>Archive exercise</Text></Button> : null}
+      {exercise.origin === 'personal' && onRestore && exercise.archived_at ? <Button className="self-start" onPress={() => { setError(null); setConfirm('restore'); }} disabled={busy}><Text>Restore exercise</Text></Button> : null}
 
     {confirm ? <AlertDialog open onOpenChange={value => { if (!busy && !value) setConfirm(null); }}><AlertDialogContent>
       <AlertDialogHeader><AlertDialogTitle>{confirm === 'archive' ? 'Archive this exercise?' : 'Restore this exercise?'}</AlertDialogTitle><AlertDialogDescription>{confirm === 'archive' ? 'It will be hidden from the active list. Existing workout references will remain available.' : 'It will return to your active exercise library.'}</AlertDialogDescription></AlertDialogHeader>

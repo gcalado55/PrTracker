@@ -70,7 +70,6 @@ export function SyncCard() {
         <Text testID="sync-title" className="text-xl font-semibold">{title}</Text>
         <Text className="text-muted-foreground text-sm">{description}</Text>
       </View>
-      <Text className="text-muted-foreground text-sm">Personal exercise definitions and logs stay on this device.</Text>
       {__DEV__ ? <SyncDevTools /> : null}
     </ProfileSection>
   );

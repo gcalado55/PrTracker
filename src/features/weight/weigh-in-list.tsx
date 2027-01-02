@@ -75,7 +75,7 @@ export function WeighInList({ weighIns, isLoading, unit, onDelete }: Props) {
                 hitSlop={8}
                 accessibilityRole="button"
                 accessibilityLabel={`Delete weigh-in from ${formatDate(w.measuredAt)}`}
-                className="h-10 w-10 items-center justify-center rounded-lg active:bg-destructive/15">
+                className="h-12 w-12 items-center justify-center rounded-lg active:bg-destructive/15">
                 <Icon name="delete" size={18} color="destructive" />
               </Pressable>
             </View>

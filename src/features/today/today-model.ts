@@ -1,3 +1,5 @@
+import type { WorkoutRead } from '../workouts/workout-reads';
+
 /** Calendar operations use local civil days, rather than fixed 24-hour intervals. */
 export function localDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -63,7 +65,7 @@ export type ExerciseDetail = { id: string; name: string | null; sets: number | n
 export type PlanRow = WeekdayPlan;
 export type PlanExerciseRow = { id: string; planId: string; position: number; name: string | null; targetSets: number | null };
 export type WorkoutRow = { id: string; name: string; planId: string | null; startedAt: Date; endedAt: Date | null };
-export type WorkoutSetRow = { id: string; workoutId: string; exerciseId: string; name: string | null; position: number; completedAt: Date | null };
+export type WorkoutSetRow = { id: string; workoutId: string; exerciseId: string; name: string | null; position: number; completedAt: Date | null; occurrenceId?: string };
 export type Preview = { id: string; source: 'plan' | 'session'; planId: string | null; name: string; date: Date | null; exercises: ExerciseDetail[]; durationMinutes: number | null };
 
 export function planPreviews(plans: readonly PlanRow[], details: readonly PlanExerciseRow[]): (Preview & WeekdayPlan)[] {
@@ -76,9 +78,10 @@ export function sessionPreviews(workouts: readonly WorkoutRow[], sets: readonly 
   return workouts.map(workout => {
     const grouped = new Map<string, WorkoutSetRow[]>();
     for (const row of sets.filter(row => row.workoutId === workout.id).slice().sort((a, b) => a.position - b.position || a.id.localeCompare(b.id))) {
-      const group = grouped.get(row.exerciseId) ?? [];
+      const key = row.occurrenceId ?? row.exerciseId;
+      const group = grouped.get(key) ?? [];
       group.push(row);
-      grouped.set(row.exerciseId, group);
+      grouped.set(key, group);
     }
     return { id: workout.id, source: 'session', planId: workout.planId, name: workout.name, date: workout.startedAt, durationMinutes: null,
       exercises: [...grouped.entries()].map(([id, rows]) => ({ id, name: rows[0].name, sets: rows.length, countKind: 'recorded' })) };
@@ -127,3 +130,32 @@ export function futureItems<T extends DatedItem>(items: readonly T[], now: Date)
 }
 
 export type Entry = { kind: 'empty'; planId: null } | { kind: 'plan'; planId: string };
+
+/** Adapt one effective scoped snapshot without turning targets into actuals. */
+export function effectiveTodayRows(read:WorkoutRead) {
+  const asDate=(value:string|null):Date|null=>{if(!value)return null;const date=new Date(value.replace(' ','T').replace(/(\.\d{3})\d+/,'$1'));return Number.isFinite(date.getTime())?date:null;};
+  const plans:PlanRow[]=read.templates.map(template=>({id:template.id,name:template.name,weekdays:template.weekdays}));
+  const details:PlanExerciseRow[]=read.templates.flatMap(template=>template.items.map(item=>({id:item.id,planId:template.id,position:item.position,name:item.name,targetSets:item.setCount})));
+  const workouts:WorkoutRow[]=[];const sets:WorkoutSetRow[]=[];
+  for(const session of read.sessions) {
+    const start=asDate(session.startedAt),end=asDate(session.endedAt);
+    if(!start || (session.state==='completed' && !end))continue;
+    if(!['active','paused','suspended','completed'].includes(session.state))continue;
+    workouts.push({id:session.id,name:session.name,planId:session.sourceTemplateId,startedAt:start,endedAt:session.state==='completed'?end:null});
+    for(const item of session.items) for(const slot of item.slots) {
+      const completed=asDate(slot.completedAt),legacy=slot.legacy;
+      if(!completed || legacy?.is_warmup===1 || legacy?.is_warmup===true)continue;
+      const actual=(slot.reps!==null && slot.weightKg!==null) || !!legacy && (typeof legacy.duration_seconds==='number' || typeof legacy.distance_m==='number' || slot.reps!==null);
+      if(actual)sets.push({id:slot.id,workoutId:session.id,exerciseId:item.exerciseId,occurrenceId:item.id,name:item.name,position:slot.position,completedAt:completed});
+    }
+  }
+  return {plans,details,workouts,sets};
+}
+
+/** Avoid showing a template again when its session is already visible. */
+export function distinctTodayWorkouts<T extends {id:string}>(plans:readonly T[], scheduled:readonly T[], visibleSourceIds:readonly (string|null|undefined)[]) {
+  const shown=new Set(visibleSourceIds.filter((id):id is string=>!!id));
+  const scheduledDistinct=scheduled.filter(plan=>!shown.has(plan.id));
+  for(const plan of scheduledDistinct) shown.add(plan.id);
+  return {scheduled:scheduledDistinct,other:plans.filter(plan=>!shown.has(plan.id))};
+}

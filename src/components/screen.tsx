@@ -35,6 +35,7 @@ import { useBackdropVisibility } from '@/components/topo/use-backdrop-visibility
 import { Text } from '@/components/ui/text';
 import { RubberCardMotion } from '@/components/rubber-card-motion';
 import { useRubberBand } from '@/components/use-rubber-band';
+import { usePageMotion } from '@/components/page-motion';
 
 const TITLE_FADE_END = 48;
 const WEB_TOP_CLIP = 8;
@@ -50,6 +51,9 @@ type ScreenProps = {
   /** An action anchored above the tab bar. */
   scrollKey?: string;
   floatingAction?: React.ReactNode;
+  /** Persistent actions for a pushed task screen, above the safe-area inset. */
+  bottomAction?: React.ReactNode;
+  workoutEntryMotion?: boolean;
   /**
    * The topographic lines behind the screen. 'faded' fades them out from the
    * top third down; use it on data-heavy screens (logging sets, charts).
@@ -57,6 +61,10 @@ type ScreenProps = {
   backdrop?: 'lines' | 'faded' | 'none';
   /** Optional readable column width for data screens on larger displays. */
   contentMaxWidth?: number;
+  /** Keep short screens stationary while allowing overflow and keyboard scrolling. */
+  scrollOnlyWhenNeeded?: boolean;
+  /** Place the back control beside the title on compact task screens. */
+  compactHeader?: boolean;
   /** Reduce the backdrop's visual weight on data-heavy screens. */
   backdropOpacity?: number;
   /**
@@ -79,7 +87,7 @@ type ScreenProps = {
  * topographic backdrop, scrollable content, and bottom padding so nothing
  * hides under the floating glass tab bar.
  */
-export function Screen({ scrollKey, title, subtitle, action, floatingAction, backdrop = 'lines', backdropRoute, contentMaxWidth, backdropOpacity = 1, onBack, pinned, collapsibleTitle, children }: ScreenProps) {
+export function Screen({ scrollKey, title, subtitle, action, floatingAction, bottomAction, workoutEntryMotion = false, backdrop = 'lines', backdropRoute, contentMaxWidth, scrollOnlyWhenNeeded = false, compactHeader = false, backdropOpacity = 1, onBack, pinned, collapsibleTitle, children }: ScreenProps) {
   const backdropVisible = useBackdropVisibility(backdropRoute, backdropOpacity > 0);
   const insets = useSafeAreaInsets();
   const background = useResolveClassNames('bg-background').backgroundColor as string;
@@ -97,14 +105,27 @@ export function Screen({ scrollKey, title, subtitle, action, floatingAction, bac
     const frame = requestAnimationFrame(() => scrollRef.current?.scrollTo({ y, animated: false }));
     return () => cancelAnimationFrame(frame);
   }, [scrollKey, scrollRef, drag.offset]);
-  const rubber = useRubberBand(scrollRef, drag.offset);
+  const [sizes, setSizes] = React.useState({ view: 0, content: 0 });
+  const [keyboardOpen, setKeyboardOpen] = React.useState(false);
+  React.useEffect(() => {
+    if (!scrollOnlyWhenNeeded) return;
+    const show = Keyboard.addListener('keyboardDidShow', () => setKeyboardOpen(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardOpen(false));
+    return () => { show.remove(); hide.remove(); };
+  }, [scrollOnlyWhenNeeded]);
+  const canScroll = !scrollOnlyWhenNeeded || keyboardOpen || !sizes.view || sizes.content > sizes.view + 1;
+  const rubber = useRubberBand(scrollRef, drag.offset, canScroll);
+  const pageMotion = usePageMotion(backdropRoute, workoutEntryMotion);
+  React.useEffect(() => {
+    if (!canScroll) scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [canScroll, scrollRef]);
   const scrollOffset = drag.offset;
   const scrollingHeader = useAnimatedStyle(() => ({
     opacity: interpolate(scrollOffset.get(), [16, 36], [1, 0], 'clamp'),
   }));
   const [viewportHeight, setViewportHeight] = React.useState(0);
   const header = (
-    <ScreenHeader title={title} subtitle={subtitle} action={action} onBack={onBack} blurTarget={behindContent} />
+    <ScreenHeader title={title} subtitle={subtitle} action={action} onBack={onBack} compact={compactHeader} blurTarget={behindContent} />
   );
   return (
     <GlassScreen className="bg-background">
@@ -138,14 +159,15 @@ export function Screen({ scrollKey, title, subtitle, action, floatingAction, bac
             {pinned}
           </View>
         ) : null}
-        <RubberGesture gesture={rubber.gestures.pan} enabled={Platform.OS === 'android' && !rubber.reduced}>
-        <View collapsable={false} style={{ flex: 1, overflow: 'hidden', marginTop: Platform.OS === 'web' && !pinned ? WEB_TOP_CLIP : 0 }} {...rubber.touchProps}>
-        <RubberGesture gesture={rubber.gestures.native} enabled={Platform.OS === 'android' && !rubber.reduced}>
+        <RubberGesture gesture={rubber.gestures.pan} enabled={canScroll && Platform.OS === 'android' && !rubber.reduced}>
+        <Animated.View collapsable={false} style={[{ flex: 1, overflow: 'hidden', marginTop: Platform.OS === 'web' && !pinned ? WEB_TOP_CLIP : 0 }, pageMotion]} {...rubber.touchProps}>
+        <RubberGesture gesture={rubber.gestures.native} enabled={canScroll && Platform.OS === 'android' && !rubber.reduced}>
         <Animated.ScrollView
           ref={scrollRef}
           scrollEventThrottle={collapsibleTitle ? 16 : undefined}
           showsVerticalScrollIndicator={false}
-          bounces={!rubber.reduced}
+          scrollEnabled={canScroll}
+          bounces={canScroll && !rubber.reduced}
           overScrollMode="never"
           // Taps on buttons work while the keyboard is open (e.g. "Log" right after typing a weight);
           // tapping empty space still closes the keyboard.
@@ -153,10 +175,15 @@ export function Screen({ scrollKey, title, subtitle, action, floatingAction, bac
           keyboardDismissMode="on-drag"
           {...drag.scrollProps}
           onContentSizeChange={(width, height) => {
+            if (scrollOnlyWhenNeeded) setSizes(previous => previous.content === height ? previous : { ...previous, content: height });
             rubber.setContentHeight(height);
             drag.scrollProps.onContentSizeChange(width, height);
           }}
           onLayout={(event) => {
+            if (scrollOnlyWhenNeeded) {
+              const view = event.nativeEvent.layout.height;
+              setSizes(previous => previous.view === view ? previous : { ...previous, view });
+            }
             rubber.setViewHeight(event.nativeEvent.layout.height);
             drag.scrollProps.onLayout(event);
             if (collapsibleTitle && !pinned) setViewportHeight(event.nativeEvent.layout.height);
@@ -168,9 +195,9 @@ export function Screen({ scrollKey, title, subtitle, action, floatingAction, bac
             minHeight: viewportHeight ? viewportHeight + TITLE_FADE_END : undefined,
             ...(contentMaxWidth ? { width: '100%', maxWidth: contentMaxWidth, alignSelf: 'center' } : {}),
             paddingTop: pinned ? 0 : insets.top + 12 - (Platform.OS === 'web' ? WEB_TOP_CLIP : 0),
-            paddingBottom: insets.bottom + (onBack ? 0 : TAB_BAR_HEIGHT) + 32,
+            paddingBottom: bottomAction ? 12 : insets.bottom + (onBack ? 0 : TAB_BAR_HEIGHT) + (floatingAction && !onBack ? 104 : 32),
             paddingHorizontal: 20,
-            gap: 16,
+            gap: compactHeader ? 10 : 16,
           }, rubber.style]}>
           {pinned ? null : collapsibleTitle ? (
             <Animated.View style={scrollingHeader}>{header}</Animated.View>
@@ -179,8 +206,9 @@ export function Screen({ scrollKey, title, subtitle, action, floatingAction, bac
           </Animated.View>
         </Animated.ScrollView>
         </RubberGesture>
-        </View>
+        </Animated.View>
         </RubberGesture>
+        {bottomAction ? <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: Math.max(insets.bottom, 12) }}>{bottomAction}</View> : null}
         {collapsibleTitle && !pinned ? (
           <CompactTitle title={title} offset={drag.offset} top={insets.top} />
         ) : null}
@@ -353,8 +381,14 @@ function ScreenHeader({
   subtitle,
   action,
   onBack,
+  compact,
   blurTarget,
-}: Pick<ScreenProps, 'title' | 'subtitle' | 'action' | 'onBack'> & { blurTarget: GlassTargetRef }) {
+}: Pick<ScreenProps, 'title' | 'subtitle' | 'action' | 'onBack'> & { blurTarget: GlassTargetRef; compact?: boolean }) {
+  if (compact && onBack) return <View className="min-h-12 flex-row items-center gap-3">
+    <GlassBackButton onPress={onBack} blurTarget={blurTarget} />
+    <View className="flex-1"><Text className="font-bold text-[28px] leading-[34px] tracking-tight">{title}</Text>
+      {subtitle ? <Text className="text-muted-foreground text-sm">{subtitle}</Text> : null}</View>{action}
+  </View>;
   return (
     <>
       {onBack ? <GlassBackButton onPress={onBack} blurTarget={blurTarget} /> : null}

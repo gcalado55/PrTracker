@@ -79,7 +79,7 @@ export function WeightCard({ weighIns, unit, onLog }: Props) {
       </CardHeader>
       <CardContent className="gap-4">
         {latest ? (
-          <View className="flex-row items-center justify-between gap-3">
+          <View className="flex-row flex-wrap items-center justify-between gap-3">
             <View>
               <View className="flex-row items-baseline gap-1.5">
                 <Text testID="weight-latest" className="text-primary-text font-bold text-[44px] leading-[52px]">

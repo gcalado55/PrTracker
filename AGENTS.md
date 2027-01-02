@@ -39,6 +39,9 @@ Docs: https://docs.expo.dev/eas/index.md
 
 ## Rules
 
+- Design mobile first. Verify controls at 360 px phone width, keep touch targets at least 40 dp (prefer 48 dp), and check spacing, reachability, and dismissal for menus and dialogs.
+- Preserve rubber-band edge scrolling and the shared delayed surface motion on new or revised screens and scrollable dialogs. Respect Reduce Motion and verify scrolling on both short and long content.
+
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
@@ -77,3 +80,24 @@ unavailable required evidence as passed.
 Keep routine reports brief with completed IDs, checks, risks and next approval.
 Expand for decisions, failures and blockers. Keep detailed evidence in the
 relevant artifact. The orchestrator gives the user readable summaries.
+
+## Graphify
+
+Use the local Graphify graph for broad dependency and architecture questions.
+From this checkout, run `& .\scripts\graphify.ps1 update` at the start of
+SDD work and after source changes before validation or further graph queries.
+The wrapper uses the shared repository's Python environment and writes a
+separate graph in this checkout. Query with
+`& .\scripts\graphify.ps1 query "question" --budget 1200`.
+Use `explain "symbol"` or `path "A" "B"` through the same wrapper.
+Verify important findings against source. Use targeted searches for simple
+lookups or if the graph is unavailable or stale. Graphify is advisory and
+does not replace required tests or approval gates. Do not run semantic document
+or media extraction without an explicit request.
+
+## UI design guidance
+
+For interface work, read `.agents/skills/ui-ux-pro-max/SKILL.md` and use its
+local search tools. Consult `docs/style-guide.md` and existing PrTracker
+components and tokens. When the guide conflicts with a justified usability
+or accessibility improvement, prioritize the skill and document the reason.

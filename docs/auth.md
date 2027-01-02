@@ -4,7 +4,7 @@
 
 - **First launch:** the app creates an **anonymous (guest) account** with `supabase.auth.signInAnonymously()`. There's no form, and the user can start logging right away. It's a real Supabase user (`is_anonymous = true`) with a profile, and the security rules treat it like any signed-in user.
 - **Later launches:** the saved session is reused (AsyncStorage on iOS and Android, localStorage on web), online or offline. Tokens refresh automatically while the app is in the foreground.
-- **The first launch needs signal to create an account.** While sign-in is pending or has failed, the startup screen offers the device exercise library. Shared exercises and personal definitions can be browsed, created, edited and shared without an account or network. Personal workout logs require a signed-in owner.
+- **The first launch needs signal to create an account.** While sign-in is pending or has failed, the startup screen offers the device exercise library. Shared exercises and personal definitions can be browsed, created, edited and shared without an account or network. The guest workout workspace also supports local templates and sessions without a signed-in owner.
 - **Later (not built yet):** linking Apple, Google or email to the guest account. Linking keeps the same user ID, so no data has to move.
 
 Code:
@@ -26,7 +26,7 @@ The server key exists only inside Supabase; the app never has it. The function h
 
 After confirmed deletion the app hides account screens and purges that owner's local log and recovery records before starting a new guest account. Device-wide exercise definitions remain. Unclassified pending transactions block cleanup rather than being silently discarded; startup retries the pending cleanup.
 
-Account transitions serialize preservation, disconnection and initialization. Device definitions remain visible across account changes; personal log data is scoped to its owner. A queued transaction from a previous owner blocks cache clearing and account initialization until it can be recovered safely.
+Guest workouts stay in a separate device scope. After sign-in, the association prompt offers an explicit choice to associate them with that account or keep them on the device; a changed guest revision requires a fresh choice. Account transitions serialize preservation, disconnection and initialization. Device definitions remain visible across account changes; personal log data is scoped to its owner. A queued transaction from a previous owner blocks cache clearing and account initialization until it can be recovered safely.
 
 ## Running against the local Supabase
 

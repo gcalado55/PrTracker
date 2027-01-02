@@ -5,6 +5,7 @@ import { useWeighInHistory, useWeighIns } from '@/features/weight/use-weigh-ins'
 import { useWeightUnit } from '@/features/weight/use-weight-unit';
 import { WeightCard } from '@/features/weight/weight-card';
 import { WeightTrend } from '@/features/weight/weight-trend';
+import { MuscleProgress } from '@/features/exercises/muscle-progress';
 
 /**
  * Progress: two pages you swipe between. Log first (today's weight, the goal, this week's
@@ -19,7 +20,7 @@ export default function ProgressScreen() {
   return (
     <PagedScreen
       title="Progress"
-      subtitle="Body weight and personal records."
+      subtitle="Body weight and training activity."
       backdrop="faded"
       backdropRoute="progress"
       elastic
@@ -41,6 +42,11 @@ export default function ProgressScreen() {
           content: (
             <WeightTrend weighIns={history.weighIns} isLoading={history.isLoading} unit={unit} goalKg={goal?.goalKg ?? null} />
           ),
+        },
+        {
+          key: 'muscles',
+          label: 'Muscles',
+          content: <MuscleProgress />,
         },
       ]}
     />

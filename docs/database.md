@@ -1,11 +1,15 @@
 # Database
 
-Supabase Postgres stores account-backed data. Each phone also has PowerSync SQLite. Personal exercise definitions and personal exercise logs are device-only; they are not backed up to Supabase. Logs are scoped to a signed-in account, while definitions are visible across accounts on the same device. Uninstalling the app or losing the device can lose both.
+Supabase Postgres stores account-backed data. Each phone also has PowerSync SQLite. Personal exercise definitions and personal exercise logs are device-only; they are not backed up to Supabase. Personal exercise logs are scoped to a signed-in account, while definitions are visible across accounts on the same device. Workout templates and sessions use separate guest and account scopes, and guest association requires explicit consent. Uninstalling the app or losing the device can lose both.
 
 - Schema: `supabase/migrations/20261206120000_core_schema.sql`
 - Security rules (RLS): `supabase/migrations/20261206120100_security_rules.sql`
 - Sync to phones (PowerSync publication and role): `supabase/migrations/20261206140000_powersync_replication.sql`. The sync streams in `powersync/sync-config.yaml` must match the security rules; see [sync.md](sync.md).
 - Tests: `supabase/tests/database/*.test.sql` (pgTAP)
+
+## Local workout storage and recovery
+
+Workout templates, sessions, items and sets use local scoped tables. Switching scopes suspends an unfinished outgoing session and restores the incoming scope atomically. A stale scope, conflicting unfinished sessions or unresolved legacy graph stops the transition or operation rather than discarding data. Locally available legacy graphs are preserved for recovery; cloud-only data cannot be recovered automatically. Account deletion purges that account’s local workout scope while device-wide exercise definitions remain. These records can be lost with the device or app storage.
 
 ## Tables
 

@@ -1,4 +1,5 @@
-import { useWindowDimensions, View } from 'react-native';
+import * as React from 'react';
+import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { TodaySection } from './today-section';
 import { activityStatus, activityWeeks, type ActivityDay } from './today-model';
@@ -19,18 +20,18 @@ function description(day: ActivityDay) {
 /** The square grid and color treatment from the approved Today preview. */
 export function ConsistencyGraph({ days, unavailable }: { days: ActivityDay[]; unavailable: boolean }) {
   const weeks = activityWeeks(days);
-  const { width } = useWindowDimensions();
+  const [width,setWidth]=React.useState(0);
   const gap = 4;
-  const cell = Math.min(18, Math.max(8, Math.floor((width - 72 - 18 - gap * Math.max(0, weeks.length - 1)) / Math.max(1, weeks.length))));
+  const cell = Math.max(1,(width-12-gap*weeks.length)/Math.max(1,weeks.length));
   const empty = !days.some(day => day.completed || day.partial || day.missed);
   return <TodaySection icon="progress" title="Consistency" detail={`Last ${weeks.length || 12} weeks`}>
     {unavailable ? <Text className="text-muted-foreground">Activity history unavailable.</Text> : <>
-      <View className="flex-row" style={{ gap }}>
+      <View className="w-full flex-row" style={{ gap }} onLayout={event=>setWidth(event.nativeEvent.layout.width)}>
         <View style={{ width: 12, gap }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, index) => <Text key={index} className="text-muted-foreground" style={{ fontSize: 9, height: cell, lineHeight: cell }}>{day}</Text>)}
         </View>
-        {weeks.map((week, index) => <View key={index} accessible accessibilityLabel={week.filter((day): day is ActivityDay => day !== null).map(description).join('; ')} style={{ gap }}>
-          {week.map((day, dayIndex) => <View key={dayIndex} className={'rounded-[2px] ' + STATUS_STYLE[day ? activityStatus(day) : 'none']} style={{ width: cell, height: cell }} />)}
+        {weeks.map((week, index) => <View key={index} accessible accessibilityLabel={week.filter((day): day is ActivityDay => day !== null).map(description).join('; ')} style={{ gap,flex:1,minWidth:0 }}>
+          {week.map((day, dayIndex) => <View key={dayIndex} className={'rounded-[2px] ' + STATUS_STYLE[day ? activityStatus(day) : 'none']} style={{ width:'100%',aspectRatio:1 }} />)}
         </View>)}
       </View>
       <View className="flex-row flex-wrap gap-3">

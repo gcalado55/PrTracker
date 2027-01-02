@@ -1,5 +1,16 @@
 # SDD workflow
 
+## Graphify across phases
+
+At the start of each new or resumed SDD run, refresh the graph in the
+active checkout with `& .\scripts\graphify.ps1 update` from its root.
+Pass the graph location and wrapper commands to each phase. Specify, Plan,
+Tasks and Validate may query it for dependency discovery. Implement should
+refresh after source changes before handing off, and Validate should refresh
+if changes occurred since the last build. Use targeted source reads to verify
+findings. If indexing fails, report it and continue with targeted searches.
+Graphify does not change phase approvals, required checks or Git permissions.
+
 Start with the user's feature idea and explicit setup approval. Before specification,
 run the initial branch assessment in specs/branch-gate.md. Ask about any needed
 commit, push, branch creation or pull request separately, and carry out only the

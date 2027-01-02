@@ -94,7 +94,7 @@ export function WeightTrend({ weighIns, isLoading, unit, goalKg = null }: Props)
             onPress={() => setPicking(true)}
             accessibilityLabel={`Dates: ${windowLabel(window)}. Change`}>
             <Icon name="calendar" size={18} color="muted-foreground" />
-            <Text className="text-muted-foreground font-medium text-sm">{windowLabel(window)}</Text>
+            <Text className="text-muted-foreground shrink font-medium text-sm">{windowLabel(window)}</Text>
           </Button>
           <Button
             testID="window-newer"

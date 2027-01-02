@@ -96,7 +96,7 @@ function GoalForm({ goal, currentKg, unit, onSave, onDone }: Omit<Props, 'open' 
       </View>
       <AlertDialogFooter>
         <Button testID="goal-save" disabled={!text.trim()} onPress={save}>
-          <Text>Save</Text>
+          <Text>Save goal</Text>
         </Button>
         {goal ? (
           <Button testID="goal-remove" variant="ghost" onPress={remove}>

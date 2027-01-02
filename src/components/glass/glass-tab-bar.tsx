@@ -31,7 +31,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Bott
       pointerEvents="box-none"
       className="absolute inset-x-0 bottom-0 items-center px-4"
       style={{ paddingBottom: Math.max(insets.bottom, 12) }}>
-      <Glass radius={TAB_BAR_HEIGHT / 2} interactive style={{ height: TAB_BAR_HEIGHT, width: '100%', maxWidth: 440 }}>
+      <Glass radius={TAB_BAR_HEIGHT / 2} style={{ height: TAB_BAR_HEIGHT, width: '100%', maxWidth: 440 }}>
         <View className="flex-1 flex-row items-center px-2">
           {state.routes.map((route, index) => {
             const icon = TAB_ICONS[route.name];
@@ -55,8 +55,10 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Bott
                 accessibilityState={{ selected: focused }}
                 accessibilityLabel={label}
                 onPress={onPress}
-                className="flex-1 items-center justify-center gap-0.5 py-2">
-                <Icon name={icon} size={20} weight={focused ? 'fill' : 'bold'} color={focused ? 'foreground' : 'muted-foreground'} />
+                className="h-full flex-1 items-center justify-center gap-0.5 rounded-full active:bg-foreground/10">
+                <View pointerEvents="none" className="items-center justify-center">
+                  <Icon name={icon} size={20} weight={focused ? 'fill' : 'bold'} color={focused ? 'foreground' : 'muted-foreground'} />
+                </View>
                 <Text className={cn('text-[11px]', focused ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground')}>
                   {label}
                 </Text>

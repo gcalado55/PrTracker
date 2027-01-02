@@ -3,6 +3,7 @@ import { PencilSimpleIcon } from 'phosphor-react-native/src/icons/PencilSimple';
 import { StarIcon } from 'phosphor-react-native/src/icons/Star';
 import type { IconProps as PhosphorIconProps, IconWeight } from 'phosphor-react-native';
 import * as React from 'react';
+import { ArrowsDownUpIcon } from 'phosphor-react-native/src/icons/ArrowsDownUp';
 import { BarbellIcon } from 'phosphor-react-native/src/icons/Barbell';
 import { CalendarBlankIcon } from 'phosphor-react-native/src/icons/CalendarBlank';
 import { CaretLeftIcon } from 'phosphor-react-native/src/icons/CaretLeft';
@@ -15,10 +16,12 @@ import { CloudArrowUpIcon } from 'phosphor-react-native/src/icons/CloudArrowUp';
 import { CloudCheckIcon } from 'phosphor-react-native/src/icons/CloudCheck';
 import { CloudSlashIcon } from 'phosphor-react-native/src/icons/CloudSlash';
 import { FlameIcon } from 'phosphor-react-native/src/icons/Flame';
+import { DownloadSimpleIcon } from 'phosphor-react-native/src/icons/DownloadSimple';
 import { HourglassMediumIcon } from 'phosphor-react-native/src/icons/HourglassMedium';
 import { ListBulletsIcon } from 'phosphor-react-native/src/icons/ListBullets';
 import { PaperPlaneTiltIcon } from 'phosphor-react-native/src/icons/PaperPlaneTilt';
 import { PlusIcon } from 'phosphor-react-native/src/icons/Plus';
+import { PauseIcon } from 'phosphor-react-native/src/icons/Pause';
 import { PlayIcon } from 'phosphor-react-native/src/icons/Play';
 import { ScalesIcon } from 'phosphor-react-native/src/icons/Scales';
 import { SlidersHorizontalIcon } from 'phosphor-react-native/src/icons/SlidersHorizontal';
@@ -47,6 +50,7 @@ export const ICONS = {
   favorite: StarIcon,
   edit: PencilSimpleIcon,
   share: ShareNetworkIcon,
+  import: DownloadSimpleIcon,
   filters: SlidersHorizontalIcon,
   progress: ChartLineUpIcon,
   profile: UserIcon,
@@ -54,7 +58,9 @@ export const ICONS = {
   weight: ScalesIcon,
   pr: TrophyIcon,
   add: PlusIcon,
+  reorder: ArrowsDownUpIcon,
   play: PlayIcon,
+  pause: PauseIcon,
   done: CheckIcon,
   back: CaretLeftIcon,
   next: CaretRightIcon,

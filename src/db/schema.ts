@@ -1,5 +1,5 @@
 import { DrizzleAppSchema } from '@powersync/drizzle-driver';
-import { integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { index, integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 /**
  * The on-device copy of the Supabase tables (supabase/migrations), for PowerSync.
@@ -101,6 +101,45 @@ export const workoutSyncProvenance = sqliteTable('workout_sync_provenance', {
   id: id(), owner_id: text('owner_id').notNull(), classification: text('classification').notNull(),
 });
 
+/** Read-only mirror of the separately verified owner-only projection stream. */
+export const workoutProjectionFixture = sqliteTable('workout_projection_fixture', {
+  id:id(), owner_id:text('owner_id').notNull(), kind:text('kind').notNull(),
+  revision:integer('revision').notNull(), payload:text('payload').notNull(), withdrawn:integer('withdrawn').notNull(),
+});
+export const workoutLegacyAttestationFixture = sqliteTable('workout_legacy_attestation_fixture', {
+  id:id(), parent_id:text('parent_id').notNull(), owner_id:text('owner_id').notNull(), kind:text('kind').notNull(),
+  child_ids:text('child_ids').notNull(), revision:integer('revision').notNull(), visible:integer('visible').notNull(),
+});
+
+/** Editable workout graphs are device-local and keyed by explicit scope. */
+export const localWorkoutTemplates = sqliteTable('local_workout_templates', {
+  id: id(), scope: text('scope').notNull(), stable_id: text('stable_id').notNull(), name: text('name').notNull(), weekdays: integer('weekdays').notNull(),
+  revision: integer('revision').notNull(), created_at: text('created_at').notNull(), updated_at: text('updated_at').notNull(),
+  legacy_payload: text('legacy_payload'), deleted_at: text('deleted_at'),
+}, t => [index('local_templates_scope').on(t.scope, t.updated_at)]);
+export const localWorkoutTemplateItems = sqliteTable('local_workout_template_items', {
+  id: id(), scope: text('scope').notNull(), stable_id: text('stable_id').notNull(), template_id: text('template_id').notNull(), position: integer('position').notNull(),
+  exercise_id: text('exercise_id').notNull(), origin: text('origin').notNull(), name: text('name').notNull(), kind: text('kind').notNull(),
+  set_count: integer('set_count'), min_reps: integer('min_reps'), max_reps: integer('max_reps'), target_kg: real('target_kg'), legacy_payload: text('legacy_payload'),
+}, t => [index('local_template_items_parent').on(t.scope, t.template_id, t.position)]);
+export const localWorkoutSessions = sqliteTable('local_workout_sessions', {
+  id: id(), scope: text('scope').notNull(), stable_id: text('stable_id').notNull(), source_template_id: text('source_template_id'), source_revision: integer('source_revision'),
+  name: text('name').notNull(), state: text('state').notNull(), suspended_state: text('suspended_state'), revision: integer('revision').notNull(),
+  started_at: text('started_at').notNull(), ended_at: text('ended_at'), legacy_payload: text('legacy_payload'), deleted_at: text('deleted_at'),
+}, t => [index('local_sessions_scope').on(t.scope, t.started_at)]);
+export const localWorkoutSessionItems = sqliteTable('local_workout_session_items', {
+  id: id(), scope: text('scope').notNull(), stable_id: text('stable_id').notNull(), session_id: text('session_id').notNull(), source_item_id: text('source_item_id'), position: integer('position').notNull(),
+  exercise_id: text('exercise_id').notNull(), origin: text('origin').notNull(), name: text('name').notNull(), kind: text('kind').notNull(),
+  set_count: integer('set_count').notNull(), min_reps: integer('min_reps'), max_reps: integer('max_reps'), target_kg: real('target_kg'), legacy_payload: text('legacy_payload'),
+}, t => [index('local_session_items_parent').on(t.scope, t.session_id, t.position)]);
+export const localWorkoutSlots = sqliteTable('local_workout_slots', {
+  id: id(), scope: text('scope').notNull(), stable_id: text('stable_id').notNull(), item_id: text('item_id').notNull(), position: integer('position').notNull(),
+  reps: integer('reps'), weight_kg: real('weight_kg'), completed_at: text('completed_at'), operation_id: text('operation_id'), legacy_payload: text('legacy_payload'),
+}, t => [index('local_slots_parent').on(t.scope, t.item_id, t.position)]);
+export const localWorkoutControl = sqliteTable('local_workout_control', {
+  id: id(), scope: text('scope').notNull(), kind: text('kind').notNull(), payload: text('payload').notNull(), revision: integer('revision').notNull(),
+}, t => [index('local_control_scope').on(t.scope, t.kind)]);
+
 export const plans = sqliteTable('plans', {
   id: id(),
   owner_id: text('owner_id').notNull(),
@@ -191,6 +230,8 @@ export const drizzleSchema = {
   exerciseChanges,
   personalExercises, exerciseRecovery, exerciseMigration, personalExerciseSets,
   personalExerciseWorkouts, personalSetOverrides, exerciseKindLocks, exerciseDeletedOwners, workoutSyncProvenance,
+  workoutProjectionFixture, workoutLegacyAttestationFixture,
+  localWorkoutTemplates, localWorkoutTemplateItems, localWorkoutSessions, localWorkoutSessionItems, localWorkoutSlots, localWorkoutControl,
   plans,
   planExercises,
   workouts,
@@ -203,6 +244,12 @@ export const drizzleSchema = {
 /** The PowerSync schema, built from the Drizzle tables above. */
 export const AppSchema = new DrizzleAppSchema({
   ...drizzleSchema,
+  localWorkoutTemplates: { tableDefinition: localWorkoutTemplates, options: { localOnly: true } },
+  localWorkoutTemplateItems: { tableDefinition: localWorkoutTemplateItems, options: { localOnly: true } },
+  localWorkoutSessions: { tableDefinition: localWorkoutSessions, options: { localOnly: true } },
+  localWorkoutSessionItems: { tableDefinition: localWorkoutSessionItems, options: { localOnly: true } },
+  localWorkoutSlots: { tableDefinition: localWorkoutSlots, options: { localOnly: true } },
+  localWorkoutControl: { tableDefinition: localWorkoutControl, options: { localOnly: true } },
   exerciseChanges: { tableDefinition: exerciseChanges, options: { localOnly: true } },
   personalExercises: { tableDefinition: personalExercises, options: { localOnly: true } },
   exerciseRecovery: { tableDefinition: exerciseRecovery, options: { localOnly: true } },

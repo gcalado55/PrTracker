@@ -8,9 +8,9 @@ import { TodayDashboard } from '@/features/today/today-dashboard';
 
 export default function TodayScreen() {
   return (
-    <Screen title="Today" backdropRoute="index" backdrop="faded" collapsibleTitle subtitle="Start a workout or pick today's plan."
+    <Screen title="Today" backdropRoute="index" backdrop="faded" collapsibleTitle
       action={
-        <Button variant="ghost" size="sm" accessibilityLabel="Open workout history" onPress={() => router.push('/history')}>
+        <Button variant="ghost" accessibilityLabel="Open workout history" onPress={() => router.push('/history')}>
           <Icon name="history" size={18} />
           <Text>History</Text>
         </Button>
